@@ -121,18 +121,25 @@ export const weekends: Weekend[] = [
         time: '10:00',
         title: 'Attention',
         type: 'lecture',
-        // Two pages to click through, sketches in review (Carlos, 25 December
-        // 2026): classification with a small network, then the weather robot, how
-        // a language model is trained. Copies, see scripts/copy-materials.sh. The
-        // spreadsheet has no slot for these topics; they stand before attention
-        // because their models are the plain network of weekend 1. Their notebooks
-        // are entries of `exercises`, on the lab session.
+        // Three pages to click through, sketches in review (Carlos, 25 December
+        // 2026): classification with a small network, then with words as input (the
+        // Titanic, embeddings), then the weather robot, how a language model is
+        // trained. Copies, see scripts/copy-materials.sh. The spreadsheet has no
+        // slot for these topics; they stand before attention because their models
+        // are the plain network of weekend 1. Their notebooks are entries of
+        // `exercises`, on the lab session.
         links: [
           {
             label: 'How does the meeting end? Classification with a small network',
             url: viz(2, 'meeting'),
             description:
               'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to bet on the ending, one click at a time.',
+          },
+          {
+            label: 'The Titanic: a number for every word',
+            url: viz(2, 'titanic'),
+            description:
+              'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a number, its embedding, and learns who survived, one click at a time.',
           },
           {
             label: 'The weather robot: how to train an LLM',
@@ -183,6 +190,11 @@ export const weekends: Weekend[] = [
       },
       {
         group: 'Visualizations',
+        label: 'The Titanic: a number for every word (Friday)',
+        url: viz(2, 'titanic'),
+      },
+      {
+        group: 'Visualizations',
         label: 'The weather robot: how to train an LLM (Friday)',
         url: viz(2, 'weather-robot'),
       },
@@ -213,12 +225,26 @@ export const weekends: Weekend[] = [
       {
         day: 'friday',
         time: '12:00',
+        title: 'The Titanic: a number for every word',
+        summary:
+          'Build the robot of the lecture and train it on 1000 passengers, six tasks: give every word a number, put words and numbers side by side, choose the size of the network, name what the training may change, find out how many numbers a word needs, enter your own ticket.',
+        url: colab('w2-cx-public', 'titanic/titanic.ipynb'),
+        level: 'easy',
+        rank: 2,
+        reference: {
+          label: 'The Titanic: a number for every word',
+          url: viz(2, 'titanic'),
+        },
+      },
+      {
+        day: 'friday',
+        time: '12:00',
         title: 'The weather robot',
         summary:
           'Build the robot of the lecture and train it, five tasks: cut the sentences into samples, choose the sizes of the model, draw the next word, write the loss, write one step of the training.',
         url: colab('w2-cx-public', 'weather-robot/weather_robot.ipynb'),
         level: 'easy',
-        rank: 2,
+        rank: 3,
         reference: {
           label: 'The weather robot: how to train an LLM',
           url: viz(2, 'weather-robot'),
@@ -232,7 +258,7 @@ export const weekends: Weekend[] = [
           'Train the robot of the lecture to think, four tasks: write the check of its answers, compute the weights of its texts, put them into the loss, fill in one round of the training.',
         url: colab('w2-cx-public', 'shell-game/shell_game.ipynb'),
         level: 'easy',
-        rank: 3,
+        rank: 4,
         reference: {
           label: 'The shell game: how a robot learns to think',
           url: viz(2, 'shell-game'),
