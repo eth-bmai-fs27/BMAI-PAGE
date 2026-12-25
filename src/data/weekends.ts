@@ -1,0 +1,266 @@
+import type { Weekend } from '../types';
+import { COURSE } from './course';
+
+/**
+ * Single source of truth for the content of the four weekends: one object per
+ * weekend, with a Friday and a Saturday agenda, its materials and its coding
+ * exercises. The calendar and its export follow from it.
+ *
+ * WHERE THE SCHEDULE COMES FROM
+ * - Dates, hours and rooms: the course unit's entry in the ETH course catalogue,
+ *   273-0003-00L, spring semester 2027, read on 25 December 2026. Friday 08:15 to
+ *   17:00, Saturday 08:15 to 13:00; weekend 1 in LFO C 13, weekends 2 to 4 in
+ *   HG D 7.1. The spreadsheet's 08:00 is 08:15 here.
+ * - Sessions: the Syllabus tab of the BMAI FS27 master spreadsheet, read on
+ *   25 December 2026.
+ * - Breaks: the times of the spreadsheet. The places come from the programme
+ *   office before each weekend, so they are left out until then.
+ * - Titles, themes and summaries of the weekends: those of autumn 2026.
+ */
+
+/**
+ * Name of a public repository in this iteration's GitHub organisation, e.g.
+ * 'w2-cx-public'. A typo is a dead link at runtime, not a build error, so paste
+ * names, do not type them.
+ */
+export type PublicRepo = string;
+
+/** Direct file link into a public repo. GitHub serves it as plain content. */
+export const raw = (repo: PublicRepo, path: string): string =>
+  `https://raw.githubusercontent.com/${COURSE.org}/${repo}/main/${path}`;
+
+/** Notebook in a public repo, opened in Google Colab. */
+export const colab = (repo: PublicRepo, path: string, branch = 'main'): string =>
+  `https://colab.research.google.com/github/${COURSE.org}/${repo}/blob/${branch}/${path}`;
+
+/** File shown in GitHub's own viewer. */
+export const github = (repo: PublicRepo, path: string): string =>
+  `https://github.com/${COURSE.org}/${repo}/blob/main/${path}`;
+
+/**
+ * Placeholder for material that is not uploaded yet. Renders greyed out as
+ * "Soon" instead of a link.
+ */
+export const SOON = '#';
+
+/**
+ * Files this site serves itself, from public/. Decks and visualizations are
+ * built in private repositories, so the site carries copies of them, and the
+ * browser saves a file of the same origin instead of opening it. BASE_URL keeps
+ * the links right under the /BMAI-PAGE/ subpath.
+ */
+const served = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
+
+/** A lecture deck, public/slides/we<n>/<file>. */
+export const deck = (n: number, file: string): string => served(`slides/we${n}/${file}`);
+
+/** A visualization, the folder public/viz/we<n>/<name>/. */
+export const viz = (n: number, name: string, page = 'index.html'): string =>
+  served(`viz/we${n}/${name}/${page}`);
+
+/** A how-to page or PDF, public/guides/<file>. */
+export const guide = (file: string): string => served(`guides/${file}`);
+
+/** An exercise Colab cannot carry (a browser game, a local notebook), public/exercises/we<n>/<file>. */
+export const exercise = (n: number, file: string): string => served(`exercises/we${n}/${file}`);
+
+/** An application to unpack and run on a laptop, a zip in public/apps/we<n>/. */
+export const app = (n: number, file: string): string => served(`apps/we${n}/${file}`);
+
+export const weekends: Weekend[] = [
+  {
+    id: 'we1',
+    number: 1,
+    title: 'The Nature of Modern AI Applications',
+    theme: "Optimization, universal approximation and Vapnik's statistical learning theory",
+    startISO: '2027-02-12',
+    fridayRoom: 'LFO C 13',
+    saturdayRoom: 'LFO C 13',
+    project: 'LLM routing',
+    summary:
+      "The first weekend builds up the machinery behind neural networks: how first-order methods approach a minimum, why gradient descent works, what a network can approximate, and how Vapnik's statistical learning theory frames generalization.",
+    friday: [
+      { time: '08:15', title: 'Intro and onboarding', type: 'lecture' },
+      { time: '09:00', title: 'First-order approximation algorithms', type: 'lecture' },
+      { time: '10:00', title: 'First-order optimization algorithms', type: 'exercise' },
+      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
+      { time: '11:00', title: 'Gradient descent', type: 'lecture' },
+      { time: '12:00', title: 'Gradient descent', type: 'exercise' },
+      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
+      { time: '14:00', title: 'Neural networks and universal approximation', type: 'lecture' },
+      { time: '14:30', title: 'Neural networks', type: 'exercise' },
+      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '16:00', title: "Vapnik's statistical learning theory", type: 'lecture' },
+      { time: '17:00', title: 'Welcome apero', type: 'break' },
+    ],
+    saturday: [
+      { time: '08:15', title: 'Training neural networks with PyTorch', type: 'lecture' },
+      { time: '09:00', title: 'Neural networks with PyTorch', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
+      { time: '10:30', title: 'Validation and overfitting', type: 'lecture' },
+      { time: '11:00', title: 'Validation and overfitting', type: 'exercise' },
+      { time: '12:00', title: 'Project intro: LLM routing', type: 'project' },
+    ],
+    resources: [],
+  },
+  {
+    id: 'we2',
+    number: 2,
+    title: 'Large Language Models and Their Applications in AI',
+    theme: 'Autoencoders, attention, transformers and agentic AI',
+    startISO: '2027-02-26',
+    fridayRoom: 'HG D 7.1',
+    saturdayRoom: 'HG D 7.1',
+    project: 'Tax agent',
+    summary:
+      'Friday assembles the transformer piece by piece, starting from autoencoders and attention rather than presenting the finished architecture. Saturday moves on to agentic AI, with a guest lecture and practical exercises.',
+    friday: [
+      { time: '08:15', title: 'Autoencoders', type: 'lecture' },
+      { time: '09:00', title: 'Autoencoders', type: 'exercise' },
+      {
+        time: '10:00',
+        title: 'Attention',
+        type: 'lecture',
+        // The weather robot, how a language model is trained: one page to click
+        // through, a sketch in review (Carlos, 25 December 2026). A copy, see
+        // scripts/copy-materials.sh. The spreadsheet has no slot for this topic;
+        // it stands before attention because its model is the plain network of
+        // weekend 1. Its notebook is an entry of `exercises`, on the lab session.
+        links: [
+          {
+            label: 'The weather robot: how to train an LLM',
+            url: viz(2, 'weather-robot'),
+            description:
+              'A robot with six words learns to speak: its dictionary of embeddings, its network, the loss and the training, one click at a time.',
+          },
+        ],
+      },
+      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
+      { time: '11:00', title: 'Attention', type: 'exercise' },
+      { time: '12:00', title: 'Lab session', type: 'lab' },
+      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
+      { time: '14:00', title: 'Attention', type: 'lecture' },
+      { time: '14:30', title: 'Transformers', type: 'lecture' },
+      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '16:00', title: 'Reasoning models', type: 'lecture' },
+    ],
+    saturday: [
+      { time: '08:15', title: 'Agentic AI', type: 'lecture' },
+      { time: '09:00', title: 'Agentic AI', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
+      // Without a name until the speaker of this iteration is confirmed.
+      { time: '10:30', title: 'Guest lecture', type: 'lecture' },
+      { time: '11:00', title: 'Guest lecture continues', type: 'lecture' },
+      { time: '12:00', title: 'Project intro: Tax agent', type: 'project' },
+    ],
+    resources: [
+      {
+        group: 'Visualizations',
+        label: 'The weather robot: how to train an LLM (Friday)',
+        url: viz(2, 'weather-robot'),
+      },
+    ],
+    exercises: [
+      // Linked, not copied, from w2-cx-public/weather-robot/. The complete
+      // notebook lies beside it, listed in that repository's SOLUTIONS.md, and is
+      // never linked here.
+      {
+        day: 'friday',
+        time: '12:00',
+        title: 'The weather robot',
+        summary:
+          'Build the robot of the lecture and train it, five tasks: cut the sentences into samples, choose the sizes of the model, draw the next word, write the loss, write one step of the training.',
+        url: colab('w2-cx-public', 'weather-robot/weather_robot.ipynb'),
+        level: 'easy',
+        rank: 1,
+        reference: {
+          label: 'The weather robot: how to train an LLM',
+          url: viz(2, 'weather-robot'),
+        },
+      },
+    ],
+  },
+  {
+    id: 'we3',
+    number: 3,
+    title: 'Models for Visual AI Applications',
+    theme: 'Convolutional networks, UNets and diffusion',
+    startISO: '2027-03-12',
+    fridayRoom: 'HG D 7.1',
+    saturdayRoom: 'HG D 7.1',
+    project: 'Fashion magazine editor',
+    summary:
+      'Two days on models that work on images. Friday covers convolutional networks and UNets and gets them running in PyTorch; Saturday moves on to diffusion models and CLIP.',
+    friday: [
+      { time: '08:15', title: 'Convolutional neural networks', type: 'lecture' },
+      { time: '09:00', title: 'Tetris games', type: 'exercise' },
+      { time: '10:00', title: 'Convolutional neural networks', type: 'lecture' },
+      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
+      { time: '11:00', title: 'CNNs in PyTorch', type: 'exercise' },
+      { time: '12:00', title: 'Lab session', type: 'lab' },
+      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
+      { time: '14:00', title: 'UNets', type: 'lecture' },
+      { time: '14:30', title: 'UNets', type: 'exercise' },
+      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '16:00', title: 'UNets', type: 'lecture' },
+    ],
+    saturday: [
+      { time: '08:15', title: 'Diffusion', type: 'lecture' },
+      { time: '09:00', title: 'Diffusion', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
+      { time: '10:30', title: 'CLIP', type: 'lecture' },
+      { time: '11:00', title: 'CLIP', type: 'exercise' },
+      { time: '12:00', title: 'Project intro: Fashion magazine editor', type: 'project' },
+    ],
+    resources: [],
+  },
+  {
+    id: 'we4',
+    number: 4,
+    title: 'Riemannian Geometry and Its Applications in AI',
+    theme: 'Manifolds, variational autoencoders and adversarial robustness',
+    startISO: '2027-04-02',
+    fridayRoom: 'HG D 7.1',
+    saturdayRoom: 'HG D 7.1',
+    project: 'Deepfake detection and generation',
+    summary:
+      'The closing weekend looks at what a latent space is shaped like: manifolds, variational autoencoders and stable diffusion, then the future of AI. Saturday turns to adversarial attacks, attacks on LLMs and the deepfake project.',
+    friday: [
+      { time: '08:15', title: 'Manifolds and VAEs', type: 'lecture' },
+      { time: '09:00', title: 'Manifold games', type: 'exercise' },
+      { time: '10:00', title: 'Conditional VAEs and age progression', type: 'lecture' },
+      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
+      { time: '11:00', title: 'Stable diffusion', type: 'lecture' },
+      { time: '12:00', title: 'Lab session', type: 'lab' },
+      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
+      { time: '14:00', title: 'Stable diffusion', type: 'exercise' },
+      { time: '14:30', title: 'Conditional VAE, with a demo', type: 'exercise' },
+      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '16:00', title: 'Future of AI', type: 'lecture' },
+    ],
+    saturday: [
+      { time: '08:15', title: 'Adversarial attacks', type: 'lecture' },
+      { time: '09:00', title: 'Adversarial attacks', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
+      { time: '10:30', title: 'Attacks on LLMs', type: 'lecture' },
+      {
+        time: '11:00',
+        title: 'Project intro: Deepfake detection and generation',
+        type: 'project',
+      },
+      // Empty in the spreadsheet.
+      { time: '12:00', title: '', type: 'tba' },
+    ],
+    resources: [],
+  },
+];
+
+export const getWeekend = (id: string): Weekend | undefined =>
+  weekends.find((w) => w.id === id);
+
+/** Room label of a weekend: one room when Friday and Saturday share it. */
+export const weekendRoom = (w: Weekend): string | undefined => {
+  const { fridayRoom: fri, saturdayRoom: sat } = w;
+  if (fri && sat) return fri === sat ? fri : `Fri ${fri}, Sat ${sat}`;
+  return fri ?? sat;
+};

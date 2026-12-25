@@ -1,0 +1,57 @@
+#!/bin/bash
+# Copies course material from the private repositories to the places where participants open it: pages, decks and
+# files into public/ of this site, notebooks into the public exercise repositories. The clones of all repositories
+# lie beside this one. What is committed in a clone is copied, byte for byte; uncommitted work stays out.
+#
+#   bash scripts/copy-materials.sh         copies, and names what has to be committed
+#   bash scripts/copy-materials.sh live    compares what is online with the committed originals
+#
+# A line of the table: repository, file or folder in it, target repository, file or folder in that.
+set -euo pipefail
+ORG=eth-bmai-fs27
+TABLE='
+w2-lecture-material  training-llms/page/index.html                          BMAI-PAGE     public/viz/we2/weather-robot/index.html
+w2-lecture-material  training-llms/notebook/weather_robot.ipynb             w2-cx-public  weather-robot/weather_robot.ipynb
+w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-cx-public  weather-robot/weather_robot_solutions.ipynb
+'
+
+cd "$(dirname "$0")/../.."
+mode=${1:-copy}
+wrong=0
+
+# The address of a file that participants open: this site, or GitHub's plain files (up to five minutes old).
+address() {
+  if [ "$1" = BMAI-PAGE ]; then echo "https://$ORG.github.io/BMAI-PAGE/${2#public/}"; else echo "https://raw.githubusercontent.com/$ORG/$1/main/$2"; fi
+}
+
+while read -r from path to target; do
+  [ -n "$from" ] || continue
+  for clone in "$from" "$to"; do
+    [ -e "$clone/.git" ] || { echo "no clone of $clone in $PWD" >&2; exit 1; }
+  done
+  files=$(git -C "$from" ls-tree -r --name-only HEAD -- "$path")
+  [ -n "$files" ] || { echo "$from holds no committed $path" >&2; exit 1; }
+  [ -z "$(git -C "$from" status --porcelain -- "$path")" ] || echo "$from/$path: uncommitted changes stay out" >&2
+  while IFS= read -r file; do
+    copy="$target${file#"$path"}"
+    if [ "$mode" = live ]; then
+      url=$(address "$to" "$copy")
+      if curl -fsSL "$url" 2>/dev/null | cmp -s - <(git -C "$from" show "HEAD:$file"); then echo "equal      $url"; else echo "DIFFERENT  $url"; wrong=1; fi
+    else
+      mkdir -p "$(dirname "$to/$copy")"
+      git -C "$from" show "HEAD:$file" > "$to/$copy"
+      echo "$from $(git -C "$from" rev-parse --short HEAD)  $to/$copy"
+    fi
+  done <<< "$files"
+  if [ "$mode" = copy ] && [ -d "$to/$target" ]; then
+    (cd "$to/$target" && find . -type f ! -name .DS_Store | sed 's|^\./||') | while IFS= read -r file; do
+      git -C "$from" cat-file -e "HEAD:$path/$file" 2>/dev/null || echo "no longer in $from: $to/$target/$file" >&2
+    done
+  fi
+done <<< "$TABLE"
+
+if [ "$mode" = copy ]; then
+  echo "to commit:"
+  for clone in $(awk 'NF { print $3 }' <<< "$TABLE" | sort -u); do git -C "$clone" status --short | sed "s|^|  $clone |"; done
+fi
+exit $wrong

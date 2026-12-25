@@ -1,0 +1,26 @@
+# CLAUDE.md : BMAI-PAGE, the course website of CAS BMAI FS27 (PUBLIC)
+
+`https://github.com/eth-bmai-fs27/BMAI-PAGE`, branch `main`, live at https://eth-bmai-fs27.github.io/BMAI-PAGE/ .
+Set up on 2026-12-25 from the code of the site of autumn 2026 (`eth-bmai-hs26/BMAI-PAGE`, commit `f5a9dba`), without its
+materials. What is where, the commands and the steps for the next semester: `README.md`.
+
+- This repository is PUBLIC, so this file is world-readable: no internal notes, no address of the master spreadsheet, no
+  personal data.
+- All content is one typed array, `src/data/weekends.ts`. Several sessions edit it: `git pull` and `git diff` first, commit
+  with explicit paths.
+- Dates, hours and rooms come from the ETH course catalogue (273-0003-00L), the sessions from the Syllabus tab of the
+  master spreadsheet. A change of the agenda goes into both the spreadsheet and the site.
+- The site links exercises only, never a solution. Solutions lie in the public exercise repositories, listed in their
+  `SOLUTIONS.md`.
+- Everything in `public/` except `favicon.svg` is a copy. The original is changed and committed in its repository, then
+  `bash scripts/copy-materials.sh` is run and the copies are committed.
+- A weekend with coding exercises to open gets `exercises` in `weekends.ts`: coloured chips on the schedule rows of the same
+  `time`, and the list from easy to hard below. `reference` names what to look at first.
+- After a push: `bash scripts/copy-materials.sh live`, and the changed page opened in a browser.
+- No semester name in the components: `src/data/course.ts` has it.
+
+## Maintenance contract
+
+- This file says how the site works, updated in the same commit as the change.
+- Every subdirectory with work of its own carries its own CLAUDE.md with this same contract, including this rule.
+- Concrete: real file names, identifiers, commands.
