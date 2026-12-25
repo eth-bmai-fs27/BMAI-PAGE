@@ -12,6 +12,9 @@
 set -euo pipefail
 ORG=eth-bmai-fs27
 TABLE='
+w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
+w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
+w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb
 w2-lecture-material  training-llms/page/index.html                          BMAI-PAGE     public/viz/we2/weather-robot/index.html
 w2-lecture-material  training-llms/notebook/weather_robot.ipynb             w2-cx-public  weather-robot/weather_robot.ipynb
 w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-cx-public  weather-robot/weather_robot_solutions.ipynb

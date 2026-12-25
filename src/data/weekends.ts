@@ -121,12 +121,19 @@ export const weekends: Weekend[] = [
         time: '10:00',
         title: 'Attention',
         type: 'lecture',
-        // The weather robot, how a language model is trained: one page to click
-        // through, a sketch in review (Carlos, 25 December 2026). A copy, see
-        // scripts/copy-materials.sh. The spreadsheet has no slot for this topic;
-        // it stands before attention because its model is the plain network of
-        // weekend 1. Its notebook is an entry of `exercises`, on the lab session.
+        // Two pages to click through, sketches in review (Carlos, 25 December
+        // 2026): classification with a small network, then the weather robot, how
+        // a language model is trained. Copies, see scripts/copy-materials.sh. The
+        // spreadsheet has no slot for these topics; they stand before attention
+        // because their models are the plain network of weekend 1. Their notebooks
+        // are entries of `exercises`, on the lab session.
         links: [
+          {
+            label: 'How does the meeting end? Classification with a small network',
+            url: viz(2, 'meeting'),
+            description:
+              'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to bet on the ending, one click at a time.',
+          },
           {
             label: 'The weather robot: how to train an LLM',
             url: viz(2, 'weather-robot'),
@@ -156,14 +163,33 @@ export const weekends: Weekend[] = [
     resources: [
       {
         group: 'Visualizations',
+        label: 'How does the meeting end? Classification with a small network (Friday)',
+        url: viz(2, 'meeting'),
+      },
+      {
+        group: 'Visualizations',
         label: 'The weather robot: how to train an LLM (Friday)',
         url: viz(2, 'weather-robot'),
       },
     ],
     exercises: [
-      // Linked, not copied, from w2-cx-public/weather-robot/. The complete
-      // notebook lies beside it, listed in that repository's SOLUTIONS.md, and is
+      // Linked, not copied, from the folders of w2-cx-public. The complete
+      // notebook lies beside each, listed in that repository's SOLUTIONS.md, and is
       // never linked here.
+      {
+        day: 'friday',
+        time: '12:00',
+        title: 'How does the meeting end?',
+        summary:
+          'Build the robot of the lecture and train it on 1000 invented meetings, five tasks: choose the sizes of the network, turn scores into probabilities, write the loss, write one step of the training, enter your own last meeting.',
+        url: colab('w2-cx-public', 'meeting/meeting.ipynb'),
+        level: 'easy',
+        rank: 1,
+        reference: {
+          label: 'How does the meeting end? Classification with a small network',
+          url: viz(2, 'meeting'),
+        },
+      },
       {
         day: 'friday',
         time: '12:00',
@@ -172,7 +198,7 @@ export const weekends: Weekend[] = [
           'Build the robot of the lecture and train it, five tasks: cut the sentences into samples, choose the sizes of the model, draw the next word, write the loss, write one step of the training.',
         url: colab('w2-cx-public', 'weather-robot/weather_robot.ipynb'),
         level: 'easy',
-        rank: 1,
+        rank: 2,
         reference: {
           label: 'The weather robot: how to train an LLM',
           url: viz(2, 'weather-robot'),
