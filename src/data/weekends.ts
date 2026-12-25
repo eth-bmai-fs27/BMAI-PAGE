@@ -149,7 +149,22 @@ export const weekends: Weekend[] = [
       { time: '14:00', title: 'Attention', type: 'lecture' },
       { time: '14:30', title: 'Transformers', type: 'lecture' },
       { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
-      { time: '16:00', title: 'Reasoning models', type: 'lecture' },
+      {
+        time: '16:00',
+        title: 'Reasoning models',
+        type: 'lecture',
+        // A page to click through, a sketch in review (Carlos, 25 December 2026):
+        // reinforcement learning with verifiable rewards. It builds on the weather
+        // robot of the morning. Its notebook is an entry of `exercises` on this row.
+        links: [
+          {
+            label: 'The shell game: how a robot learns to think',
+            url: viz(2, 'shell-game'),
+            description:
+              'Which cup hides the ball? A robot imitates people who mostly guess, then a small program checks its answers, and it learns to think before it answers. Reasoning models are trained like this.',
+          },
+        ],
+      },
     ],
     saturday: [
       { time: '08:15', title: 'Agentic AI', type: 'lecture' },
@@ -170,6 +185,11 @@ export const weekends: Weekend[] = [
         group: 'Visualizations',
         label: 'The weather robot: how to train an LLM (Friday)',
         url: viz(2, 'weather-robot'),
+      },
+      {
+        group: 'Visualizations',
+        label: 'The shell game: how a robot learns to think (Friday)',
+        url: viz(2, 'shell-game'),
       },
     ],
     exercises: [
@@ -202,6 +222,20 @@ export const weekends: Weekend[] = [
         reference: {
           label: 'The weather robot: how to train an LLM',
           url: viz(2, 'weather-robot'),
+        },
+      },
+      {
+        day: 'friday',
+        time: '16:00',
+        title: 'The shell game',
+        summary:
+          'Train the robot of the lecture to think, four tasks: write the check of its answers, compute the weights of its texts, put them into the loss, fill in one round of the training.',
+        url: colab('w2-cx-public', 'shell-game/shell_game.ipynb'),
+        level: 'easy',
+        rank: 3,
+        reference: {
+          label: 'The shell game: how a robot learns to think',
+          url: viz(2, 'shell-game'),
         },
       },
     ],
