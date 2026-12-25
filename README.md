@@ -27,7 +27,7 @@ npm run dev
 | `src/data/course.ts` | what changes with the semester: its name, the GitHub organisation, the buttons of the home page |
 | `src/data/officeHours.ts` | the address of the booking sheet for office hours; while it is empty, the site shows no office hours |
 | `public/` | the files the site serves itself: copies |
-| `scripts/copy-materials.sh` | makes these copies and those in the public exercise repositories; `live` compares what is online with the originals |
+| `scripts/copy-materials.sh` | makes these copies and those in the public exercise repositories; `live` compares what is online with the originals. `copy <name>` and `live <name>` take only the lines with that name |
 
 A link set to `SOON` shows as "Soon" until its material exists. The calendar and its export follow from the dates in
 `weekends.ts`.

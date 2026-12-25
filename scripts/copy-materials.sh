@@ -3,8 +3,10 @@
 # files into public/ of this site, notebooks into the public exercise repositories. The clones of all repositories
 # lie beside this one. What is committed in a clone is copied, byte for byte; uncommitted work stays out.
 #
-#   bash scripts/copy-materials.sh         copies, and names what has to be committed
-#   bash scripts/copy-materials.sh live    compares what is online with the committed originals
+#   bash scripts/copy-materials.sh                copies, and names what has to be committed
+#   bash scripts/copy-materials.sh live           compares what is online with the committed originals
+#   bash scripts/copy-materials.sh copy <name>    only the lines of the table that contain <name>, so that work that
+#   bash scripts/copy-materials.sh live <name>    others have not finished stays where it is
 #
 # A line of the table: repository, file or folder in it, target repository, file or folder in that.
 set -euo pipefail
@@ -17,7 +19,11 @@ w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-c
 
 cd "$(dirname "$0")/../.."
 mode=${1:-copy}
+only=${2:-}
 wrong=0
+lines=0
+
+case $mode in copy | live) ;; *) echo "copy or live, then a name if wanted: $mode is neither" >&2; exit 1 ;; esac
 
 # The address of a file that participants open: this site, or GitHub's plain files (up to five minutes old).
 address() {
@@ -26,6 +32,8 @@ address() {
 
 while read -r from path to target; do
   [ -n "$from" ] || continue
+  [[ "$from $path $to $target" == *"$only"* ]] || continue
+  lines=$((lines + 1))
   for clone in "$from" "$to"; do
     [ -e "$clone/.git" ] || { echo "no clone of $clone in $PWD" >&2; exit 1; }
   done
@@ -49,6 +57,7 @@ while read -r from path to target; do
     done
   fi
 done <<< "$TABLE"
+[ "$lines" -gt 0 ] || { echo "no line of the table contains $only" >&2; exit 1; }
 
 if [ "$mode" = copy ]; then
   echo "to commit:"

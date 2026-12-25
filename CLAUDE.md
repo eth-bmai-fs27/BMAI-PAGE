@@ -13,10 +13,13 @@ materials. What is where, the commands and the steps for the next semester: `REA
 - The site links exercises only, never a solution. Solutions lie in the public exercise repositories, listed in their
   `SOLUTIONS.md`.
 - Everything in `public/` except `favicon.svg` is a copy. The original is changed and committed in its repository, then
-  `bash scripts/copy-materials.sh` is run and the copies are committed.
+  `bash scripts/copy-materials.sh copy <name>` is run and the copies are committed. `<name>` picks the lines of its table;
+  without it every line is copied, also what somebody else has committed and not finished.
+- Publish in one go: `git status --short` is empty here and in the exercise repository, `git pull --rebase`, then copy,
+  edit, `npm run build`, commit, push. A change that is already there belongs to somebody who is publishing.
 - A weekend with coding exercises to open gets `exercises` in `weekends.ts`: coloured chips on the schedule rows of the same
   `time`, and the list from easy to hard below. `reference` names what to look at first.
-- After a push: `bash scripts/copy-materials.sh live`, and the changed page opened in a browser.
+- After a push: `bash scripts/copy-materials.sh live <name>`, and the changed page opened in a browser.
 - No semester name in the components: `src/data/course.ts` has it.
 
 ## Maintenance contract
