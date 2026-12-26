@@ -130,7 +130,7 @@ export const weekends: Weekend[] = [
             label: 'How does the meeting end? Classification with a small network',
             url: viz(2, 'meeting'),
             description:
-              'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to bet on the ending, one click at a time.',
+              'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to predict the ending, one click at a time.',
           },
         ],
       },
