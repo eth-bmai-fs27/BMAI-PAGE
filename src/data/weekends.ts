@@ -185,7 +185,19 @@ export const weekends: Weekend[] = [
     saturday: [
       { time: '08:15', title: 'Agents', type: 'lecture' },
       // Two exercises in one hour, as in the spreadsheet; the site writes the first "CX".
-      { time: '09:00', title: 'RAG / CX Agents', type: 'exercise' },
+      {
+        time: '09:00',
+        title: 'RAG / CX Agents',
+        type: 'exercise',
+        links: [
+          {
+            label: 'The stolen recipe: a game about AI agents',
+            url: viz(2, 'stolen-recipe'),
+            description:
+              'A robot spy looks for a fondue recipe in a hotel. Play the spy yourself, then write the briefing with which the robot finds the recipe, on this night and on another one.',
+          },
+        ],
+      },
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       // The spreadsheet writes "Christopher"; the speaker's own deck of autumn 2026
       // spells it Christophe on every page.
@@ -213,6 +225,11 @@ export const weekends: Weekend[] = [
         group: 'Visualizations',
         label: 'The shell game: how a robot learns to think (Friday)',
         url: viz(2, 'shell-game'),
+      },
+      {
+        group: 'Visualizations',
+        label: 'The stolen recipe: a game about AI agents (Saturday)',
+        url: viz(2, 'stolen-recipe'),
       },
     ],
     exercises: [
