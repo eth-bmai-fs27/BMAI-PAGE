@@ -136,10 +136,10 @@ export const weekends: Weekend[] = [
               'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to bet on the ending, one click at a time.',
           },
           {
-            label: 'The Titanic: a number for every word',
+            label: 'The Titanic: two numbers for every word',
             url: viz(2, 'titanic'),
             description:
-              'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a number, its embedding, and learns who survived, one click at a time.',
+              'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a place on a map, its embedding, and learns who survived, one click at a time.',
           },
           {
             label: 'The weather robot: how to train an LLM',
@@ -190,7 +190,7 @@ export const weekends: Weekend[] = [
       },
       {
         group: 'Visualizations',
-        label: 'The Titanic: a number for every word (Friday)',
+        label: 'The Titanic: two numbers for every word (Friday)',
         url: viz(2, 'titanic'),
       },
       {
@@ -225,14 +225,14 @@ export const weekends: Weekend[] = [
       {
         day: 'friday',
         time: '12:00',
-        title: 'The Titanic: a number for every word',
+        title: 'The Titanic: two numbers for every word',
         summary:
-          'Build the robot of the lecture and train it on 1000 passengers, six tasks: give every word a number, put words and numbers side by side, choose the size of the network, name what the training may change, find out how many numbers a word needs, enter your own ticket.',
+          'Build the robot of the lecture and train it on 1000 passengers, six tasks: give every word two numbers, put words and numbers side by side, choose the size of the network, name what the training may change, find out how many numbers a word needs, enter your own ticket.',
         url: colab('w2-cx-public', 'titanic/titanic.ipynb'),
         level: 'easy',
         rank: 2,
         reference: {
-          label: 'The Titanic: a number for every word',
+          label: 'The Titanic: two numbers for every word',
           url: viz(2, 'titanic'),
         },
       },
