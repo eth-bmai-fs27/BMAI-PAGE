@@ -12,10 +12,11 @@ import { COURSE } from './course';
  *   17:00, Saturday 08:15 to 13:00; weekend 1 in LFO C 13, weekends 2 to 4 in
  *   HG D 7.1. The spreadsheet's 08:00 is 08:15 here.
  * - Sessions: the Syllabus tab of the BMAI FS27 master spreadsheet, read on
- *   25 December 2026.
- * - Breaks: the times of the spreadsheet. The places come from the programme
- *   office before each weekend, so they are left out until then.
- * - Titles, themes and summaries of the weekends: those of autumn 2026.
+ *   25 December 2026, weekend 2 again on 26 December 2026.
+ * - Breaks: the times of the spreadsheet, in weekend 2 its places too. In the
+ *   other weekends the places are left out until the programme office names them.
+ * - Titles, themes and summaries of the weekends: those of autumn 2026. Weekend 2
+ *   has a theme and a summary of its own, after its new sessions.
  */
 
 /**
@@ -107,27 +108,23 @@ export const weekends: Weekend[] = [
     id: 'we2',
     number: 2,
     title: 'Large Language Models and Their Applications in AI',
-    theme: 'Autoencoders, attention, transformers and agentic AI',
+    theme: 'From classification and embeddings to language models, RAG and agents',
     startISO: '2027-02-26',
     fridayRoom: 'HG D 7.1',
     saturdayRoom: 'HG D 7.1',
     project: 'Tax agent',
     summary:
-      'Friday assembles the transformer piece by piece, starting from autoencoders and attention rather than presenting the finished architecture. Saturday moves on to agentic AI, with a guest lecture and practical exercises.',
+      'Friday starts with classification and embeddings, trains a small language model, teaches a model to reason with verifiable rewards, and ends with retrieval-augmented generation. Saturday moves on to agents, with coding exercises, a guest lecture and the introduction to the project.',
+    // The rows are those of the master spreadsheet, 26 December 2026. A page to
+    // click through is a chip on the row of its topic, its notebook an entry of
+    // `exercises` on the CX row that follows. The spreadsheet has no CX row for the
+    // Titanic, so its notebook stands on the row of the lecture. The pages are
+    // sketches in review, copies made by scripts/copy-materials.sh.
     friday: [
-      { time: '08:15', title: 'Autoencoders', type: 'lecture' },
-      { time: '09:00', title: 'Autoencoders', type: 'exercise' },
       {
-        time: '10:00',
-        title: 'Attention',
+        time: '08:15',
+        title: 'Classification and the cross-entropy loss',
         type: 'lecture',
-        // Three pages to click through, sketches in review (Carlos, 25 December
-        // 2026): classification with a small network, then with words as input (the
-        // Titanic, embeddings), then the weather robot, how a language model is
-        // trained. Copies, see scripts/copy-materials.sh. The spreadsheet has no
-        // slot for these topics; they stand before attention because their models
-        // are the plain network of weekend 1. Their notebooks are entries of
-        // `exercises`, on the lab session.
         links: [
           {
             label: 'How does the meeting end? Classification with a small network',
@@ -135,12 +132,28 @@ export const weekends: Weekend[] = [
             description:
               'A decision, another meeting, everyone asleep, or an e-mail: a robot reads the number of people and slides and learns to bet on the ending, one click at a time.',
           },
+        ],
+      },
+      { time: '09:00', title: 'Classification and the cross-entropy loss', type: 'exercise' },
+      {
+        time: '10:00',
+        title: 'Training with embeddings: the Titanic case',
+        type: 'lecture',
+        links: [
           {
             label: 'The Titanic: two numbers for every word',
             url: viz(2, 'titanic'),
             description:
               'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a place on a map, its embedding, and learns who survived, one click at a time.',
           },
+        ],
+      },
+      { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
+      {
+        time: '11:00',
+        title: 'Large language models (LLMs)',
+        type: 'lecture',
+        links: [
           {
             label: 'The weather robot: how to train an LLM',
             url: viz(2, 'weather-robot'),
@@ -149,20 +162,13 @@ export const weekends: Weekend[] = [
           },
         ],
       },
-      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
-      { time: '11:00', title: 'Attention', type: 'exercise' },
-      { time: '12:00', title: 'Lab session', type: 'lab' },
-      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
-      { time: '14:00', title: 'Attention', type: 'lecture' },
-      { time: '14:30', title: 'Transformers', type: 'lecture' },
-      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '12:00', title: 'LLMs', type: 'exercise' },
+      { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
       {
-        time: '16:00',
-        title: 'Reasoning models',
+        time: '14:00',
+        title: 'Reinforcement learning with verifiable rewards (RLVR)',
         type: 'lecture',
-        // A page to click through, a sketch in review (Carlos, 25 December 2026):
-        // reinforcement learning with verifiable rewards. It builds on the weather
-        // robot of the morning. Its notebook is an entry of `exercises` on this row.
+        // It builds on the weather robot of the morning.
         links: [
           {
             label: 'The shell game: how a robot learns to think',
@@ -172,13 +178,18 @@ export const weekends: Weekend[] = [
           },
         ],
       },
+      { time: '14:30', title: 'RLVR', type: 'exercise' },
+      { time: '15:30', title: 'Coffee break at Polysnack, until 16:00', type: 'break' },
+      { time: '16:00', title: 'Retrieval-augmented generation (RAG)', type: 'lecture' },
     ],
     saturday: [
-      { time: '08:15', title: 'Agentic AI', type: 'lecture' },
-      { time: '09:00', title: 'Agentic AI', type: 'exercise' },
-      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
-      // Without a name until the speaker of this iteration is confirmed.
-      { time: '10:30', title: 'Guest lecture', type: 'lecture' },
+      { time: '08:15', title: 'Agents', type: 'lecture' },
+      // Two exercises in one hour, as in the spreadsheet; the site writes the first "CX".
+      { time: '09:00', title: 'RAG / CX Agents', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
+      // The spreadsheet writes "Christopher"; the speaker's own deck of autumn 2026
+      // spells it Christophe on every page.
+      { time: '10:30', title: 'Guest lecture: Christophe Makni', type: 'lecture' },
       { time: '11:00', title: 'Guest lecture continues', type: 'lecture' },
       { time: '12:00', title: 'Project intro: Tax agent', type: 'project' },
     ],
@@ -210,7 +221,7 @@ export const weekends: Weekend[] = [
       // never linked here.
       {
         day: 'friday',
-        time: '12:00',
+        time: '09:00',
         title: 'How does the meeting end?',
         summary:
           'Build the robot of the lecture and train it on 1000 invented meetings, five tasks: choose the sizes of the network, turn scores into probabilities, write the loss, write one step of the training, enter your own last meeting.',
@@ -224,7 +235,7 @@ export const weekends: Weekend[] = [
       },
       {
         day: 'friday',
-        time: '12:00',
+        time: '10:00',
         title: 'The Titanic: two numbers for every word',
         summary:
           'Build the robot of the lecture and train it on 1000 passengers, six tasks: give every word two numbers, put words and numbers side by side, choose the size of the network, name what the training may change, find out how many numbers a word needs, enter your own ticket.',
@@ -252,7 +263,7 @@ export const weekends: Weekend[] = [
       },
       {
         day: 'friday',
-        time: '16:00',
+        time: '14:30',
         title: 'The shell game',
         summary:
           'Train the robot of the lecture to think, four tasks: write the check of its answers, compute the weights of its texts, put them into the loss, fill in one round of the training.',
