@@ -95,7 +95,7 @@ export const weekends: Weekend[] = [
             label: 'Basic optimization',
             url: viz(1, 'basic-optimization'),
             description:
-              'The Babylonian square root, two old puzzles, and a grasshopper that looks for the lowest point of a landscape it cannot see: guess, look a little ahead, adjust, repeat.',
+              'The Babylonian square root and two old puzzles, solved with one method: guess, compare with the target, add a small multiple of what is missing, repeat.',
           },
         ],
       },
@@ -116,7 +116,7 @@ export const weekends: Weekend[] = [
         time: '10:00',
         title: 'Gradient-based optimization',
         type: 'lecture',
-        // Part 3 of the page "Basic optimization" and its second live coding session.
+        // The second part of the page of 08:15 and its live coding session.
         links: [
           {
             label: 'The grasshopper',
@@ -225,7 +225,7 @@ export const weekends: Weekend[] = [
     resources: [
       {
         group: 'Visualizations',
-        label: 'Basic optimization (Friday)',
+        label: 'Basic and gradient-based optimization (Friday)',
         url: viz(1, 'basic-optimization'),
       },
       {

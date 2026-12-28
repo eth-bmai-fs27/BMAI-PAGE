@@ -18,6 +18,7 @@ button:disabled { opacity: .35; }
 #parts { display: flex; gap: 4px; }
 #parts button { border-color: #b4bcc4; padding: 6px 9px; }
 #parts button.on { border-color: #222; background: #ffe27a; }
+#parts button.opens { margin-left: 18px; }
 #jump { max-width: 220px; }
 #next { background: #222; color: #fff; min-width: 76px; }
 #pos { flex: 1; min-width: 90px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; }
@@ -320,10 +321,18 @@ function collect() {
   SCREENS.total = no;
 }
 function separator(p, i) {
+  if (p.group) T(40, 128, p.group, { s: 30, b: true, c: GREY });
   T(40, 200, p.name, { s: 54, b: true, w: 700 });
   T(40, 200 + 64 * layout(p.name, 54, { b: true, w: 700 }).length, p.what, { s: 26, w: 640, c: GREY });
-  PAGE.parts.forEach((q, k) => { const y = 170 + k * 56; if (k === i) box(780, y - 34, 460, 48, { f: LIT, c: LIT, r: 6 }); T(800, y, q.name, { s: 24, b: k === i, c: k === i ? INK : GREY }); });
+  let y = p.group ? 72 : 114;
+  PAGE.parts.forEach((q, k) => {
+    if (q.group && opens(k)) { y += k ? 84 : 56; T(780, y, q.group, { s: 24, b: true, c: q.group === p.group ? INK : GREY }); }
+    y += 56;
+    if (k === i) box(780, y - 34, 460, 48, { f: LIT, c: LIT, r: 6 });
+    T(800, y, q.name, { s: 24, b: k === i, c: k === i ? INK : GREY });
+  });
 }
+const opens = k => k === 0 || PAGE.parts[k].group !== PAGE.parts[k - 1].group;
 function render(s, c, host, still) {
   host.textContent = ''; STILL = still; SCREEN = s; s.click = c;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('width', 1280); svg.setAttribute('height', 720); host.appendChild(svg);
@@ -374,8 +383,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const q = new URLSearchParams(location.search);
   if (q.has('sheet')) { sheet(q.get('sheet'), +q.get('w') || 480); return; }
   PAGE.parts.forEach((p, i) => {
-    const b = document.createElement('button'); b.textContent = p.short || p.name; b.onclick = () => go(SCREENS.findIndex(s => s.part === i), 1); $('parts').appendChild(b);
-    const o = document.createElement('optgroup'); o.label = p.name;
+    const b = document.createElement('button'); b.textContent = p.short || p.name; b.onclick = () => go(SCREENS.findIndex(s => s.part === i), 1); if (i && opens(i)) b.className = 'opens'; $('parts').appendChild(b);
+    const o = document.createElement('optgroup'); o.label = (p.group ? p.group + ': ' : '') + p.name;
     SCREENS.forEach((s, k) => { if (s.part === i) { const e = document.createElement('option'); e.value = k; e.textContent = s.kind === 'sep' ? p.name : `${s.no || s.k}  ${s.title}`; o.appendChild(e); } });
     $('jump').appendChild(o);
   });
