@@ -1955,18 +1955,20 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   Stage.prototype.eclipse = function (rise, under, at, o) {
     o = o || {};
-    var self = this, lift = o.lift, fast = !!o.fast, step = o.step || 0, start, off;
+    var self = this, lift = o.lift, fast = !!o.fast, slow = !fast || !!o.slow, step = o.step || 0, d0 = o.delay || 0;
+    var run = slow ? T.GlideAside : T.GlidePath, start, off;
     rise = Array.isArray(rise) ? rise : [rise];
     under = Array.isArray(under) ? under : (under ? [under] : []);
     if (!(lift > 0)) throw new Error("DL: an eclipse needs its lift (px)");
     if (fast) {
       rise.forEach(function (it, k) {
         enter(self, it, at);
-        self.motion(it, at, { name: "crossFade", delay: k * step }, { role: "in" });
+        self.motion(it, at, { name: "crossFade", delay: d0 + k * step }, { role: "in" });
       });
-      start = (rise.length - 1) * step + T.CrossFade + T.InnerHold;
-      this.glide(rise, at, { path: [[0, -lift]], delay: start, enters: true });
-      off = start + T.GlidePath - T.CrossFade;
+      start = d0 + (rise.length - 1) * step + T.CrossFade + T.InnerHold;
+      this.glide(rise, at, slow ? { by: [0, -lift], delay: start, enters: true } :
+        { path: [[0, -lift]], delay: start, enters: true });
+      off = start + run - T.CrossFade;
     } else {
       rise.forEach(function (it) {
         if (it.inB >= at) throw new Error("DL: the full eclipse on click " + at + " glides an outcome shown before it");
@@ -1976,8 +1978,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       off = T.GlideAside - T.CrossFade;
     }
     under.forEach(function (it) { self.leave(it, at, { name: "crossFade", delay: off }); });
-    (this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, start: start,
-      lands: start + (fast ? T.GlidePath : T.GlideAside), gone: off + T.CrossFade });
+    (this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, slow: slow, start: start,
+      lands: start + run, gone: off + T.CrossFade });
   };
   Stage.prototype.burst = function (hops, figs, at, o) {
     o = o || {};
@@ -2490,7 +2492,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
   
 
+  function paced(sp) {
+    var q = sp.pace && sp.mode && sp.mode !== "fast" ? sp.pace : 1, out = Object.create(T);
+    ["LightOn", "Fade", "PopIn", "InnerMeet", "InnerShow", "InnerHold", "InnerSend", "InnerLand", "InnerTerm", "Pulse"].forEach(
+      function (n) { out[n] = q * T[n]; });
+    out.hold = q * SHAPE.inner.hold;
+    return out;
+  }
   function innerRun(H, sp, d0) {
+    return innerPlay(H, sp, d0, paced(sp));
+  }
+  function innerPlay(H, sp, d0, T) {
     var mode = sp.mode || "fast", A = sp.a, B = sp.b, n = Math.max(cellsOf(A).length, cellsOf(B).length), SI = SHAPE.inner;
     var tex = mode === "symbolic", tracks = [], shows = [], pulses = [], lands = [], stop = innerStop(sp), J = [], j;
     var Lo = T.LightOn, F = T.Fade, end = 0, ringCol = sp.ring || (tex ? "Ink" : "White"), pf = sp.face || "White";
@@ -2558,7 +2570,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
     function stopped(j, t, M, fly, held) {
       var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c = cellC(Vv, j), p = pairAt(M, width(A, j), width(B, j), tex ? SI.sep : SI.dot);
-      var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + SI.hold, py = M[1], gy = M[1];
+      var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + T.hold, py = M[1], gy = M[1];
       if (!fly) {
         var o2 = cellC(hasA ? B : A, j), up = !o2 || c[1] <= o2[1] ? -1 : 1;
         px = gx = M[0]; py = M[1] + up * stackDy; gy = M[1] - up * stackDy;
@@ -2574,7 +2586,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     var t = Lo, k;
     if (mode === "full") {
       J.forEach(function (j) {
-        var M = meet(j), t1 = t + T.PopIn + SI.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
+        var M = meet(j), t1 = t + T.PopIn + T.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
         if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
         if (j === stop) { end = Math.max(end, stopped(j, t, M, T.InnerMeet, ts + T.InnerHold)); return; }
         var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
@@ -2642,7 +2654,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       end += P.pulse;
     } else {
       J.forEach(function (j) {
-        var M = meet(j), t1 = t + T.PopIn + SI.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
+        var M = meet(j), t1 = t + T.PopIn + T.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
         var parts = term ? (Array.isArray(term) ? term : [term]) : [], tg;
         if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
         if (parts.length === 2) tg = [centre(parts[0]), centre(parts[1])];
@@ -3561,7 +3573,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
             var i = Sa.items.indexOf(it), p0 = Sa.placeAt(it, E.at - 1), p1 = Sa.placeAt(it, E.at);
             if (p1.at !== E.at || Math.abs(p1.x - p0.x) > 0.01 || Math.abs(p1.y - p0.y + E.lift) > 0.01 || p1.s !== p0.s) {
               bad.push("e" + i + " does not glide by (0, -" + E.lift + ")");
-            } else if (p1.name !== (E.fast ? "glidePath" : "glideAside")) bad.push("e" + i + " glides by " + p1.name);
+            } else if (p1.name !== (E.slow ? "glideAside" : "glidePath")) bad.push("e" + i + " glides by " + p1.name);
             if (E.fast && before[i]) bad.push("e" + i + " shown before click " + E.at);
             if (!E.fast && !before[i]) bad.push("e" + i + " hidden on click " + (E.at - 1));
             if (it.el.style.opacity === "0") bad.push("e" + i + " hidden on click " + E.at);
@@ -3922,6 +3934,8 @@ window.AIP_MODEL = {
     "Lea phi(xW+b)": "1, 0",
     "Lea x": "1, 1, 2",
     "Lea xW": "55, 25",
+    "Lea xW+b": "5, -5",
+    "Lea z2": "1, 0",
     "U": "10, 9; 5, 2; 20, 7",
     "U_short": "10, 9; 5, 2",
     "W": "10, 9; 5, 2; 20, 7",
@@ -4116,7 +4130,9 @@ window.AIP_MODEL = {
     "x_13": "2",
     "x_21": "2",
     "x_22": "2",
-    "x_23": "0"
+    "x_23": "0",
+    "z2_1": "0, 1",
+    "z2_2": "0, 0"
   },
   "functions": [
     {"curve": {"kinks": [], "m": 120, "y": [8.534, 8.583, 8.644, 8.715, 8.796, 8.888, 8.988, 9.097, 9.214, 9.338, 9.469, 9.606, 9.749, 9.897, 10.05, 10.21, 10.37, 10.53, 10.69, 10.86, 11.03, 11.21, 11.38, 11.55, 11.73, 11.91, 12.08, 12.26, 12.44, 12.62, 12.79, 12.97, 13.14, 13.32, 13.49, 13.66, 13.83, 13.99, 14.16, 14.32, 14.47, 14.62, 14.77, 14.91, 15.04, 15.17, 15.29, 15.4, 15.51, 15.6, 15.69, 15.76, 15.82, 15.87, 15.91, 15.94, 15.95, 15.95, 15.94, 15.91, 15.87, 15.83, 15.76, 15.69, 15.61, 15.52, 15.41, 15.3, 15.18, 15.05, 14.92, 14.78, 14.63, 14.48, 14.33, 14.17, 14.01, 13.84, 13.67, 13.5, 13.33, 13.16, 12.98, 12.81, 12.63, 12.45, 12.27, 12.1, 11.92, 11.74, 11.57, 11.39, 11.22, 11.05, 10.88, 10.71, 10.54, 10.38, 10.22, 10.06, 9.908, 9.76, 9.617, 9.479, 9.348, 9.223, 9.106, 8.996, 8.895, 8.803, 8.721, 8.649, 8.588, 8.538, 8.499, 8.472, 8.458, 8.455, 8.465, 8.487, 8.52]}, "domain": "Geography", "name": "Day length in Zurich", "nets": {"16": {"c": 8.8, "gap": [0.68, 65, 11.2223, 11.9, -1], "t": [22, 44, 65, 87, 108, 129, 151, 172, 194, 215, 237, 258, 279, 301, 322, 344], "v": [0.7, 1.1, 1.3, 1.2, 1.2, 1, 0.6, 0, -0.6, -1, -1.2, -1.2, -1.2, -1.1, -0.8, -0.3]}, "32": {"c": 8.6, "gap": [0.37, 266, 12.0325, 12.4, 1], "t": [12, 23, 34, 45, 56, 67, 78, 89, 100, 111, 122, 133, 144, 155, 166, 177, 189, 200, 211, 222, 233, 244, 255, 266, 277, 288, 299, 310, 321, 332, 343, 354], "v": [0.3, 0.4, 0.6, 0.5, 0.6, 0.7, 0.6, 0.6, 0.7, 0.6, 0.5, 0.5, 0.4, 0.3, 0.1, -0.1, -0.3, -0.3, -0.5, -0.6, -0.6, -0.6, -0.6, -0.7, -0.6, -0.6, -0.6, -0.5, -0.4, -0.3, -0.2, 0]}, "4": {"c": 9.8, "gap": [2.1, 74, 11.7412, 13.8, -1], "t": [74, 147, 219, 292], "v": [4, 2.1, -3.3, -3.7]}, "8": {"c": 9.1, "gap": [1.2, 244, 13.3112, 12.1, -1], "t": [41, 82, 122, 163, 203, 244, 284, 325], "v": [1.9, 2.4, 2, 0.5, -1.5, -2.3, -2.2, -1.4]}}, "params": {"latitude": 47.37, "offset": 10, "refraction": 0.833, "tilt": 23.44, "year": 365}, "slug": "day", "source": {"nums": [47.37], "text": "Sunrise equation, Zurich at %s&#176; north."}, "x": {"dec": 0, "default": 100, "hi": 365, "lo": 1, "step": 1, "ticks": [100, 200, 300], "unit": "day", "what": "day of the year"}, "y": {"dec": 1, "hi": 16.5, "lo": 8, "ticks": [8, 10, 12, 14, 16], "unit": "h", "what": "daylight"}},
@@ -4152,6 +4168,9 @@ window.PEOPLE = {
   anna: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:32"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:24"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlAmberWord)"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlWhite);stroke-width:14"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlWhite);stroke-width:14"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlRoseWord)"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlRoseWord)"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlRose)"/><path d="M72,112 C62,112 56,120 54,132 L34,246 C42,249 52,251.5 62,252.5 L76,112 Z" style="fill:var(--dlRoseWord)"/><path d="M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z" style="fill:var(--dlWhite)"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite)"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlAmberWord)"/><circle cx="94" cy="70" r="4.6" style="fill:var(--dlInk)"/><circle cx="116" cy="70" r="4.6" style="fill:var(--dlInk)"/><path d="M97,87 C101,93 110,93 114,87" style="fill:none;stroke:var(--dlInk);stroke-width:3.6"/><circle cx="84" cy="84" r="6" style="fill:var(--dlRose)"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:21"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:15"/><path d="M98,134 C106,152 114,164 122,172" style="fill:none;stroke:var(--dlInk);stroke-width:26"/><path d="M98,134 C106,152 114,164 122,172" style="fill:none;stroke:var(--dlRose);stroke-width:20"/></g>',
   marco: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M102,136 C112,162 124,180 140,183 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:32"/><path d="M102,136 C112,162 124,180 140,183 L164,180" style="fill:none;stroke:var(--dlInk);stroke-width:37"/><path d="M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M102,136 C112,162 124,180 140,183 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:24"/><path d="M102,136 C112,162 124,180 140,183 L164,180" style="fill:none;stroke:var(--dlWhite);stroke-width:29"/><path d="M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z" style="fill:var(--dlGrey)"/><path d="M46,218 L66,218 L66,322 L50,322 Z" style="fill:var(--dlInk)"/><path d="M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z" style="fill:var(--dlInk)"/><path d="M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z" style="fill:var(--dlInk)"/><path d="M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z" style="fill:var(--dlMint)"/><path d="M66,112 C54,112 48,122 48,136 L46,222 L66,222 L74,112 Z" style="fill:var(--dlMintWord)"/><path d="M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z" style="fill:var(--dlWhite)"/><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlWhite)"/><path d="M58,86 C62,106 78,112 92,111 C112,110 124,100 128,82 C120,84 112,80 105,79 C94,79 84,86 70,84 Z" style="fill:var(--dlInk)"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlInk)"/><circle cx="94" cy="66" r="4.6" style="fill:var(--dlInk)"/><circle cx="116" cy="66" r="4.6" style="fill:var(--dlInk)"/><path d="M98,90 C102,95 110,95 114,90" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6"/><path d="M102,136 C112,162 124,180 140,183 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:21"/><path d="M102,136 C112,162 124,180 140,183 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:15"/><path d="M102,136 C112,162 124,180 140,183 L164,180" style="fill:none;stroke:var(--dlInk);stroke-width:26"/><path d="M102,136 C112,162 124,180 140,183 L164,180" style="fill:none;stroke:var(--dlMint);stroke-width:20"/></g>',
   lea: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M50,184 L122,184 L142,262 L32,262 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M100,136 C112,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:32"/><path d="M100,136 C112,160 124,178 140,182 L150,181" style="fill:none;stroke:var(--dlInk);stroke-width:37"/><path d="M70,258 L70,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M106,258 L106,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M50,184 L122,184 L142,262 L32,262 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M100,136 C112,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:24"/><path d="M100,136 C112,160 124,178 140,182 L150,181" style="fill:none;stroke:var(--dlWhite);stroke-width:29"/><path d="M70,258 L70,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M106,258 L106,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlGrey)"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlGrey)"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlGrey)"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlGrey)"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlGrey)"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlGrey)"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlGrey)"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlGrey)"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlGrey)"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlGrey)"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlGrey)"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlGrey)"/><path d="M70,258 L70,322" style="fill:none;stroke:var(--dlGrey);stroke-width:14"/><path d="M106,258 L106,322" style="fill:none;stroke:var(--dlGrey);stroke-width:14"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlAmberWord)"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlAmberWord)"/><path d="M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z" style="fill:var(--dlWhite)"/><path d="M50,184 L122,184 L142,262 L32,262 Z" style="fill:var(--dlAmberWord)"/><path d="M50,184 L122,184 L142,262 L66,262 L74,184 Z" style="fill:var(--dlAmber)"/><path d="M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z" style="fill:var(--dlAmber)"/><path d="M68,112 C56,112 51,122 51,134 L50,190 L68,190 L76,112 Z" style="fill:var(--dlAmberWord)"/><path d="M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z" style="fill:var(--dlWhite)"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlWhite)"/><path d="M77,40 C77,48.28 70.28,55 62,55 C53.72,55 47,48.28 47,40 C47,31.72 53.72,25 62,25 C70.28,25 77,31.72 77,40 Z" style="fill:var(--dlGrey)"/><path d="M99,32 C99,40.28 92.28,47 84,47 C75.72,47 69,40.28 69,32 C69,23.72 75.72,17 84,17 C92.28,17 99,23.72 99,32 Z" style="fill:var(--dlGrey)"/><path d="M121,36 C121,44.28 114.28,51 106,51 C97.72,51 91,44.28 91,36 C91,27.72 97.72,21 106,21 C114.28,21 121,27.72 121,36 Z" style="fill:var(--dlGrey)"/><path d="M137,48 C137,56.28 130.28,63 122,63 C113.72,63 107,56.28 107,48 C107,39.72 113.72,33 122,33 C130.28,33 137,39.72 137,48 Z" style="fill:var(--dlGrey)"/><path d="M65,58 C65,66.28 58.28,73 50,73 C41.72,73 35,66.28 35,58 C35,49.72 41.72,43 50,43 C58.28,43 65,49.72 65,58 Z" style="fill:var(--dlGrey)"/><circle cx="94" cy="72" r="10.5" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><circle cx="118" cy="72" r="10.5" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><path d="M104.5,72 L107.5,72" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><circle cx="95" cy="72" r="4.2" style="fill:var(--dlInk)"/><circle cx="118" cy="72" r="4.2" style="fill:var(--dlInk)"/><circle cx="80" cy="90" r="6" style="fill:var(--dlRose)"/><path d="M97,93 C101,99 110,99 114,93" style="fill:none;stroke:var(--dlInk);stroke-width:3.6"/><path d="M100,136 C112,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:21"/><path d="M100,136 C112,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:15"/><path d="M100,136 C112,160 124,178 140,182 L150,181" style="fill:none;stroke:var(--dlInk);stroke-width:26"/><path d="M100,136 C112,160 124,178 140,182 L150,181" style="fill:none;stroke:var(--dlAmber);stroke-width:20"/></g>',
+  anna_head: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlAmberWord)"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite)"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlAmberWord)"/><circle cx="94" cy="70" r="4.6" style="fill:var(--dlInk)"/><circle cx="116" cy="70" r="4.6" style="fill:var(--dlInk)"/><path d="M97,87 C101,93 110,93 114,87" style="fill:none;stroke:var(--dlInk);stroke-width:3.6"/><circle cx="84" cy="84" r="6" style="fill:var(--dlRose)"/></g>',
+  marco_head: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z" style="fill:var(--dlWhite)"/><path d="M58,86 C62,106 78,112 92,111 C112,110 124,100 128,82 C120,84 112,80 105,79 C94,79 84,86 70,84 Z" style="fill:var(--dlInk)"/><path d="M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z" style="fill:var(--dlInk)"/><circle cx="94" cy="66" r="4.6" style="fill:var(--dlInk)"/><circle cx="116" cy="66" r="4.6" style="fill:var(--dlInk)"/><path d="M98,90 C102,95 110,95 114,90" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6"/></g>',
+  lea_head: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z" style="fill:var(--dlGrey)"/><path d="M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z" style="fill:var(--dlGrey)"/><path d="M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z" style="fill:var(--dlGrey)"/><path d="M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z" style="fill:var(--dlGrey)"/><path d="M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z" style="fill:var(--dlGrey)"/><path d="M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z" style="fill:var(--dlGrey)"/><path d="M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z" style="fill:var(--dlGrey)"/><path d="M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z" style="fill:var(--dlGrey)"/><path d="M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z" style="fill:var(--dlGrey)"/><path d="M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z" style="fill:var(--dlGrey)"/><path d="M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z" style="fill:var(--dlGrey)"/><path d="M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z" style="fill:var(--dlGrey)"/><path d="M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z" style="fill:var(--dlWhite)"/><path d="M77,40 C77,48.28 70.28,55 62,55 C53.72,55 47,48.28 47,40 C47,31.72 53.72,25 62,25 C70.28,25 77,31.72 77,40 Z" style="fill:var(--dlGrey)"/><path d="M99,32 C99,40.28 92.28,47 84,47 C75.72,47 69,40.28 69,32 C69,23.72 75.72,17 84,17 C92.28,17 99,23.72 99,32 Z" style="fill:var(--dlGrey)"/><path d="M121,36 C121,44.28 114.28,51 106,51 C97.72,51 91,44.28 91,36 C91,27.72 97.72,21 106,21 C114.28,21 121,27.72 121,36 Z" style="fill:var(--dlGrey)"/><path d="M137,48 C137,56.28 130.28,63 122,63 C113.72,63 107,56.28 107,48 C107,39.72 113.72,33 122,33 C130.28,33 137,39.72 137,48 Z" style="fill:var(--dlGrey)"/><path d="M65,58 C65,66.28 58.28,73 50,73 C41.72,73 35,66.28 35,58 C35,49.72 41.72,43 50,43 C58.28,43 65,49.72 65,58 Z" style="fill:var(--dlGrey)"/><circle cx="94" cy="72" r="10.5" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><circle cx="118" cy="72" r="10.5" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><path d="M104.5,72 L107.5,72" style="fill:none;stroke:var(--dlInk);stroke-width:3.4"/><circle cx="95" cy="72" r="4.2" style="fill:var(--dlInk)"/><circle cx="118" cy="72" r="4.2" style="fill:var(--dlInk)"/><circle cx="80" cy="90" r="6" style="fill:var(--dlRose)"/><path d="M97,93 C101,99 110,99 114,93" style="fill:none;stroke:var(--dlInk);stroke-width:3.6"/></g>',
   cart: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M180,172 L204,172 L236,292 L440,292" style="fill:none;stroke:var(--dlInk);stroke-width:26"/><path d="M211,196 L470,196 L446,268 L230,268 Z" style="fill:none;stroke:var(--dlInk);stroke-width:25"/><path d="M279,322 C279,331.39 271.39,339 262,339 C252.61,339 245,331.39 245,322 C245,312.61 252.61,305 262,305 C271.39,305 279,312.61 279,322 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M431,322 C431,331.39 423.39,339 414,339 C404.61,339 397,331.39 397,322 C397,312.61 404.61,305 414,305 C423.39,305 431,312.61 431,322 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M180,172 L204,172 L236,292 L440,292" style="fill:none;stroke:var(--dlWhite);stroke-width:18"/><path d="M211,196 L470,196 L446,268 L230,268 Z" style="fill:none;stroke:var(--dlWhite);stroke-width:17"/><path d="M279,322 C279,331.39 271.39,339 262,339 C252.61,339 245,331.39 245,322 C245,312.61 252.61,305 262,305 C271.39,305 279,312.61 279,322 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M431,322 C431,331.39 423.39,339 414,339 C404.61,339 397,331.39 397,322 C397,312.61 404.61,305 414,305 C423.39,305 431,312.61 431,322 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M211,196 L470,196 L446,268 L230,268 Z" style="fill:var(--dlWhite)"/><path d="M262,196 L272,268" style="fill:none;stroke:var(--dlLine);stroke-width:5"/><path d="M314,196 L317,268" style="fill:none;stroke:var(--dlLine);stroke-width:5"/><path d="M366,196 L363,268" style="fill:none;stroke:var(--dlLine);stroke-width:5"/><path d="M418,196 L408,268" style="fill:none;stroke:var(--dlLine);stroke-width:5"/><path d="M219,232 L458,232" style="fill:none;stroke:var(--dlLine);stroke-width:5"/><path d="M211,196 L470,196 L446,268 L230,268 Z" style="fill:none;stroke:var(--dlInk);stroke-width:8"/><path d="M180,172 L204,172 L236,292 L440,292" style="fill:none;stroke:var(--dlInk);stroke-width:9"/><circle cx="262" cy="322" r="14" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:6"/><circle cx="414" cy="322" r="14" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:6"/><path d="M180,172 L200,172" style="fill:none;stroke:var(--dlRose);stroke-width:9"/></g>',
   van: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M20,312 C13,312 8,307 8,300 L8,268 C8,254 14,246 28,242 L70,230 L104,176 C110,164 120,158 134,158 L314,158 C323,158 328,163 328,172 L328,300 C328,307 323,312 316,312 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M108,312 C108,327.46 95.46,340 80,340 C64.54,340 52,327.46 52,312 C52,296.54 64.54,284 80,284 C95.46,284 108,296.54 108,312 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M280,312 C280,327.46 267.46,340 252,340 C236.54,340 224,327.46 224,312 C224,296.54 236.54,284 252,284 C267.46,284 280,296.54 280,312 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M20,312 C13,312 8,307 8,300 L8,268 C8,254 14,246 28,242 L70,230 L104,176 C110,164 120,158 134,158 L314,158 C323,158 328,163 328,172 L328,300 C328,307 323,312 316,312 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M108,312 C108,327.46 95.46,340 80,340 C64.54,340 52,327.46 52,312 C52,296.54 64.54,284 80,284 C95.46,284 108,296.54 108,312 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M280,312 C280,327.46 267.46,340 252,340 C236.54,340 224,327.46 224,312 C224,296.54 236.54,284 252,284 C267.46,284 280,296.54 280,312 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M20,312 C13,312 8,307 8,300 L8,268 C8,254 14,246 28,242 L70,230 L104,176 C110,164 120,158 134,158 L314,158 C323,158 328,163 328,172 L328,300 C328,307 323,312 316,312 Z" style="fill:var(--dlGhost)"/><path d="M8,286 L328,286 L328,300 C328,307 323,312 316,312 L20,312 C13,312 8,307 8,300 Z" style="fill:var(--dlGrey)"/><path d="M88,230 L114,188 C117,183 121,180 128,180 L148,180 L148,230 Z" style="fill:var(--dlWhite)"/><path d="M160,172 L160,284" style="fill:none;stroke:var(--dlGrey);stroke-width:4"/><path d="M134,246 L148,246" style="fill:none;stroke:var(--dlGrey);stroke-width:6"/><path d="M13,254 L17,254 C19.76,254 22,256.24 22,259 L22,265 C22,267.76 19.76,270 17,270 L13,270 C10.24,270 8,267.76 8,265 L8,259 C8,256.24 10.24,254 13,254 Z" style="fill:var(--dlWhite)"/><circle cx="80" cy="312" r="28" style="fill:var(--dlInk)"/><circle cx="80" cy="312" r="13" style="fill:var(--dlWhite)"/><circle cx="80" cy="312" r="5" style="fill:var(--dlGrey)"/><circle cx="252" cy="312" r="28" style="fill:var(--dlInk)"/><circle cx="252" cy="312" r="13" style="fill:var(--dlWhite)"/><circle cx="252" cy="312" r="5" style="fill:var(--dlGrey)"/></g>',
   load: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M180,174 L306,174 C309.31,174 312,176.69 312,180 L312,266 C312,269.31 309.31,272 306,272 L180,272 C176.69,272 174,269.31 174,266 L174,180 C174,176.69 176.69,174 180,174 Z" style="fill:var(--dlInk)"/><path d="M209,222 L277,222 C279.21,222 281,223.79 281,226 L281,266 C281,268.21 279.21,270 277,270 L209,270 C206.79,270 205,268.21 205,266 L205,226 C205,223.79 206.79,222 209,222 Z" style="fill:var(--dlWhite)"/><path d="M243,225 L243,267" style="fill:none;stroke:var(--dlGhost);stroke-width:8"/><path d="M209,222 L277,222 C279.21,222 281,223.79 281,226 L281,266 C281,268.21 279.21,270 277,270 L209,270 C206.79,270 205,268.21 205,266 L205,226 C205,223.79 206.79,222 209,222 Z" style="fill:none;stroke:var(--dlInk);stroke-width:3"/><path d="M219,182 L267,182 C269.21,182 271,183.79 271,186 L271,218 C271,220.21 269.21,222 267,222 L219,222 C216.79,222 215,220.21 215,218 L215,186 C215,183.79 216.79,182 219,182 Z" style="fill:var(--dlWhite)"/><path d="M243,185 L243,219" style="fill:none;stroke:var(--dlGhost);stroke-width:8"/><path d="M219,182 L267,182 C269.21,182 271,183.79 271,186 L271,218 C271,220.21 269.21,222 267,222 L219,222 C216.79,222 215,220.21 215,218 L215,186 C215,183.79 216.79,182 219,182 Z" style="fill:none;stroke:var(--dlInk);stroke-width:3"/></g>'
@@ -4234,11 +4253,13 @@ window.FEE = function (D, o) {
   [["disc", MINUS + "8", "discount", "Amber", o.rule ? o.a3 !== false : !o.a || o.a[0] !== false],
     ["extra", "15", "extra", "Amber", !o.a || o.a[1] !== false], ["base", "8", "base fee", "Lilac", true],
     ["total", o.sum == null ? null : String(o.sum), "total fee", "Mint", o.sum != null]].forEach(function (b, k) {
-    var y = G.rows[k], side = full || k > 1 || (o.rule && k === 0);
+     
+    var y = G.rows[k], side = full || k > 1, over = !side && o.rule && k === 0;
     part(b[0], rect(bl, y - G.bh / 2 - G.pad, G.bw + 2 * G.pad, G.bh + 2 * G.pad, "Box") +
       panel(G.bx, y, G.bw, G.bh, b[4] ? b[3] : null, b[1]) +
       (side ? D.label(br + (full ? 56 : k === 3 ? 14 : 34), y, b[2], G.ls, V("Ink")) :
-        D.label(bl - 14, y - 22, b[2], G.ls, V("Ink"), "end")));
+        over ? D.label(G.bx, y - G.bh / 2 - G.pad - 22, b[2], G.ls, V("Ink"), "middle") :
+          D.label(bl - 14, y - 22, b[2], G.ls, V("Ink"), "end")));
     at[b[0]] = [G.bx, y];
   });
   var rx = br + G.u;
@@ -4372,7 +4393,7 @@ window.FEE = function (D, o) {
    
   function tubeBox(t) { return [t.x, t.y - t.h / 2, t.w, t.h]; }
    
-  var INNER = { full3: 5800, full5: 7200, full10: 7200 };
+  var PACE = 0.5, INNER = { full3: 5800 * PACE, full5: 7200 * PACE };
 
   
 
@@ -4427,6 +4448,7 @@ window.FEE = function (D, o) {
   
 
   function innerAt(S, spec, at, d) {
+    spec.pace = PACE;
     var host = S.innerFly(spec, at);
     if (d) host.plays.forEach(function (p) { if (p.name === "innerFly") p.o.delay = d; });
     return host;
@@ -4578,7 +4600,23 @@ window.FEE = function (D, o) {
   
 
   var L2P = lay23(0), L3 = lay23(28), L2 = L2P;
-  function symX() { return L2.xX - 16 - HEAD2 - 20; }
+  function symX() { return L2.xX - 16 - TAG.w - 22; }
+  
+
+  var WHO = ["anna", "marco"], TAG = { k: 0.46, w: 88, size: 28 };
+  function tag(who, cx, cy) {
+    return '<g transform="translate(' + D.f2(cx - 82 * TAG.k) + "," + D.f2(cy - 17 - 66 * TAG.k) + ") scale(" + TAG.k + ')">' +
+      global.PEOPLE[who + "_head"] + "</g>" + D.label(cx, cy + 36, cap(who), TAG.size, V("Ink"), "middle");
+  }
+  function bands(S, Fk, o) {
+    var R = Fk.stacks[0].res, one = R.cx.length === 1, h = G2.rowH() + G2.gap - 6, x0 = L2.xX - 16 - TAG.w - 8;
+    var x1 = one ? R.x + R.w + 16 + TAG.w + 6 : R.x + 10;
+    L2.cyX.forEach(function (cy, r) {
+      var at = o && o.in ? o.in[r] : undefined;
+      S.svg(D.rect(x0, cy - h / 2, x1 - x0, h, V("Line")), { in: at });
+      if (one) S.svg(tag(WHO[r], R.x + R.w + 16 + TAG.w / 2, cy), { in: at, motion: at ? "popIn" : null });
+    });
+  }
   
 
   function falk23(cols, o) {
@@ -4601,8 +4639,7 @@ window.FEE = function (D, o) {
     F(S, "X", X);
     S.svg(fp(Fk, "input") + fp(Fk, "row numbers"), { in: o.in });
     els(S, X[0].map(function (v, j) { return fp(Fk, "input head " + (j + 1)); }), { in: o.in, pop: o.pop });
-    els(S, L2.cyX.map(function (cy) { return D.drawing("cart", L2.xX - 16 - HEAD2 / 2, cy - HEAD2 / 2, HEAD2); }),
-      { in: o.in, pop: o.pop });
+    els(S, L2.cyX.map(function (cy, r) { return tag(WHO[r], L2.xX - 16 - TAG.w / 2, cy); }), { in: o.in, pop: o.pop });
     els(S, cells(X).map(function (c) { return fp(Fk, "input " + (c[0] + 1) + "," + (c[1] + 1)); }),
       { in: o.in, pop: o.pop == null ? null : o.pop + POP });
     var sym = D.sym(S, "X", symX(), L2.yX + G2.boxH(X.length) / 2, T.SymbolM, { in: o.in });
@@ -4672,7 +4709,7 @@ window.FEE = function (D, o) {
 
   function tube23(S, r, units, full, at, key) {
     F(S, "x" + (r + 1) + "*" + key, mul(X[r], units));
-    var tp = tubeParts(L2.tx, L2.cyX[r], X[r], units, full);
+    var tp = tubeParts(L2.tx, L2.cyX[r] - 12, X[r], units, full);
     S.svg(tp.body, { in: at });
     tp.els = tp.runs.map(function (mk) { return S.svg(mk, { in: at }); });
     return tp;
@@ -4973,6 +5010,7 @@ window.FEE = function (D, o) {
       say(S, this, [
         { text: "Anna's purchase times the prices: " + money(p[0]) + ", entry" + NB + "1 of " + m("p") + ".", in: 1 }
       ]);
+      bands(S, Fk, { in: [1, 2] });
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
       place23(S, Fk, "p");
@@ -5004,6 +5042,7 @@ window.FEE = function (D, o) {
       ]);
       
 
+      bands(S, Fk);
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
       place23(S, Fk, "p");
@@ -5091,6 +5130,7 @@ window.FEE = function (D, o) {
       say(S, this, [
         { text: "Column" + NB + "1: the costs of the purchases, " + list(c1) + NB + CUR + ".", in: 2 }
       ]);
+      bands(S, Fk, { in: [2, 2] });   // on click 1 the caption stands where they run
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
       
@@ -5115,6 +5155,7 @@ window.FEE = function (D, o) {
         { text: "Column" + NB + "2: the weights of the purchases, " + list(c2) + NB + KG + ".", in: 1 },
         { text: "Each row of " + m("XU") + ": the cost and the weight of a purchase.", in: 2 }
       ]);
+      bands(S, Fk);
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
       place23(S, Fk, "XU");
@@ -5141,6 +5182,7 @@ window.FEE = function (D, o) {
       ]);
       
 
+      bands(S, Fk);
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
       place23(S, Fk, "XU");
@@ -5231,11 +5273,9 @@ window.FEE = function (D, o) {
     o = o || {};
     var n = Fk.input.cx.length, pe = o.popE != null ? o.popE : (o.pop == null ? null : o.pop + POP);
     S.svg(fp(Fk, "input"), { in: o.in });
-    var at = Fk.sym.input, h = T.Head;
+    var at = Fk.sym.input;
     fps(S, Fk, seq(n).map(function (j) { return "input head " + (j + 1); }), { in: o.in, pop: o.pop });
     fps(S, Fk, seq(n).map(function (j) { return "input 1," + (j + 1); }), { in: o.in, pop: pe });
-    var ct = o.cart || [at[0] - 82 - 16 - h / 2, at[1] - h / 2];
-    els(S, [D.drawing("cart", ct[0], ct[1], h)], { in: o.in, pop: o.pop });
     D.sym(S, src, at[0], at[1], T.Symbol, { in: o.in });
   }
    
@@ -5477,12 +5517,16 @@ window.FEE = function (D, o) {
   }
   
 
-  var CART4 = [K4.x - 63, K4.y - 16 - T.Head], BASE4 = [502, 748, 268, 72], LAMP4 = ["stack 1 lamp 1,1", "stack 1 lamp 1,2"];
+  function who4(S, r, o) {
+    o.name = 30;
+    return shopper(S, FEES4[r].who, 636, 238, 0.76, FEES4[r].x, o);
+  }
+  var BASE4 = [502, 748, 268, 72], LAMP4 = ["stack 1 lamp 1,1", "stack 1 lamp 1,2"];
   
 
   function still4(S, Fk, src, o) {
     o = o || {};
-    in4(S, Fk, src, { cart: CART4, popE: o.popE });
+    in4(S, Fk, src, { popE: o.popE });
     wP4(S, Fk, 0);
     if (o.b) { bP4(S, Fk, 0); symB4(S, Fk.stacks[0], "b"); }
     lay4(S, Fk, ["stack 1 result"], 0);
@@ -5510,7 +5554,7 @@ window.FEE = function (D, o) {
   }
   
 
-  function frame4(S, bs, at, g) {
+  function frame4(S, bs, at, g, d) {
     var e = 4;
     g = g || 8;
     bs = bs.map(function (b) { return [b[0] - g, b[1] - g, b[0] + b[2] + g, b[1] + b[3] + g]; });
@@ -5524,7 +5568,7 @@ window.FEE = function (D, o) {
       }
       var it = S.svg(edge("Paper", e + 2, 1) + D.rect(Math.min(x, x + u * (w - 1)), Math.min(y, y + v * (h - 1)), w - 1, h - 1, V("White")) +
         edge("Ink", e, 0), { in: at, motion: "crossFade" });
-      bs.slice(1).forEach(function (b, k) { S.glide(it, at + k + 1, { by: [b[c[0]] - bs[k][c[0]], b[c[1]] - bs[k][c[1]]] }); });
+      bs.slice(1).forEach(function (b, k) { S.glide(it, at + k + 1, { by: [b[c[0]] - bs[k][c[0]], b[c[1]] - bs[k][c[1]]], delay: d || 0 }); });
     });
     return bs.map(function (b) { return [b[0], b[1], b[2] - b[0], b[3] - b[1]]; });
   }
@@ -5584,12 +5628,13 @@ window.FEE = function (D, o) {
       ]);
       
 
+      who4(S, 0, { in: 1 });
       var f = small4(S, 0);
       lay4(S, Fp, ["stack 1 result"], 0, { in: 1, delay: T.Fade });
       lay4(S, Fp, PL4, 0, { in: 1, pop: T.Fade });
       fromFee(S, Fp, RES4, [f.at.price, f.at.weight], 1, TAKE4);
       wP4(S, Fp, 0, { in: 2, pop: 0 });
-      in4(S, Fp, "x_1", { in: 2, pop: T.Fade, cart: CART4 });
+      in4(S, Fp, "x_1", { in: 2, pop: T.Fade });
       lay4(S, Fp, RES4, 0, { in: 2 }).forEach(function (it, j) { innerAt(S, colFly(Fp, x, j, it), 2, 800 + j * (T.InnerFast + 80)); });
     } },
 
@@ -5603,6 +5648,7 @@ window.FEE = function (D, o) {
       
 
       var f = small4(S, 1);
+      who4(S, 0, { still: true });
       still4(S, Fp, "x_1");
       var was = lay4(S, Fp, RES4, 0);
       lay4(S, Fp, ["stack 1 plus", "stack 1 b"], 0, { in: 2, delay: T.Fade });
@@ -5626,6 +5672,7 @@ window.FEE = function (D, o) {
       
 
       var f = small4(S, 2);
+      who4(S, 0, { still: true });
       still4(S, Fz, "x_1", { b: true });
       lay4(S, Fz, RES4, 0).forEach(function (it, j) {
         S.leave(it, 2, { name: "crossFade", delay: TAKE4 + 2 * j * T.Stagger + T.Fly - T.CrossFade / 2 });
@@ -5649,6 +5696,7 @@ window.FEE = function (D, o) {
       
 
       var f = small4(S, 3), d = f.ends[2], e = f.ends[4];
+      who4(S, 0, { still: true });
       still4(S, Fv, "x_1", { b: true });
       lay4(S, Fv, LAMP4, 0);
       phi4(S);
@@ -5673,6 +5721,8 @@ window.FEE = function (D, o) {
       
 
       var f = small4(S, 4), d = f.ends[1] + T.CrossFade, e = f.ends[2];
+      S.leave(who4(S, 0, { still: true }), 1, "crossFade");
+      who4(S, 1, { in: 1, delay: T.CrossFade });
       still4(S, Fz, "x_2", { b: true, popE: 0 });
       lay4(S, Fz, RES4, 0, { pop: 4 * T.Stagger });
       lay4(S, Fz, ["stack 1 result"], 0, { in: 1, motion: { name: "crossFade", delay: d + T.Fly - T.CrossFade / 2 } });
@@ -5711,6 +5761,7 @@ window.FEE = function (D, o) {
         return [St.W.x, top, St.W.w, St.res.y + St.res.h - top];
       });
       L = frame4(S, L, 2);
+      who4(S, 0, { still: true });
       still4(S, Fv, "x_1", { b: true });
       lay4(S, Fv, LAMP4, 0);
       phi4(S);
@@ -5726,9 +5777,10 @@ window.FEE = function (D, o) {
 
   var W2 = M.W2, B2 = M.b2, G5 = new D.Geo({ w: 78, h: 52, halo: 4, gap: 6, pad: 8, fs: 38, rw: 78 });
   var NEW5 = FEES4.map(function (E, r) {
-    var h2 = plus(vecmat(E.h, W2), B2).map(stepOf);
-    return { name: cap(E.who), x: E.x, h1: E.h, h2: h2, y: D.inner(h2, VA) + C0,
-      keys: [E.keys[0], E.keys[2]].concat([["h2_1", "fee1new"], ["h2_2", "fee2new"], ["Lea h2", "Lea fee new"]][r]) };
+    var z2 = plus(vecmat(E.h, W2), B2), h2 = z2.map(stepOf);
+    return { name: cap(E.who), x: E.x, z1: plus(E.p, B), h1: E.h, z2: z2, h2: h2, y: D.inner(h2, VA) + C0,
+      keys: [E.keys[0], E.keys[1] + "+b", E.keys[2]].concat([["z2_1", "h2_1", "fee1new"], ["z2_2", "h2_2", "fee2new"],
+        ["Lea z2", "Lea h2", "Lea fee new"]][r]) };
   });
   
 
@@ -5769,9 +5821,9 @@ window.FEE = function (D, o) {
 
   function net5(rows) {
     function all(k) { return rows.map(function (N) { return N[k]; }); }
-    return new D.Falk(G5, { x: 870, y: 600, head: 56, input: { rows: all("x") }, stacks: [
-      { W: WR, icons: ["coin", "weight"], b: B, lamps: all("h1"), at: "place", colours: COL },
-      { W: W2, faces: TWO, rows: false, sym: 16, b: B2, lamps: all("h2"), at: "place", colours: TWO },
+    return new D.Falk(G5, { x: 870, y: 500, head: 56, input: { rows: all("x") }, stacks: [
+      { W: WR, icons: ["coin", "weight"], b: B, res: all("z1"), lamps: all("h1"), at: "below", colours: COL },
+      { W: W2, faces: TWO, rows: false, sym: 16, b: B2, res: all("z2"), lamps: all("h2"), at: "below", colours: TWO },
       { W: VCOL, faces: ADD, rows: false, sym: 16, b: [C0], bColours: ["Lilac"], colours: ["Mint"],
         res: rows.map(function (N) { return [N.y === 0 ? "0" : N.y]; }) }] });
   }
@@ -5781,31 +5833,50 @@ window.FEE = function (D, o) {
     F(S, "b", B);
     F(S, "W2", W2);
     F(S, "b2", B2);
-    rows.forEach(function (N) { ["x", "h1", "h2", "y"].forEach(function (k, j) { F(S, N.keys[j], N[k]); }); });
+    rows.forEach(function (N) { ["x", "z1", "h1", "z2", "h2", "y"].forEach(function (k, j) { F(S, N.keys[j], N[k]); }); });
   }
   
 
-  var LET5 = { size: T.Formula, over: 324, dy: 28 }, BOX5 = ["input", "stack 1 result", "stack 2 result", "stack 3 result"];
+  var LET5 = { size: T.Formula, over: 224, dy: 28 }, BOX5 = ["input", "stack 1 result", "stack 2 result", "stack 3 result"];
   function x5(S, Fn, src) {
     return src === "X" ? D.sym(S, src, Fn.input.x - 14, Fn.input.y - 34, LET5.size) :
       D.sym(S, src, Fn.sym.input[0], Fn.input.cy[0], LET5.size);
   }
+   
+  function nums5(S, Fn, r, k, at, d) {
+    return lay4(S, Fn, [1, 2].map(function (j) { return "stack " + (k + 1) + " result " + (r + 1) + "," + j; }), 0,
+      { in: at, motion: { name: "flip", delay: d } });
+  }
   
 
   function lamps5(Fn, N, r, k) {
-    var R = Fn.stacks[k].res;
+    var R = Fn.stacks[k].lamps;
     return (k ? N.h2 : N.h1).map(function (v, j) {
       return D.lamp(R.cx[j], R.cy[r], G5.h / 2, v, { on: v === 1, colour: (k ? TWO : COL)[j], halo: G5.halo, pad: G5.pad, fs: G5.fs });
     });
   }
-  function y5(S, Fn) { var R = Fn.stacks[2].res; return D.symC(S, "y", R.cx[0], R.y + R.h + LET5.dy, LET5.size); }
+  
+
+  function row5(Fn, k) {
+    var R = Fn.stacks[k].lamps;
+    return R.frame + R.places.map(function (q) { return q.join(""); }).join("");
+  }
+  function phi5(S, Fn, k, o, up) {
+    var L = Fn.stacks[k], R = L.lamps;
+    return S.add(D.tex("\\phi", LET5.size, "position:absolute; left:0; top:" + (-LET5.size * 0.52) + "px;"), L.right + 12,
+      R.y + R.h / 2 - (up ? L.lift : 0), o || {});
+  }
+  function y5(S, Fn, o) { var R = Fn.stacks[2].res; return D.symC(S, "y", R.cx[0], R.y + R.h + LET5.dy, LET5.size, o); }
   
 
   function draw5(S, Fn, more) {
-    var L = Fn.stacks, fee = "stack 3 result 1,1";
-    lay4(S, Fn, BOX5);
+    var L = Fn.stacks, holes = [[], [], []], boxes = lay4(S, Fn, BOX5).slice(1);
     if (more) lay4(S, more, BOX5, 0, { in: 1 });
-    Fn.parts.forEach(function (q) { if (BOX5.indexOf(q[0]) < 0 && !/plus$| lamp /.test(q[0]) && q[0] !== fee) S.svg(q[1]); });
+    Fn.parts.forEach(function (q) {
+      var h = /^stack (\d) place /.exec(q[0]);
+      if (h) holes[h[1] - 1].push(S.svg(q[1]));
+      else if (BOX5.indexOf(q[0]) < 0 && !/plus$| lamp | result /.test(q[0])) S.svg(q[1]);
+    });
     L.forEach(function (St, k) {
       var left = k ? L[k - 1].right : Fn.input.x + Fn.input.w;
       S.svg(D.fig((left + St.W.x) / 2, St.b.cy[0], "+", 48, V("Ink")));
@@ -5813,13 +5884,15 @@ window.FEE = function (D, o) {
     D.sym(S, "W_1", L[0].W.x - 16, L[0].iconBox[0][1] + 28, LET5.size);
     D.symC(S, "W_2", L[1].W.x + L[1].W.w / 2, LET5.over, LET5.size);
     D.symC(S, "v", L[2].W.x + L[2].W.w / 2, LET5.over, LET5.size);
-    return els(S, lamps5(Fn, NEW5[0], 0, 0).concat(lamps5(Fn, NEW5[0], 0, 1), fp(Fn, fee))).concat(x5(S, Fn, "x_1"), y5(S, Fn));
+    return { boxes: boxes, holes: holes };
   }
+   
+  function anna17(S) { return shopper(S, "anna", 874, 262, 0.45, X[0], { still: true, name: 26 }); }
   
 
   function layers5(Fn) {
     return Fn.stacks.map(function (St, k) {
-      var top = k ? LET5.over - 26 : St.iconBox[0][1], end = St.res.y + St.res.h + (k === 2 ? LET5.dy + 34 : 0);
+      var top = k ? LET5.over - 26 : St.iconBox[0][1], end = k < 2 ? St.lamps.y + St.lamps.h : St.res.y + St.res.h + LET5.dy + 34;
       return [St.W.x, top, St.W.w, end - top];
     });
   }
@@ -5872,7 +5945,7 @@ window.FEE = function (D, o) {
     } },
 
     { title: "The whole network", build: function (S) {
-      var rows = NEW5.slice(0, 1), Fn = net5(rows);
+      var rows = NEW5.slice(0, 1), Fn = net5(rows), N = NEW5[0], L = Fn.stacks, up = T.GlideAside;
       F(S, "x1W", FEES4[0].p);
       facts5(S, rows);
       tell(S, this, [["This neural network implements the new rule.", 1, 2, 1], ["It has three layers.", 1, 3, 1],
@@ -5881,42 +5954,73 @@ window.FEE = function (D, o) {
       
 
       feeOver(S, [null].concat(WORK5), "small");
-      frame4(S, layers5(Fn), 2, 7);
-      draw5(S, Fn);
+      anna17(S);
+      frame4(S, layers5(Fn), 2, 7, up - T.CrossFade);
+      var net = draw5(S, Fn);
+      x5(S, Fn, "x_1");
+      y5(S, Fn);
+      [0, 1].forEach(function (k) {
+        var at = 2 + k, d = k ? up + T.CrossFade : T.CrossFade;
+        var rise = [S.svg(row5(Fn, k)), phi5(S, Fn, k)], zs = nums5(S, Fn, 0, k, at, d);
+        lamps5(Fn, N, 0, k).forEach(function (mk, j) {
+          rise.push(S.svg(mk, { in: at, motion: { name: "flip", delay: d + 2 * T.Flip + j * T.Stagger } }));
+        });
+        S.eclipse(rise, zs.concat(net.holes[k]), at + 1, { lift: L[k].lift });
+      });
+      lay4(S, Fn, ["stack 3 result 1,1"], 0, { in: 4, motion: { name: "flip", delay: up + T.CrossFade } });
     } },
 
     { title: "Three purchases at once", build: function (S) {
-      var Fn = net5(NEW5.slice(0, 1)), F3 = net5(NEW5), L = F3.stacks, words = { rule: true }, Q = 2 * POP;
+      var Fn = net5(NEW5.slice(0, 1)), F3 = net5(NEW5), L = F3.stacks, words = { rule: true }, Q = 2 * POP, was;
       F(S, "x1W", FEES4[0].p);
       facts5(S, NEW5);
       tell(S, this, [], 520);
       
 
-      feeOver(S, [WORK5[3], words, words, words], "small");
-      draw5(S, Fn, F3).forEach(function (it) { S.leave(it, 1, "crossFade"); });
-      x5(S, F3, "X");
+      feeOver(S, [WORK5[3], words, words, words, words, words, words], "small");
+      was = [anna17(S)];
+      var net = draw5(S, Fn, F3), under = [0, 1, 2].map(function (k) { return net.holes[k].concat([net.boxes[k]]); });
       y5(S, F3);
+      was.push(x5(S, Fn, "x_1"), y5(S, Fn));
+      [0, 1].forEach(function (k) {
+        var dy = -Fn.stacks[k].lift;
+        was.push(at4(S, row5(Fn, k), 0, dy), phi5(S, Fn, k, null, true));
+        lamps5(Fn, NEW5[0], 0, k).forEach(function (mk) { was.push(at4(S, mk, 0, dy)); });
+      });
+      was = was.concat(lay4(S, Fn, ["stack 3 result 1,1"], 0));
+      was.forEach(function (it) { S.leave(it, 1, "crossFade"); });
+      x5(S, F3, "X");
       NEW5.forEach(function (N, r) {
         var R = r + 1, d = T.CrossFade + (r - 1) * Q;
         S.svg(D.label(F3.input.x - 14, F3.input.cy[r], N.name, 28, V("Ink"), "end"), { in: 1, delay: Math.max(d, T.Fade) });
         if (r) {
           lay4(S, F3, seq(3).map(function (j) { return "input " + R + "," + (j + 1); }), 0, { in: 1, pop: d });
-          lay4(S, F3, ["stack 1 place R,1", "stack 1 place R,2", "stack 2 place R,1", "stack 2 place R,2", "stack 3 place R,1"]
-            .map(function (n) { return n.replace("R", R); }), 0, { in: 1 });
-        }
-        [0, 1].forEach(function (k) {
-          lamps5(F3, N, r, k).forEach(function (mk, j) {
-            S.svg(mk, { in: 2, motion: { name: "flip", delay: (2 * r + k) * Q + j * T.Stagger } });
+          [[1, 1], [1, 2], [2, 1], [2, 2], [3, 1]].forEach(function (q) {
+            under[q[0] - 1].push(lay4(S, F3, ["stack " + q[0] + " place " + R + "," + q[1]], 0, { in: 1 })[0]);
           });
-        });
-        lay4(S, F3, ["stack 3 result " + R + ",1"], 0, { in: 3, motion: { name: "flip", delay: r * Q } });
+        }
+        lay4(S, F3, ["stack 3 result " + R + ",1"], 0, { in: 6, motion: { name: "flip", delay: r * Q } });
       });
+      [0, 1].forEach(function (k) {
+        var at = 2 + 2 * k, zs = [], rise = [S.svg(row5(F3, k), {}), phi5(S, F3, k, {})];
+        NEW5.forEach(function (N, r) {
+          zs = zs.concat(nums5(S, F3, r, k, at, r * Q));
+          lamps5(F3, N, r, k).forEach(function (mk) { rise.push(S.svg(mk, {})); });
+        });
+        S.eclipse(rise, zs.concat(under[k]), at + 1, { lift: L[k].lift, fast: true, slow: true, delay: T.CrossFade });
+      });
+      var land = S.eclipses[0].lands;
       capt(S, "Anna's, Marco's and Lea's purchases as the rows of" + NB + m("X") + ".", { to: F3.input.box, side: "below", w: 486,
         p: 143, in: 1, delay: T.CrossFade + 3 * Q });
-      capt(S, "Each row lights its own lamps.", { to: L[0].res.box, side: "below", w: 506, p: 253, in: 2, delay: 6 * Q });
+      capt(S, "First the numbers: the price and the weight minus the" + NB + "limits.", { to: L[0].res.box, side: "below", w: 566, p: 283,
+        in: 2, delay: 2 * Q + T.Flip });
+      capt(S, "Each row lights its own lamps.", { to: L[0].res.box, side: "below", w: 506, p: 253, in: 3, delay: land });
+      capt(S, "The lamps of layer 1 times " + m("W_2") + ".", { to: L[1].res.box, side: "below", w: 506, p: 350, in: 4,
+        delay: 2 * Q + T.Flip });
+      capt(S, "Only Lea's load gets the discount.", { to: L[1].res.box, side: "below", w: 566, p: 410, in: 5, delay: land });
       capt(S, "The fees: " + NEW5[0].y + ", " + NEW5[1].y + " and " + money(NEW5[2].y) + ". <br>Only Anna pays more than before.",
-        { to: L[2].res.box, side: "below", along: 0.04, w: 566, p: -16, in: 3, delay: 2 * Q + T.Flip });
-      session(S, 2, 3, "popIn");
+        { to: L[2].res.box, side: "below", along: 0.04, w: 566, p: -16, in: 6, delay: 2 * Q + T.Flip });
+      session(S, 2, 6, "popIn");
     } }
   ];
 
