@@ -77,7 +77,7 @@ export const weekends: Weekend[] = [
     startISO: '2027-02-12',
     fridayRoom: 'LFO C 13',
     saturdayRoom: 'LFO C 13',
-    project: 'LLM routing',
+    project: 'Kaggle competition',
     summary:
       'Friday calculates with matrices in Python, builds a small neural network from them, and looks for the best numbers step by step, first for one number, then for many. Saturday trains a neural network with PyTorch for a competition on Kaggle and introduces Claude Code.',
     // The rows are those of the master spreadsheet, 28 December 2026, with the blocks
@@ -208,7 +208,7 @@ export const weekends: Weekend[] = [
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       { time: '10:30', title: 'Claude Code intro', type: 'lecture' },
       { time: '11:00', title: 'Claude Code intro', type: 'exercise' },
-      { time: '12:00', title: 'Project intro: LLM routing', type: 'project' },
+      { time: '12:00', title: 'Project intro: Kaggle competition', type: 'project' },
     ],
     resources: [
       {
