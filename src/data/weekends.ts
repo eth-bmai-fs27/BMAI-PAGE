@@ -12,11 +12,11 @@ import { COURSE } from './course';
  *   17:00, Saturday 08:15 to 13:00; weekend 1 in LFO C 13, weekends 2 to 4 in
  *   HG D 7.1. The spreadsheet's 08:00 is 08:15 here.
  * - Sessions: the Syllabus tab of the BMAI FS27 master spreadsheet, read on
- *   25 December 2026, weekend 2 again on 26 December 2026.
+ *   25 December 2026, weekend 2 again on 26 December, weekend 1 on 28 December 2026.
  * - Breaks: the times of the spreadsheet, in weekend 2 its places too. In the
  *   other weekends the places are left out until the programme office names them.
- * - Titles, themes and summaries of the weekends: those of autumn 2026. Weekend 2
- *   has a theme and a summary of its own, after its new sessions.
+ * - Titles, themes and summaries of the weekends: those of autumn 2026. Weekends 1
+ *   and 2 have a theme and a summary of their own, after their new sessions.
  */
 
 /**
@@ -73,33 +73,38 @@ export const weekends: Weekend[] = [
     id: 'we1',
     number: 1,
     title: 'The Nature of Modern AI Applications',
-    theme: "Optimization, universal approximation and Vapnik's statistical learning theory",
+    theme: 'Linear algebra, neural networks and gradient descent',
     startISO: '2027-02-12',
     fridayRoom: 'LFO C 13',
     saturdayRoom: 'LFO C 13',
     project: 'LLM routing',
     summary:
-      "The first weekend builds up the machinery behind neural networks: how first-order methods approach a minimum, why gradient descent works, what a network can approximate, and how Vapnik's statistical learning theory frames generalization.",
+      'Friday calculates with matrices in Python, builds a small neural network from them, and looks for the best numbers step by step, first for one number, then for many. Saturday trains a neural network with PyTorch for a competition on Kaggle and introduces Claude Code.',
+    // The rows are those of the master spreadsheet, 28 December 2026, with the blocks
+    // in the order of the same day: linear algebra, neural networks, basic
+    // optimization, gradient descent, the DRW competition. A page to click through is
+    // a chip on the row of its topic. The pages are sketches in review, copies made by
+    // scripts/copy-materials.sh.
     friday: [
-      { time: '08:15', title: 'Intro and onboarding', type: 'lecture' },
-      { time: '09:00', title: 'First-order approximation algorithms', type: 'lecture' },
-      { time: '10:00', title: 'First-order optimization algorithms', type: 'exercise' },
+      { time: '08:15', title: 'Intro, onboarding and linear algebra', type: 'lecture' },
+      { time: '09:00', title: 'Linear algebra', type: 'exercise' },
+      { time: '10:00', title: 'Neural networks', type: 'lecture' },
       { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
-      { time: '11:00', title: 'Gradient descent', type: 'lecture' },
-      { time: '12:00', title: 'Gradient descent', type: 'exercise' },
+      { time: '11:00', title: 'Basic optimization and gradient descent', type: 'lecture' },
+      { time: '12:00', title: 'Basic optimization and gradient descent', type: 'exercise' },
       { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
-      { time: '14:00', title: 'Neural networks and universal approximation', type: 'lecture' },
-      { time: '14:30', title: 'Neural networks', type: 'exercise' },
+      { time: '14:00', title: 'Gradient descent', type: 'lecture' },
+      { time: '14:30', title: 'Gradient descent', type: 'exercise' },
       { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
-      { time: '16:00', title: "Vapnik's statistical learning theory", type: 'lecture' },
+      { time: '16:00', title: 'Summary', type: 'lecture' },
       { time: '17:00', title: 'Welcome apero', type: 'break' },
     ],
     saturday: [
-      { time: '08:15', title: 'Training neural networks with PyTorch', type: 'lecture' },
-      { time: '09:00', title: 'Neural networks with PyTorch', type: 'exercise' },
+      { time: '08:15', title: 'Neural networks with PyTorch: the DRW competition', type: 'lecture' },
+      { time: '09:00', title: 'Neural networks with PyTorch: the DRW competition', type: 'exercise' },
       { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
-      { time: '10:30', title: 'Validation and overfitting', type: 'lecture' },
-      { time: '11:00', title: 'Validation and overfitting', type: 'exercise' },
+      { time: '10:30', title: 'Claude Code intro', type: 'lecture' },
+      { time: '11:00', title: 'Claude Code intro', type: 'exercise' },
       { time: '12:00', title: 'Project intro: LLM routing', type: 'project' },
     ],
     resources: [],
