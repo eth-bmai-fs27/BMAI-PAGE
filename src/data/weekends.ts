@@ -228,13 +228,13 @@ export const weekends: Weekend[] = [
       },
       {
         group: 'Visualizations',
-        label: 'The DRW competition (Saturday)',
-        url: viz(1, 'drw'),
+        label: 'Gradient descent at the supermarket (Friday)',
+        url: viz(1, 'supermarket'),
       },
       {
         group: 'Visualizations',
-        label: 'Gradient descent at the supermarket (Friday)',
-        url: viz(1, 'supermarket'),
+        label: 'The DRW competition (Saturday)',
+        url: viz(1, 'drw'),
       },
     ],
     exercises: [
