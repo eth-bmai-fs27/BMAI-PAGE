@@ -73,63 +73,22 @@ export const weekends: Weekend[] = [
     id: 'we1',
     number: 1,
     title: 'The Nature of Modern AI Applications',
-    theme: 'Linear algebra, neural networks and gradient descent',
+    theme: 'Optimization, linear algebra and neural networks',
     startISO: '2027-02-12',
     fridayRoom: 'LFO C 13',
     saturdayRoom: 'LFO C 13',
     project: 'Kaggle competition',
     summary:
-      'Friday calculates with matrices in Python, builds a small neural network from them, and looks for the best numbers step by step, first for one number, then for many. Saturday trains a neural network with PyTorch for a competition on Kaggle and introduces Claude Code.',
-    // The rows are those of the master spreadsheet, 28 December 2026, with the blocks
-    // in the order of the same day: linear algebra, neural networks, basic
-    // optimization, gradient descent, the DRW competition. A page to click through is
-    // a chip on the row of its topic. The pages are sketches in review, copies made by
-    // scripts/copy-materials.sh.
+      'Friday looks for the best number step by step, calculates with matrices in Python, builds a small neural network from them, and then finds many numbers at once. Saturday trains a neural network with PyTorch for a competition on Kaggle and introduces Claude Code.',
+    // Hours and breaks are those of the master spreadsheet, 28 December 2026. The blocks,
+    // in the order of the same day: basic optimization, gradient-based optimization,
+    // linear algebra and neural networks, gradient descent at the supermarket, the DRW
+    // competition. A page to click through is a chip on the row of its topic. The pages
+    // are sketches in review, copies made by scripts/copy-materials.sh.
     friday: [
       {
         time: '08:15',
-        title: 'Intro, onboarding and linear algebra',
-        type: 'lecture',
-        links: [
-          {
-            label: 'Matrix calculations in Python',
-            url: viz(1, 'matrix-calculations'),
-            description:
-              'Anna and Marco go shopping, and matrices calculate what their purchases cost and weigh, one click at a time.',
-          },
-        ],
-      },
-      {
-        time: '09:00',
-        title: 'Linear algebra',
-        type: 'exercise',
-        // The first live coding session of the same page; its tabs lead to the other two.
-        links: [
-          {
-            label: 'Live coding: matrix calculations in Python',
-            url: viz(1, 'matrix-calculations', 'index.html#session-1'),
-            description:
-              'The same calculations as Python code, written and run in the browser step by step, with nothing to install.',
-          },
-        ],
-      },
-      {
-        time: '10:00',
-        title: 'Neural networks',
-        type: 'lecture',
-        links: [
-          {
-            label: 'Neural networks',
-            url: viz(1, 'neural-networks'),
-            description:
-              'A delivery fee becomes a small neural network, and larger networks follow curves such as the length of the day in Zurich.',
-          },
-        ],
-      },
-      { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
-      {
-        time: '11:00',
-        title: 'Basic optimization and gradient descent',
+        title: 'Intro, onboarding and basic optimization',
         type: 'lecture',
         links: [
           {
@@ -141,8 +100,8 @@ export const weekends: Weekend[] = [
         ],
       },
       {
-        time: '12:00',
-        title: 'Basic optimization and gradient descent',
+        time: '09:00',
+        title: 'Basic optimization',
         type: 'exercise',
         links: [
           {
@@ -151,10 +110,63 @@ export const weekends: Weekend[] = [
             description:
               'The method in Python, written and run in the browser step by step, with nothing to install.',
           },
+        ],
+      },
+      {
+        time: '10:00',
+        title: 'Gradient-based optimization',
+        type: 'lecture',
+        // Part 3 of the page "Basic optimization" and its second live coding session.
+        links: [
+          {
+            label: 'The grasshopper',
+            url: viz(1, 'basic-optimization', 'index.html#grasshopper'),
+            description:
+              'The slope under its feet tells the grasshopper which way to jump, and how far.',
+          },
           {
             label: 'Live coding: the grasshopper',
             url: viz(1, 'basic-optimization', 'index.html#session-2'),
             description: 'The grasshopper finds its way in Python, one step after the other.',
+          },
+        ],
+      },
+      { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
+      {
+        time: '11:00',
+        title: 'Linear algebra and neural networks',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Matrix calculations in Python',
+            url: viz(1, 'matrix-calculations'),
+            description:
+              'Anna and Marco go shopping, and matrices calculate what their purchases cost and weigh, one click at a time.',
+          },
+          {
+            label: 'Neural networks',
+            url: viz(1, 'neural-networks'),
+            description:
+              'A delivery fee becomes a small neural network, and larger networks follow curves such as the length of the day in Zurich.',
+          },
+        ],
+      },
+      {
+        time: '12:00',
+        title: 'Linear algebra and neural networks',
+        type: 'exercise',
+        // The first live coding session of each page; its tabs lead to the others.
+        links: [
+          {
+            label: 'Live coding: matrix calculations in Python',
+            url: viz(1, 'matrix-calculations', 'index.html#session-1'),
+            description:
+              'The same calculations as Python code, written and run in the browser step by step.',
+          },
+          {
+            label: 'Live coding: neural networks',
+            url: viz(1, 'neural-networks', 'index.html#session-1'),
+            description: 'The delivery fee and its network in Python.',
           },
         ],
       },
@@ -213,6 +225,11 @@ export const weekends: Weekend[] = [
     resources: [
       {
         group: 'Visualizations',
+        label: 'Basic optimization (Friday)',
+        url: viz(1, 'basic-optimization'),
+      },
+      {
+        group: 'Visualizations',
         label: 'Matrix calculations in Python (Friday)',
         url: viz(1, 'matrix-calculations'),
       },
@@ -220,11 +237,6 @@ export const weekends: Weekend[] = [
         group: 'Visualizations',
         label: 'Neural networks (Friday)',
         url: viz(1, 'neural-networks'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'Basic optimization (Friday)',
-        url: viz(1, 'basic-optimization'),
       },
       {
         group: 'Visualizations',
