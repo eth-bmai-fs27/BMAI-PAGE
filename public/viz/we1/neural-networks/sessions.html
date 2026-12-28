@@ -4591,8 +4591,11 @@ window.LCD = {"before":[["s1-the-purchase-as-a-list","purchase = [2, 3, 2]\nprin
     });
     if (out) P.add("ring", out);
   }
-   
-  function side(cells, figs, faces, box) { return { cells: cells, figs: figs, faces: faces, box: box }; }
+  
+
+  function side(cells, figs, faces, box) {
+    return { cells: cells, figs: figs, faces: faces.map(function (f) { return typeof f === "number" ? FACES[f] : f; }), box: box };
+  }
   
 
   function plays(P, list, keys) {
@@ -4675,7 +4678,7 @@ window.LCD = {"before":[["s1-the-purchase-as-a-list","purchase = [2, 3, 2]\nprin
       if (!whole && !cut) return;
       if (cut) stop = r;
       list2.push({ a: side(cells(ys[r]), figs(x), faces, rowBox(ys[r])), b: side(cells(y0), figs(u), faces, rowBox(y0)),
-        slot: [rx, cy], runs: ids, result: whole ? "r" + r : null });
+        slot: [rx, cy], runs: ids, result: whole ? "r" + r : null, face: fc });
     });
     if (stop !== false) {
       var xr = xs[stop];
@@ -4832,7 +4835,7 @@ window.LCD = {"before":[["s1-the-purchase-as-a-list","purchase = [2, 3, 2]\nprin
         b: side(uc, uf, uc.map(function (c, j) { return j < NI ? FACES[j] : "White"; }),
           [GF.cx(F.xR, q.j) - GF.cell() / 2, yU + GF.pad, GF.cell(), GF.boxH(nr) - 2 * GF.pad]),
         slot: [GF.cx(F.xR, q.j, GF.rw), GF.cy(yX, q.i)], meet: meet, runs: ids[q.i + "," + q.j] || null,
-        result: whole && vals[q.i + "," + q.j] !== undefined ? "c" + q.i + "_" + q.j : null });
+        result: whole && vals[q.i + "," + q.j] !== undefined ? "c" + q.i + "_" + q.j : null, face: faceOf(units[q.j]) });
     });
     if (stop) {
       P.add("dm", D.dims([F.xX, yX, GF.boxW(nc), GF.boxH(m)], "top", nc, { off: 16 + T.Head + 24 }) +
