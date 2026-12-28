@@ -394,14 +394,19 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 'use strict';
-const LAND = { L: t => 500 + 400 * Math.cos(Math.PI * t / 6), eps: .001, alpha: .005, low: 6, start: 3 };
+const LAND = { L: t => 50 + 38.2 * Math.cos(Math.PI * t / 6), eps: .01, alpha: .05, low: 6, start: 3, ends: [-.8, 10.4], squeeze: 10 };
+const SQUEEZED = 'heights drawn ' + LAND.squeeze + ' times smaller';
 const FOG = '#e9edf0';
 LAND.nabla = t => (LAND.L(t + LAND.eps) - LAND.L(t)) / LAND.eps;
 LAND.jump = t => t - LAND.alpha * LAND.nabla(t);
+function leap([a, b], [c, d], q = {}) {
+  const up = q.up || 40 + Math.abs(c - a) * .25, m = [(a + c) / 2, Math.min(b, d) - up];
+  arrow(range(25).map(i => i / 24).map(u => [(1 - u) ** 2 * a + 2 * u * (1 - u) * m[0] + u * u * c, (1 - u) ** 2 * b + 2 * u * (1 - u) * m[1] + u * u * (d - 6)]), { c: q.c || HOT, w: q.w || 3 });
+}
 function land(o) {
-  const L = o.L || LAND.L, axes = o.axes !== false, names = o.names !== false, xr = [-.8, 10.4];
-  const P = plot({ x: o.x, y: o.y, w: o.w, h: o.h, xr, yr: o.yr || [0, 1180], xt: axes ? range(11) : [], yt: axes ? [0, 200, 400, 600, 800, 1000] : [], xl: axes && names ? '@theta: distance from the lighthouse, in km' : '', yl: axes && names ? '@L(@theta): altitude, in m' : '', f: '#ffffff', s: o.s, bare: !axes });
-  let pts = range(481).map(i => xr[0] + i / 480 * (xr[1] - xr[0])).map(t => [P.x(t), P.y(L(t))]), under = [[o.x + o.w, o.y + o.h], [o.x, o.y + o.h]];
+  const L = o.L || LAND.L, axes = o.axes !== false, names = o.names !== false, [e0, e1] = LAND.ends;
+  const P = plot({ x: o.x, y: o.y, w: o.w, h: o.h, xr: o.xr || LAND.ends, yr: o.yr || [0, 118], xt: o.xt || (axes ? range(11) : []), xf: o.xf, yt: axes ? [0, 20, 40, 60, 80, 100] : [], xl: axes && names ? '@theta: distance from the lighthouse, in m' : '', yl: axes && names ? '@L(@theta): altitude, in m' : '', f: '#ffffff', s: o.s, bare: !axes });
+  let pts = range(481).map(i => e0 + i / 480 * (e1 - e0)).map(t => [P.x(t), P.y(L(t))]), under = [[P.x(e1), o.y + o.h], [P.x(e0), o.y + o.h]];
   if (o.see) {
     const h = o.size || 44, cx = P.x(o.at), cy = P.y(L(o.at)) - .15 * h, r = 1.42 * h;
     box(o.x, o.y, o.w, o.h, { f: FOG, c: 'none', w: 0, r: 0 }); dot(cx, cy, { r, f: WHITE, c: 'none' });
@@ -413,9 +418,9 @@ function land(o) {
   path(pts, { w: 3.5, c: '#7a5c2e' });
   if (axes) { line(o.x, o.y + o.h, o.x + o.w, o.y + o.h); line(o.x, o.y, o.x, o.y + o.h); }
   P.on = t => [P.x(t), P.y(L(t))];
-  P.tilt = t => { const [a, b] = P.on(t - .05), [c, d] = P.on(t + .05); return clamp(Math.atan2(d - b, c - a) * 180 / Math.PI, -50, 50); };
+  P.tilt = t => { const [a, b] = P.on(t - .05), [c, d] = P.on(t + .05); return clamp(Math.atan2(d - b, c - a) * 180 / Math.PI, -64, 64); };
   P.stand = (t, q = {}) => { const [x, y] = P.on(t); hopper(x, y - 1, q.size || o.size || 44, { turn: P.tilt(t), op: q.op, face: q.face }); };
-  P.jump = (t0, t1, q = {}) => { const [a, b] = P.on(t0), [c, d] = P.on(t1), up = q.up || 40 + Math.abs(c - a) * .25, m = [(a + c) / 2, Math.min(b, d) - up]; const n = range(25).map(i => i / 24).map(u => [(1 - u) ** 2 * a + 2 * u * (1 - u) * m[0] + u * u * c, (1 - u) ** 2 * b + 2 * u * (1 - u) * m[1] + u * u * (d - 6)]); arrow(n, { c: q.c || HOT, w: q.w || 3 }); };
+  P.jump = (t0, t1, q) => leap(P.on(t0), P.on(t1), q);
   if (o.house !== false && !o.see) icon('lighthouse', P.x(0), P.on(0)[1] + 3, o.house_h || o.h * .26);
   if (o.low) { const [x, y] = P.on(LAND.low); cross(x, y); }
   if (o.pale != null) P.stand(o.pale, { op: .28 });
@@ -423,12 +428,18 @@ function land(o) {
   return P;
 }
 function closeup(o) {
-  const k = o.k || 260, tall = o.tall || 1, d = (o.d == null ? LAND.L(o.t + LAND.eps) - LAND.L(o.t) : o.d) * tall, l = o.left == null ? .45 : o.left, r = o.right == null ? 1.35 : o.right, Y = m => o.y - m * d * k, X = m => o.x + m * k, deep = o.deep || 60, foot = Math.max(Y(-l), Y(r)) + deep;
-  path([[X(-l), Y(-l)], [X(r), Y(r)], [X(r), foot], [X(-l), foot]], { f: '#efe5d3', c: 'none', w: 0, z: true });
-  line(X(-l), Y(-l), X(r), Y(r), { w: 3.5, c: '#7a5c2e' });
+  const k = o.k || 200, d = o.d == null ? LAND.nabla(o.t) / LAND.squeeze : o.d, X = q => o.x + q * k, Y = q => o.y - q * d * k;
+  const [fx, fy, fw, fh] = o.frame, corners = [[fx, fy], [fx + fw, fy], [fx + fw, fy + fh], [fx, fy + fh]], deep = ([x, y]) => y - Y((x - o.x) / k), ground = [], rim = [];
+  corners.forEach((p, i) => {
+    const q = corners[(i + 1) % 4], a = deep(p), b = deep(q), u = a / (a - b), m = [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])];
+    if (a >= 0) ground.push(p);
+    if (a * b < 0) { ground.push(m); rim.push(m); }
+  });
+  path(ground, { f: '#efe5d3', c: 'none', w: 0, z: true });
+  line(...rim[0], ...rim[1], { w: 3.5, c: '#7a5c2e' });
   if (o.across != null || o.change != null) hop(X(0), Y(0), X(1), Y(1), { across: o.across, change: o.change, s: o.s, slant: false });
-  if (o.hopper !== false) hopper(X(0), Y(0) - 1, o.size || 60, { turn: clamp(-Math.atan(d) * 180 / Math.PI, -40, 40) });
-  return { x: X, y: Y, d, foot, left: X(-l), right: X(r) };
+  if (o.size !== 0) hopper(X(0), Y(0) - 1, o.size || 60, { turn: -Math.atan(d) * 180 / Math.PI });
+  return { x: X, y: Y, d };
 }
 
 
