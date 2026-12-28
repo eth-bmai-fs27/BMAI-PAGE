@@ -13,8 +13,8 @@ import { COURSE } from './course';
  *   HG D 7.1. The spreadsheet's 08:00 is 08:15 here.
  * - Sessions: the Syllabus tab of the BMAI FS27 master spreadsheet, read on
  *   25 December 2026, weekend 2 again on 26 December, weekend 1 on 28 December 2026.
- * - Breaks: the times of the spreadsheet, in weekend 2 its places too. In the
- *   other weekends the places are left out until the programme office names them.
+ * - Breaks: the times of the spreadsheet, in weekends 1 and 2 its places too.
+ *   In the others the places are left out until the programme office names them.
  * - Titles, themes and summaries of the weekends: those of autumn 2026. Weekends 1
  *   and 2 have a theme and a summary of their own, after their new sessions.
  */
@@ -122,24 +122,24 @@ export const weekends: Weekend[] = [
             label: 'Neural networks',
             url: viz(1, 'neural-networks'),
             description:
-              'The fee of a delivery service, two questions and three numbers, becomes a small neural network, and larger ones follow curves such as the length of the day in Zurich.',
+              'A delivery fee becomes a small neural network, and larger networks follow curves such as the length of the day in Zurich.',
           },
         ],
       },
-      { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
+      { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
       { time: '11:00', title: 'Basic optimization and gradient descent', type: 'lecture' },
       { time: '12:00', title: 'Basic optimization and gradient descent', type: 'exercise' },
-      { time: '13:00', title: 'Lunch break, until 14:00', type: 'break' },
+      { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
       { time: '14:00', title: 'Gradient descent', type: 'lecture' },
       { time: '14:30', title: 'Gradient descent', type: 'exercise' },
-      { time: '15:30', title: 'Coffee break, until 16:00', type: 'break' },
+      { time: '15:30', title: 'Coffee break at Polysnack, until 16:00', type: 'break' },
       { time: '16:00', title: 'Summary', type: 'lecture' },
       { time: '17:00', title: 'Welcome apero', type: 'break' },
     ],
     saturday: [
       { time: '08:15', title: 'Neural networks with PyTorch: the DRW competition', type: 'lecture' },
       { time: '09:00', title: 'Neural networks with PyTorch: the DRW competition', type: 'exercise' },
-      { time: '10:00', title: 'Coffee break, until 10:30', type: 'break' },
+      { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       { time: '10:30', title: 'Claude Code intro', type: 'lecture' },
       { time: '11:00', title: 'Claude Code intro', type: 'exercise' },
       { time: '12:00', title: 'Project intro: LLM routing', type: 'project' },
@@ -156,6 +156,9 @@ export const weekends: Weekend[] = [
         url: viz(1, 'neural-networks'),
       },
     ],
+    // No coding notebooks yet. The empty list still gives the rows their "Details"
+    // buttons, which show the descriptions of the links.
+    exercises: [],
   },
   {
     id: 'we2',

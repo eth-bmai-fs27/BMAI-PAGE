@@ -18,7 +18,8 @@ materials. What is where, the commands and the steps for the next semester: `REA
 - Publish in one go: `git status --short` is empty here and in the exercise repository, `git pull --rebase`, then copy,
   edit, `npm run build`, commit, push. A change that is already there belongs to somebody who is publishing.
 - A weekend with coding exercises to open gets `exercises` in `weekends.ts`: coloured chips on the schedule rows of the same
-  `time`, and the list from easy to hard below. `reference` names what to look at first.
+  `time`, and the list from easy to hard below. `reference` names what to look at first. An empty list, as in weekend 1,
+  gives only the coloured chips and the "Details" buttons, which show the descriptions of the links.
 - After a push: `bash scripts/copy-materials.sh live <name>`, and the changed page opened in a browser.
 - No semester name in the components: `src/data/course.ts` has it.
 
