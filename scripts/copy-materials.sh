@@ -18,6 +18,7 @@ w1-cx-private        drw/drw_finish.py                                      w1-c
 w1-lecture-material  matrices-and-networks/page/matrix-calculations         BMAI-PAGE     public/viz/we1/matrix-calculations
 w1-lecture-material  matrices-and-networks/page/neural-networks             BMAI-PAGE     public/viz/we1/neural-networks
 w1-lecture-material  basic-optimization/index.html                          BMAI-PAGE     public/viz/we1/basic-optimization/index.html
+w1-lecture-material  drw/index.html                                         BMAI-PAGE     public/viz/we1/drw/index.html
 w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
 w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
 w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb

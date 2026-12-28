@@ -166,7 +166,19 @@ export const weekends: Weekend[] = [
       { time: '17:00', title: 'Welcome apero', type: 'break' },
     ],
     saturday: [
-      { time: '08:15', title: 'Neural networks with PyTorch: the DRW competition', type: 'lecture' },
+      {
+        time: '08:15',
+        title: 'Neural networks with PyTorch: the DRW competition',
+        type: 'lecture',
+        links: [
+          {
+            label: 'The DRW competition',
+            url: viz(1, 'drw'),
+            description:
+              'A trading firm asks where the price of a crypto coin moves. A neural network in PyTorch learns from 420,708 minutes, predicts 538,150 new ones, and Kaggle scores it.',
+          },
+        ],
+      },
       { time: '09:00', title: 'Neural networks with PyTorch: the DRW competition', type: 'exercise' },
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       { time: '10:30', title: 'Claude Code intro', type: 'lecture' },
@@ -189,10 +201,29 @@ export const weekends: Weekend[] = [
         label: 'Basic optimization (Friday)',
         url: viz(1, 'basic-optimization'),
       },
+      {
+        group: 'Visualizations',
+        label: 'The DRW competition (Saturday)',
+        url: viz(1, 'drw'),
+      },
     ],
-    // No coding notebooks yet. The empty list still gives the rows their "Details"
-    // buttons, which show the descriptions of the links.
-    exercises: [],
+    exercises: [
+      // Linked, not copied, from w1-cx-public. It runs as it is, there is no solution.
+      {
+        day: 'saturday',
+        time: '09:00',
+        title: 'The DRW competition',
+        summary:
+          'Run the code of the lecture on a graphics card in Colab: sign in to Kaggle, download the data of the competition, train the network, submit its predictions and read your score.',
+        url: colab('w1-cx-public', 'drw/drw.ipynb'),
+        level: 'easy',
+        rank: 1,
+        reference: {
+          label: 'The DRW competition',
+          url: viz(1, 'drw'),
+        },
+      },
+    ],
   },
   {
     id: 'we2',
