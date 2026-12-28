@@ -350,8 +350,6 @@ export const weekends: Weekend[] = [
         ],
       },
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
-      // The spreadsheet writes "Christopher"; the speaker's own deck of autumn 2026
-      // spells it Christophe on every page.
       { time: '10:30', title: 'Guest lecture: Christophe Makni', type: 'lecture' },
       { time: '11:00', title: 'Guest lecture continues', type: 'lecture' },
       { time: '12:00', title: 'Project intro: Tax agent', type: 'project' },
