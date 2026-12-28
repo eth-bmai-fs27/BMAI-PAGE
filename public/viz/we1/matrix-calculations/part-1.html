@@ -4983,8 +4983,8 @@ window.FEE = function (D, o) {
 
       heads1(S);
       var su = prices1(S, uu, { sym: 2, glide: true }).sym, sx = purchase1(S, 0, x, { sym: 1, glide: true }).sym;
-      capt(S, "The counts as a vector " + m("x_1") + ".", { to: signBox1(L1.cy[0]), side: "left", delay: T.GlidePath });
-      capt(S, "The prices as a vector " + m("u") + ".", { to: rowBox1(L1.yU, true), side: "right", p: -20, w: 400, in: 2,
+      capt(S, "The counts as a vector " + m("x_1") + ".", { to: signBox1(L1.cy[0]), side: "left", w: 330, delay: T.GlidePath });
+      capt(S, "The prices as a vector " + m("u") + ".", { to: rowBox1(L1.yU, true), side: "right", p: -20, w: 300, in: 2,
         delay: T.GlidePath });
       tube1(S, 0, x, uu);
       result1(S, 0, p);
@@ -5119,7 +5119,7 @@ window.FEE = function (D, o) {
       place23(S, Fk, "p", { in: 3, pop: 0 });
        
       capt(S, "The result " + m("p") + " goes under " + m("u") + ", right of " + m("X") + ".", { to: Fk.stacks[0].res.box,
-        side: "left", w: 320, in: 3, delay: T.PopIn + T.Stagger });
+        side: "left", w: 290, in: 3, delay: T.PopIn + T.Stagger });
     } },
 
     { title: "Row by row", build: function (S) {
@@ -6134,7 +6134,7 @@ window.FEE = function (D, o) {
       capt(S, "First the numbers: the price and the weight minus the" + NB + "limits.", { to: L[0].res.box, side: "below", w: 566, p: 283,
         in: 2, delay: 2 * Q + T.Flip });
       capt(S, "Each row lights its own lamps.", { to: L[0].res.box, side: "below", w: 506, p: 253, in: 3, delay: land });
-      capt(S, "The lamps of layer 1 times " + m("W_2") + ".", { to: L[1].res.box, side: "below", w: 506, p: 350, in: 4,
+      capt(S, "The lamps of layer 1 times " + m("W_2") + ".", { to: L[1].res.box, side: "below", w: 540, p: 390, in: 4,
         delay: 2 * Q + T.Flip });
       capt(S, "Only Lea's load gets the discount.", { to: L[1].res.box, side: "below", w: 566, p: 410, in: 5, delay: land });
       capt(S, "The fees: " + NEW5[0].y + ", " + NEW5[1].y + " and " + money(NEW5[2].y) + ". <br>Only Anna pays more than before.",
@@ -6441,7 +6441,7 @@ window.FEE = function (D, o) {
     out.push(pk);
     pk.el.firstChild.addEventListener("click", function (e) { pickAt7(e, f, gs, pk.el.firstChild); });
     capt(S, "A click on the plot picks " + m(D.tc("Sky", "x")) + ".", { to: [gs.box.x, gs.box.y, gs.box.w, gs.box.h],
-      side: "right", in: 3, delay: d3 + T.Fade, out: K(8) });
+      side: "right", w: 330, in: 3, delay: d3 + T.Fade, out: K(8) });
     el(fp(FX, "input"), { in: 3, delay: d3 });
     el(fp(FX, "input 1,1"), pop(0, 3, d3));
     out.push(D.sym(S, D.tc("Sky", "x"), FX.sym.input[0], FX.sym.input[1], T.Symbol, { in: 3, delay: d3 }));
