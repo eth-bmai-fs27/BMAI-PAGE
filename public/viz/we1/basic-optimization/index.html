@@ -376,7 +376,7 @@ window.addEventListener('DOMContentLoaded', () => {
   PAGE.parts.forEach((p, i) => {
     const b = document.createElement('button'); b.textContent = p.short || p.name; b.onclick = () => go(SCREENS.findIndex(s => s.part === i), 1); $('parts').appendChild(b);
     const o = document.createElement('optgroup'); o.label = p.name;
-    SCREENS.forEach((s, k) => { if (s.part === i && s.kind !== 'sep') { const e = document.createElement('option'); e.value = k; e.textContent = `${s.no || s.k}  ${s.title}`; o.appendChild(e); } });
+    SCREENS.forEach((s, k) => { if (s.part === i) { const e = document.createElement('option'); e.value = k; e.textContent = s.kind === 'sep' ? p.name : `${s.no || s.k}  ${s.title}`; o.appendChild(e); } });
     $('jump').appendChild(o);
   });
   $('jump').onchange = e => { go(+e.target.value, 1); e.target.blur(); };
