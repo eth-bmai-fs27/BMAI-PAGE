@@ -159,8 +159,33 @@ export const weekends: Weekend[] = [
         ],
       },
       { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
-      { time: '14:00', title: 'Gradient descent', type: 'lecture' },
-      { time: '14:30', title: 'Gradient descent', type: 'exercise' },
+      {
+        time: '14:00',
+        title: 'Gradient descent',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Gradient descent at the supermarket',
+            url: viz(1, 'supermarket'),
+            description:
+              'Anna, Marco and Lea go shopping, and their receipts show only the totals. Gradient descent finds the prices: from one purchase, from six receipts, from 200.',
+          },
+        ],
+      },
+      {
+        time: '14:30',
+        title: 'Gradient descent',
+        type: 'exercise',
+        // The first live coding session of the same page; its tabs lead to the other two.
+        links: [
+          {
+            label: 'Live coding: the supermarket',
+            url: viz(1, 'supermarket', 'index.html#session-1'),
+            description:
+              'The same search as Python code, written and run in the browser step by step.',
+          },
+        ],
+      },
       { time: '15:30', title: 'Coffee break at Polysnack, until 16:00', type: 'break' },
       { time: '16:00', title: 'Summary', type: 'lecture' },
       { time: '17:00', title: 'Welcome apero', type: 'break' },
@@ -205,6 +230,11 @@ export const weekends: Weekend[] = [
         group: 'Visualizations',
         label: 'The DRW competition (Saturday)',
         url: viz(1, 'drw'),
+      },
+      {
+        group: 'Visualizations',
+        label: 'Gradient descent at the supermarket (Friday)',
+        url: viz(1, 'supermarket'),
       },
     ],
     exercises: [
