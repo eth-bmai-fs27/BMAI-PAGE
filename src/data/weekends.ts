@@ -127,8 +127,37 @@ export const weekends: Weekend[] = [
         ],
       },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
-      { time: '11:00', title: 'Basic optimization and gradient descent', type: 'lecture' },
-      { time: '12:00', title: 'Basic optimization and gradient descent', type: 'exercise' },
+      {
+        time: '11:00',
+        title: 'Basic optimization and gradient descent',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Basic optimization',
+            url: viz(1, 'basic-optimization'),
+            description:
+              'The Babylonian square root, two old puzzles, and a grasshopper that looks for the lowest point of a landscape it cannot see: guess, look a little ahead, adjust, repeat.',
+          },
+        ],
+      },
+      {
+        time: '12:00',
+        title: 'Basic optimization and gradient descent',
+        type: 'exercise',
+        links: [
+          {
+            label: 'Live coding: the square root',
+            url: viz(1, 'basic-optimization', 'index.html#session-1'),
+            description:
+              'The method in Python, written and run in the browser step by step, with nothing to install.',
+          },
+          {
+            label: 'Live coding: the grasshopper',
+            url: viz(1, 'basic-optimization', 'index.html#session-2'),
+            description: 'The grasshopper finds its way in Python, one step after the other.',
+          },
+        ],
+      },
       { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
       { time: '14:00', title: 'Gradient descent', type: 'lecture' },
       { time: '14:30', title: 'Gradient descent', type: 'exercise' },
@@ -154,6 +183,11 @@ export const weekends: Weekend[] = [
         group: 'Visualizations',
         label: 'Neural networks (Friday)',
         url: viz(1, 'neural-networks'),
+      },
+      {
+        group: 'Visualizations',
+        label: 'Basic optimization (Friday)',
+        url: viz(1, 'basic-optimization'),
       },
     ],
     // No coding notebooks yet. The empty list still gives the rows their "Details"
