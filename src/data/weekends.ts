@@ -86,9 +86,46 @@ export const weekends: Weekend[] = [
     // a chip on the row of its topic. The pages are sketches in review, copies made by
     // scripts/copy-materials.sh.
     friday: [
-      { time: '08:15', title: 'Intro, onboarding and linear algebra', type: 'lecture' },
-      { time: '09:00', title: 'Linear algebra', type: 'exercise' },
-      { time: '10:00', title: 'Neural networks', type: 'lecture' },
+      {
+        time: '08:15',
+        title: 'Intro, onboarding and linear algebra',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Matrix calculations in Python',
+            url: viz(1, 'matrix-calculations'),
+            description:
+              'Anna and Marco go shopping, and matrices calculate what their purchases cost and weigh, one click at a time.',
+          },
+        ],
+      },
+      {
+        time: '09:00',
+        title: 'Linear algebra',
+        type: 'exercise',
+        // The first live coding session of the same page; its tabs lead to the other two.
+        links: [
+          {
+            label: 'Live coding: matrix calculations in Python',
+            url: viz(1, 'matrix-calculations', 'index.html#session-1'),
+            description:
+              'The same calculations as Python code, written and run in the browser step by step, with nothing to install.',
+          },
+        ],
+      },
+      {
+        time: '10:00',
+        title: 'Neural networks',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Neural networks',
+            url: viz(1, 'neural-networks'),
+            description:
+              'The fee of a delivery service, two questions and three numbers, becomes a small neural network, and larger ones follow curves such as the length of the day in Zurich.',
+          },
+        ],
+      },
       { time: '10:30', title: 'Coffee break, until 11:00', type: 'break' },
       { time: '11:00', title: 'Basic optimization and gradient descent', type: 'lecture' },
       { time: '12:00', title: 'Basic optimization and gradient descent', type: 'exercise' },
@@ -107,7 +144,18 @@ export const weekends: Weekend[] = [
       { time: '11:00', title: 'Claude Code intro', type: 'exercise' },
       { time: '12:00', title: 'Project intro: LLM routing', type: 'project' },
     ],
-    resources: [],
+    resources: [
+      {
+        group: 'Visualizations',
+        label: 'Matrix calculations in Python (Friday)',
+        url: viz(1, 'matrix-calculations'),
+      },
+      {
+        group: 'Visualizations',
+        label: 'Neural networks (Friday)',
+        url: viz(1, 'neural-networks'),
+      },
+    ],
   },
   {
     id: 'we2',

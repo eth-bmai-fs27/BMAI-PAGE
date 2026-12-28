@@ -12,6 +12,8 @@
 set -euo pipefail
 ORG=eth-bmai-fs27
 TABLE='
+w1-lecture-material  matrices-and-networks/page/matrix-calculations         BMAI-PAGE     public/viz/we1/matrix-calculations
+w1-lecture-material  matrices-and-networks/page/neural-networks             BMAI-PAGE     public/viz/we1/neural-networks
 w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
 w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
 w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb
