@@ -10,8 +10,9 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 #room { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
 svg { display: block; }
-.hit { cursor: grab; touch-action: none; outline: none; }
-.hit:focus-visible circle { stroke: #e8590c; stroke-width: 3; }
+.field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: 700 30px "Helvetica Neue", Helvetica, Arial, sans-serif; user-select: text; -webkit-user-select: text; }
+.field:focus { outline: 5px solid #ffe27a; outline-offset: 1px; }
+.hint { position: absolute; padding: 4px 10px; background: #ffe27a; border-radius: 4px; font-size: 20px; white-space: nowrap; }
 #bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 2px solid #222; }
 button, select { font: inherit; font-size: 15px; padding: 6px 12px; border: 2px solid #222; background: #fff; color: #222; border-radius: 6px; white-space: nowrap; }
 button:disabled { opacity: .35; }
@@ -19,21 +20,29 @@ button:disabled { opacity: .35; }
 #parts button { border-color: #b4bcc4; padding: 6px 9px; }
 #parts button.on { border-color: #222; background: #ffe27a; }
 #parts button.opens { margin-left: 18px; }
-#jump { max-width: 220px; }
+#jump { flex: 0 1 190px; min-width: 130px; }
 #next { background: #222; color: #fff; min-width: 76px; }
-#pos { flex: 1; min-width: 90px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; }
-.cell, .out { position: absolute; margin: 0; box-sizing: border-box; font-family: Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
+#pos { flex: 1 0 200px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.cell, .out, .under { position: absolute; margin: 0; box-sizing: border-box; font-family: Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
 .cell { background: #f4f6f8; border: 2px solid #222; border-radius: 4px; padding: 9px 12px; color: #222; resize: none; overflow: auto; user-select: text; -webkit-user-select: text; }
+/* one cell for a whole session: the letters stand in .under, comments grey, the lines of this step yellow; the cell over it is clear */
+.under { background: #f4f6f8; border: 2px solid #222; border-radius: 4px; padding: 9px 12px; overflow: hidden; }
+.under div { height: 1lh; margin: 0 -12px; padding: 0 12px; }
+.under .new { background: #ffe27a; }
+.under .hash { color: #66707a; }
+.cell.clear { background: none; border-color: transparent; color: transparent; caret-color: #222; }
+.out .past { color: #66707a; }
 .out { font-size: 18px; line-height: 25px; padding: 6px 12px; border-left: 5px solid #169a83; overflow: auto; }
 .out.bad { border-color: #cc0000; color: #a00000; white-space: pre-wrap; }
+.fault { position: absolute; font: 18px/22px Menlo, Consolas, monospace; color: #a00000; white-space: pre-wrap; }
 .run { position: absolute; font-size: 18px; padding: 5px 16px; }
-.py { position: absolute; font-size: 17px; color: #66707a; }
+.py { position: absolute; font-size: 17px; line-height: 18px; color: #66707a; }
 body.sheet { display: block; height: auto; overflow: visible; }
 .tile { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; font-size: 13px; line-height: 18px; }
 .tile > div { position: relative; overflow: hidden; outline: 1px solid #b4bcc4; }
 .host { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 @media (max-width: 1000px) { #parts { display: none; } }
-@media (max-width: 640px) { #pos, #full { display: none; } #jump { flex: 1; max-width: none; min-width: 0; } }
+@media (max-width: 640px) { #pos, #full { display: none; } #jump { flex: 1; min-width: 0; } }
 </style>
 </head>
 <body>
@@ -60,7 +69,7 @@ const ROLES = {
 const role = r => { const q = ROLES[r || 'plain']; if (!q) throw new Error('no role ' + r); return q; };
 const SYMBOLS = {
   theta: ['\u03b8', 'theta'], y: ['y', 'data'], x: ['x', 'data'], X: ['X', 'data'], yhat: ['\u0177', 'yhat'],
-  L: ['L', 'loss'], R: ['R', 'loss'], l: ['l', 'loss'], eps: ['\u03b5', null], alpha: ['\u03b1', null], nabla: ['\u2207', null],
+  L: ['L', 'loss'], R: ['R', 'loss'], l: ['l', 'loss'], eps: ['\u03b5', null], alpha: ['\u03b1', null], nabla: ['\u2207', null], pi: ['\u03c0', null],
   W: ['W', 'theta'], b: ['b', 'theta'], H: ['H', 'calc'],
 };
 const FONT = { sans: '"Helvetica Neue", Helvetica, Arial, sans-serif', serif: '"Times New Roman", Times, serif', mono: 'Menlo, Consolas, monospace' };
@@ -72,7 +81,7 @@ const fade = (op, fn) => group({ opacity: op }, fn);
 const at = (x, y, s, fn) => group({ transform: `translate(${x},${y}) scale(${s})` }, fn);
 const range = n => Array.from({ length: n }, (_, i) => i);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const num = (v, d = 2) => { if (typeof v !== 'number') return String(v); const r = Number((v + Math.sign(v) * 1e-9).toFixed(d)); return (Object.is(r, -0) ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: d }).replace(/-/g, '\u2212'); };
+const num = (v, d = 2) => { if (typeof v !== 'number') return String(v); if (Math.abs(v) >= 1e7) return v.toExponential(1).replace(/-/g, '\u2212'); const r = Number((v + Math.sign(v) * 1e-9).toFixed(d)); return (Object.is(r, -0) ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: d }).replace(/-/g, '\u2212'); };
 
 function runsOf(str, o) {
   const out = [], base = { font: o.m ? 'serif' : 'sans', b: !!o.b, i: false, c: o.c || INK, k: 1, up: 0 };
@@ -274,38 +283,44 @@ function code(x, y, w, text, o = {}) {
   return { x, y, w, h, cy: i => Y(i) + lh / 2, right: x + w, bottom: y + h };
 }
 
-const KNOBS = {};
-let DRAG = null, FOCUS = null;
-function knob(o) {
-  const key = SCREEN.key + '/' + o.id, r = o.r || 46, c = role(o.role || 'theta'), K = KNOBS[key] = Object.assign(KNOBS[key] || { v: o.value }, { o }), v = STILL && o.still != null ? o.still : K.v;
-  const ang = q => (-135 + 270 * (q - o.min) / (o.max - o.min)) * Math.PI / 180, pt = (a, d) => [o.x + d * Math.sin(a), o.y - d * Math.cos(a)];
-  const arc = (a, b, d) => { const p = pt(a, d), q = pt(b, d); return `M${p[0]},${p[1]} A${d},${d} 0 ${b - a > Math.PI ? 1 : 0} 1 ${q[0]},${q[1]}`; };
-  const g = E('g', { class: 'hit knob', tabindex: 0, role: 'slider', 'aria-label': o.label || o.id, 'aria-valuemin': o.min, 'aria-valuemax': o.max, 'aria-valuenow': v, 'data-knob': key }), a0 = ang(o.min), a = ang(v);
-  const old = G; G = g;
-  E('circle', { cx: o.x, cy: o.y, r: r + 12, fill: 'transparent' });
-  path(arc(a0, ang(o.max), r), { c: HAIR, w: 10 }); if (a - a0 > .01) path(arc(a0, a, r), { c: c.c, w: 10 });
-  E('circle', { cx: o.x, cy: o.y, r: r - 13, fill: INK }); const p = pt(a, r - 32), q = pt(a, r - 17); line(p[0], p[1], q[0], q[1], { c: WHITE, w: 5 });
-  G = old;
-  T(o.x, o.y + r + 26, (o.sym || '') + num(v, o.dp == null ? 2 : o.dp) + (o.unit ? ' ' + o.unit : ''), { s: 26, a: 'middle', b: true, c: c.t });
-  if (o.label) T(o.x, o.y - r - 18, o.label, { s: 19, a: 'middle' });
-  if (!STILL) {
-    g.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); const b = LAYER.svg.getBoundingClientRect(), k = b.width / 1280; DRAG = { key, cx: b.left + o.x * k, cy: b.top + o.y * k, was: null, v: K.v }; turnTo(ev); FOCUS = key; });
-    g.addEventListener('wheel', ev => { ev.preventDefault(); K.acc = (K.acc || 0) - (ev.deltaY || ev.deltaX); const n = Math.trunc(K.acc / 30); if (n) { K.acc -= 30 * n; setKnob(key, K.v + n * o.step); } }, { passive: false });
-    g.addEventListener('keydown', ev => { const n = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key]; if (n) { ev.preventDefault(); ev.stopPropagation(); FOCUS = key; setKnob(key, K.v + n * o.step); } });
-    if (FOCUS === key) setTimeout(() => { if (g.isConnected) g.focus({ preventScroll: true }); }, 0);
-  }
+const TYPED = {}, MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let FIELD = null;
+const typed = (id, value) => TYPED[id] == null ? value : TYPED[id];
+function field(o) {
+  const v = typed(o.id, o.value), w = o.w || 150, h = 54, col = role(o.role || 'theta').t;
+  if (o.label) T(o.x, o.y - 12, o.label, { s: 22 });
+  if (o.unit) T(o.x + w + 12, o.y + h / 2 + 9, o.unit, { s: 26 });
+  box(o.x, o.y, w, h, { r: 4 });
+  if (STILL) { T(o.x + 14, o.y + h / 2 + 11, String(v), { s: 30, b: true, c: col }); return v; }
+  const e = document.createElement('input');
+  Object.assign(e, { className: 'field', type: 'text', inputMode: 'decimal', autocomplete: 'off', spellcheck: false, maxLength: 7, value: String(v) });
+  e.setAttribute('aria-label', o.label || o.id); e.style.cssText = `left:${o.x}px;top:${o.y}px;width:${w}px;height:${h}px;color:${col}`;
+  e.oninput = () => wrong(null);
+  e.onkeydown = ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const untouched = e.value === FIELD.was, k = ev.key; ev.stopPropagation();
+    if (k === 'Enter' || k === 'PageDown' || untouched && (k === 'ArrowRight' || k === ' ')) { ev.preventDefault(); next(); }
+    else if (k === 'PageUp' || untouched && k === 'ArrowLeft') { ev.preventDefault(); back(); }
+    else if (k === ' ') ev.preventDefault();
+    else if (k === 'Escape') { e.value = FIELD.was; wrong(null); e.blur(); }
+  };
+  LAYER.host.appendChild(e); FIELD = { o, e, was: String(v) };
+  if (o.now && MOUSE) setTimeout(() => { if (e.isConnected) { e.focus({ preventScroll: true }); e.select(); } }, 0);
   return v;
 }
-function setKnob(key, v) { const K = KNOBS[key], o = K.o, n = Number(clamp(o.min + Math.round((v - o.min) / o.step) * o.step, o.min, o.max).toFixed(6)); if (n !== K.v) { K.v = n; redraw(); } }
-function turnTo(ev) {
-  const D = DRAG; if (!D) return;
-  if (Math.hypot(ev.clientX - D.cx, ev.clientY - D.cy) < 6) { D.was = null; return; }
-  const a = Math.atan2(ev.clientX - D.cx, D.cy - ev.clientY) * 180 / Math.PI;
-  if (D.was != null) { let d = a - D.was; if (d > 180) d -= 360; if (d < -180) d += 360; const o = KNOBS[D.key].o; D.v = clamp(D.v + d / 270 * (o.max - o.min), o.min, o.max); D.moved = true; setKnob(D.key, D.v); }
-  D.was = a;
+function wrong(str) {
+  const f = FIELD; if (f.hint) { f.hint.remove(); f.hint = null; }
+  if (!str) return;
+  const d = f.hint = document.createElement('div'); d.className = 'hint'; d.textContent = str; d.style.cssText = `left:${f.o.x}px;top:${f.o.y + 60}px`; LAYER.host.appendChild(d);
 }
-window.addEventListener('pointermove', turnTo);
-for (const e of ['pointerup', 'pointercancel']) window.addEventListener(e, () => { if (DRAG) setTimeout(() => { DRAG = null; }, 0); });
+function take() {
+  const f = FIELD; if (!f || !f.e.isConnected || f.e.value === f.was) return true;
+  const o = f.o, str = f.e.value.trim().replace(',', '.').replace(/^\+/, ''), v = /^(\d+\.?\d*|\.\d+)$/.test(str) ? Number(str) : NaN;
+  if (!(o.min == null ? v > 0 : v >= o.min) || v > (o.max == null ? 1e6 : o.max)) { wrong(o.hint || 'Type a positive number, such as 6.5.'); f.e.focus({ preventScroll: true }); f.e.select(); return false; }
+  const same = v === typed(o.id, o.value); TYPED[o.id] = v;
+  if (o.go || same) return true;
+  redraw(); return false;
+}
 
 const part = (id, slides) => { const p = PAGE.parts.find(q => q.id === id); if (!p) throw new Error('no part ' + id); p.slides = (p.slides || []).concat(slides); };
 const SCREENS = [];
@@ -329,32 +344,35 @@ function separator(p, i) {
     if (q.group && opens(k)) { y += k ? 84 : 56; T(780, y, q.group, { s: 24, b: true, c: q.group === p.group ? INK : GREY }); }
     y += 56;
     if (k === i) box(780, y - 34, 460, 48, { f: LIT, c: LIT, r: 6 });
-    T(800, y, q.name, { s: 24, b: k === i, c: k === i ? INK : GREY });
+    T(800, y, q.name, { s: Math.min(24, 24 * 422 / width(q.name, 24, { b: true })), b: k === i, c: k === i ? INK : GREY });
   });
 }
 const opens = k => k === 0 || PAGE.parts[k].group !== PAGE.parts[k - 1].group;
+const titleOf = s => typeof s.title === 'function' ? s.title() : s.title;
 function render(s, c, host, still) {
-  host.textContent = ''; STILL = still; SCREEN = s; s.click = c;
+  host.textContent = ''; STILL = still; SCREEN = s; s.click = c; FIELD = null;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('width', 1280); svg.setAttribute('height', 720); host.appendChild(svg);
   LAYER = { svg, host }; G = svg;
-  if (s.kind !== 'sep') T(40, 52, s.title, { s: 34, b: true });
+  if (s.kind !== 'sep') T(40, 52, titleOf(s), { s: 34, b: true });
   try { s.draw(c, s); } catch (e) { T(40, 400, 'ERROR ' + e.message, { s: 26, c: '#cc0000', w: 1200 }); console.error(`${s.key} click ${c}: ${e.stack || e.message}`); }
 }
 
 let NOW = 0, CLICK = 1;
 const $ = id => document.getElementById(id);
+const nameOf = s => s.kind === 'sep' ? PAGE.parts[s.part].name : `${s.no || s.k}  ${titleOf(s)}`;
 const address = () => { const s = SCREENS[NOW]; return '#' + (s.kind === 'slide' ? s.no + '.' + CLICK : s.kind === 'live' ? `${PAGE.parts[s.part].id}.${s.k}.${CLICK}` : PAGE.parts[s.part].id); };
 function redraw() {
   const s = SCREENS[NOW]; render(s, CLICK, $('stage'), false);
   const p = PAGE.parts[s.part], n = p.kind === 'live' ? `step ${s.k} of ${p.steps.length}` : `slide ${s.no} of ${SCREENS.total}`;
   $('pos').textContent = s.kind === 'sep' ? p.name : `${n}${s.clicks > 1 ? `, click ${CLICK} of ${s.clicks}` : ''}`;
+  SCREENS.forEach((q, k) => { if (typeof q.title === 'function') $('jump').options[k].textContent = nameOf(q); });
   $('jump').value = NOW; $('back').disabled = NOW === 0 && CLICK === 1;
   $('next').textContent = s.next ? s.next(CLICK) : 'Next'; $('next').disabled = NOW === SCREENS.length - 1 && CLICK === s.clicks;
   document.querySelectorAll('#parts button').forEach((b, i) => b.classList.toggle('on', i === s.part));
   if (location.hash !== address()) history.replaceState(null, '', address());
 }
-function go(i, c) { const k = clamp(i, 0, SCREENS.length - 1), t = SCREENS[k]; if (k !== NOW) FOCUS = null; NOW = k; CLICK = clamp(c === 'last' ? t.clicks : c || 1, 1, t.clicks); if (t.enter) t.enter(); redraw(); }
-function next() { const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (NOW < SCREENS.length - 1) go(NOW + 1, 1); }
+function go(i, c) { const k = clamp(i, 0, SCREENS.length - 1), t = SCREENS[k]; NOW = k; CLICK = clamp(c === 'last' ? t.clicks : c || 1, 1, t.clicks); if (t.enter) t.enter(); redraw(); }
+function next() { if (!take()) return; const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (NOW < SCREENS.length - 1) go(NOW + 1, 1); }
 function back() { if (CLICK > 1) { CLICK--; redraw(); } else if (NOW > 0) go(NOW - 1, 'last'); }
 function open(h) {
   const q = decodeURIComponent(h.replace(/^#/, '')), m = /^(\d+)(?:\.(\d+))?$/.exec(q);
@@ -385,13 +403,13 @@ window.addEventListener('DOMContentLoaded', () => {
   PAGE.parts.forEach((p, i) => {
     const b = document.createElement('button'); b.textContent = p.short || p.name; b.onclick = () => go(SCREENS.findIndex(s => s.part === i), 1); if (i && opens(i)) b.className = 'opens'; $('parts').appendChild(b);
     const o = document.createElement('optgroup'); o.label = (p.group ? p.group + ': ' : '') + p.name;
-    SCREENS.forEach((s, k) => { if (s.part === i) { const e = document.createElement('option'); e.value = k; e.textContent = s.kind === 'sep' ? p.name : `${s.no || s.k}  ${s.title}`; o.appendChild(e); } });
+    SCREENS.forEach((s, k) => { if (s.part === i) { const e = document.createElement('option'); e.value = k; e.textContent = nameOf(s); o.appendChild(e); } });
     $('jump').appendChild(o);
   });
   $('jump').onchange = e => { go(+e.target.value, 1); e.target.blur(); };
   $('next').onclick = next; $('back').onclick = back;
   $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
-  $('stage').addEventListener('click', e => { if (DRAG || e.target.closest('.hit, textarea, button, a') || SCREENS[NOW].kind === 'live' || String(getSelection())) return; next(); });
+  $('stage').addEventListener('click', e => { if (e.target.closest('input, textarea, button, a') || SCREENS[NOW].kind === 'live' || String(getSelection())) return; next(); });
   window.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('textarea, select, input') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (e.target.tagName === 'BUTTON' && e.key !== 'ArrowRight' && e.key !== 'PageDown') return; e.preventDefault(); next(); }
@@ -893,7 +911,7 @@ part('method', [
     if (c >= 3) {
       updated(g);
       say('Each number takes a small step against its gradient, as the prices did in the supermarket.');
-      F(420, 686, '@W_{new} = @W_{old} - @alpha @nabla', { s: 40 });
+      F(420, 686, '@W_{new} = @W - @alpha @nabla', { s: 40 });
       note(842, 632, 290, `The grasshopper, now with ${num(N.parameters)} directions.`);
       hopper(1186, 694, 54);
     }
@@ -1153,7 +1171,7 @@ part('code', [
     net(NET_SMALL, BATCH_PASS);
     gradients('values');
     updated(NET_SMALL);
-    F(60, 556, '@W_{new} = @W_{old} - @alpha @nabla', { s: 40 });
+    F(60, 556, '@W_{new} = @W - @alpha @nabla', { s: 40 });
     F(480, 556, `@alpha = ${num(N.lr, 3)}`, { s: 34 });
     if (c === 2) note(60, 596, 600, 'Adam, our optimizer, is a more advanced version of stochastic gradient descent. Its formula is more complex and follows the same principle.');
   } },

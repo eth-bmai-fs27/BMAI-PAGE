@@ -95,7 +95,7 @@ export const weekends: Weekend[] = [
             label: 'Basic optimization',
             url: viz(1, 'basic-optimization'),
             description:
-              'The Babylonian square root and two old puzzles, solved with one method: guess, compare with the target, add a small multiple of what is missing, repeat.',
+              'The Babylonian square root and two old puzzles, solved with one method: guess, compare with the target, correct the guess by a small multiple of the gap, repeat.',
           },
         ],
       },
@@ -109,6 +109,12 @@ export const weekends: Weekend[] = [
             url: viz(1, 'basic-optimization', 'index.html#session-1'),
             description:
               'The method in Python, written and run in the browser step by step, with nothing to install.',
+          },
+          {
+            label: 'Live coding (optional): two old puzzles',
+            url: viz(1, 'basic-optimization', 'index.html#session-puzzles'),
+            description:
+              'The same method for the cat and for Diophantus: fill the gaps and run your own code in the browser.',
           },
         ],
       },
