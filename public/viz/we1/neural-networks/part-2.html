@@ -6513,9 +6513,10 @@ window.FEE = function (D, o) {
       ["Layer 1: the energy missing until the ice melts, and the energy in the" + NB + "water.", 3],
       ["Layer 2: the energy missing until the water" + NB + "boils.", 2], ["Layer 3: 100" + NB + "&#176;C minus the degrees" + NB + "missing.", 2]] }
   };
-   
-  var G8 = new D.Geo({ w: 82, h: 46, halo: 4, gap: 6, pad: 8, fs: 38, rw: 82 }), Y8 = 796, R8 = 1820;
-  var SMALL8 = { x: 760, y: 130, w: 396, h: 268, few: true }, WORD8 = 28;
+  
+
+  var G8 = new D.Geo({ w: 82, h: 46, halo: 4, gap: 6, pad: 8, fs: 38, rw: 82 }), Y8 = 756, R8 = 1820;
+  var SMALL8 = { x: 760, y: 78, w: 396, h: 268, few: true }, WORD8 = 28;
    
   function half8(v, d) {
     var k = Math.pow(10, d), r = Math.floor(Math.round(v * k * 1e6) / 1e6 + 0.5) / k;
@@ -6560,7 +6561,7 @@ window.FEE = function (D, o) {
   
 
   function falk8(f, q) {
-    var N = f.own, n = N.layers.length, w = wide8(f), join = N.act === "ReLU" ? 104 : 144;
+    var N = f.own, n = N.layers.length, w = wide8(f), join = 84;
     function all(list, c) { return list.map(function () { return c; }); }
     function make(x) {
       return new D.Falk(G8, { x: x, y: Y8, gap: 8, input: { rows: [q.inp], faces: all(q.inp, "Sky"), heads: false, w: w[0] },
@@ -6680,7 +6681,7 @@ window.FEE = function (D, o) {
     function words(j) { return j < 0 ? O.inputs : (O.heads || [])[j] || (O.nums && j === 0 ? seq(L[0].W.cx.length).map(function (i) { return "" + (i + 1); }) : null); }
     function over(j) { return L[j].W.y - (words(j) ? (O.nums ? 94 : 82) : 46); }
     L.forEach(function (St, j) {
-      var top = over(j) - 40, end = j < n - 1 ? St.lamps.y + St.lamps.h + 8 : St.res.y + St.res.h + 74;
+      var top = over(j) - 40, end = j < n - 1 ? St.lamps.y + St.lamps.h + 48 : St.res.y + St.res.h + 74;
       S.leave(S.svg(D.rect(St.W.x - 8, top, St.W.w + 16, end - top, V("White"), { stroke: V("Ink"), sw: 4 }),
         { in: 4 + j, delay: j ? up - T.CrossFade : 0, motion: "crossFade" }), 5 + j, "crossFade");
     });
@@ -6722,7 +6723,7 @@ window.FEE = function (D, o) {
       }
       var zs = q.z[j].map(function (v, i) { return S.svg(zcell7(St.G, St.res.cx[i], St.res.cy[0], v), flip(i)); }), R = St.lamps;
       var rise = [el(R.frame + R.cx.map(function (c) { return pill8(St.G, c, R.cy[0], false); }).join(""), in3),
-        el(D.label(St.right + 18, R.cy[0], N.act, WORD8, V("Ink")), in3)];
+        el(D.label(R.x + R.w / 2, R.y + R.h + 24, N.act, WORD8, V("Ink"), "middle"), in3)];
       q.h[j].forEach(function (v, i) { rise.push(el(pill8(St.G, R.cx[i], R.cy[0], v, dim), flip(i, 2 * T.Flip))); });
       S.eclipse(rise, zs.concat(holes[j]), at + 1, { lift: St.lift });
     });
