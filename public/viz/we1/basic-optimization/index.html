@@ -392,8 +392,8 @@ function redraw() {
 function go(i, c) { const k = clamp(i, 0, SCREENS.length - 1), t = SCREENS[k]; if (DRAWN && off(t) && !off(SCREENS[NOW])) HOME = [NOW, CLICK]; NOW = k; CLICK = clamp(c === 'last' ? t.clicks : c || 1, 1, t.clicks); if (t.enter) t.enter(); redraw(); }
 function next() { if (!take()) return; const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (beyond(1) >= 0) go(NOW + 1, 1); else { if (off(s)) go(...home(s)); return; } play(); }
 function play() {
-  const s = SCREENS[NOW], n = framesOf(s, CLICK); let f = 0; if (n < 2) return;
-  const tick = () => { render(s, CLICK, $('stage'), false, ++f); if (f < n) TIMER = setTimeout(tick, s.play[CLICK][1]); }; tick();
+  const s = SCREENS[NOW], n = framesOf(s, CLICK), t0 = performance.now(); let f = 0; if (n < 2) return;
+  const tick = () => { render(s, CLICK, $('stage'), false, ++f); if (f < n) TIMER = setTimeout(tick, t0 + f * s.play[CLICK][1] - performance.now()); }; tick();
 }
 function back() { const s = SCREENS[NOW]; if (CLICK > 1) { CLICK--; redraw(); } else if (beyond(-1) >= 0) go(NOW - 1, 'last'); else if (off(s)) go(...home(s)); }
 function open(h) {
@@ -407,11 +407,12 @@ function fit() {
   const bar = $('bar'), parts = $('parts'); parts.style.display = ''; if (bar.scrollWidth > bar.clientWidth) parts.style.display = 'none';
   const b = $('room').getBoundingClientRect(), k = Math.min(b.width / 1280, b.height / 720), s = $('stage'); s.style.transform = `translate(${(b.width - 1280 * k) / 2}px, ${(b.height - 720 * k) / 2}px) scale(${k})`;
 }
+const shown = n => n > 12 ? [...range(10), n - 1] : range(n);
 function sheet(q, tile) {
   const m = /^([^.]+)(?:\.(\d+)(?:-(\d+))?)?$/.exec(q), i = PAGE.parts.findIndex(p => p.id === m[1]), a = m[2] ? +m[2] : 0, b = m[3] ? +m[3] : m[2] ? a : 1e9;
   document.body.className = 'sheet'; document.body.textContent = '';
   if (i < 0) { document.body.textContent = 'no part ' + m[1]; return; }
-  SCREENS.filter(s => s.part === i && s.k >= a && s.k <= b).forEach(s => range(s.clicks).forEach(k => range(framesOf(s, k + 1)).forEach(g => {
+  SCREENS.filter(s => s.part === i && s.k >= a && s.k <= b).forEach(s => range(s.clicks).forEach(k => shown(framesOf(s, k + 1)).forEach(g => {
     const f0 = g + 1 < framesOf(s, k + 1) ? g + 1 : 0, name = `${s.no || s.k}.${k + 1}` + (f0 ? ' frame ' + f0 : ''), d = document.createElement('div'), l = document.createElement('b'), f = document.createElement('div'), h = document.createElement('div');
     d.className = 'tile'; f.style.width = tile + 'px'; f.style.height = tile * .5625 + 'px'; h.className = 'host'; h.style.transform = `scale(${tile / 1280})`; h.dataset.at = name;
     l.textContent = name; f.appendChild(h); d.append(l, f); document.body.appendChild(d); render(s, k + 1, h, true, f0);
