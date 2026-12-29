@@ -348,13 +348,15 @@ function separator(p, i) {
   });
 }
 const opens = k => k === 0 || PAGE.parts[k].group !== PAGE.parts[k - 1].group;
+const framesOf = (s, c) => s.play && s.play[c] ? s.play[c][0] : 1;
+let TIMER = null;
 const titleOf = s => typeof s.title === 'function' ? s.title() : s.title;
-function render(s, c, host, still) {
+function render(s, c, host, still, f) {
   host.textContent = ''; STILL = still; SCREEN = s; s.click = c; FIELD = null;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('width', 1280); svg.setAttribute('height', 720); host.appendChild(svg);
   LAYER = { svg, host }; G = svg;
   if (s.kind !== 'sep') T(40, 52, titleOf(s), { s: 34, b: true });
-  try { s.draw(c, s); } catch (e) { T(40, 400, 'ERROR ' + e.message, { s: 26, c: '#cc0000', w: 1200 }); console.error(`${s.key} click ${c}: ${e.stack || e.message}`); }
+  try { s.draw(c, s, f || framesOf(s, c)); } catch (e) { T(40, 400, 'ERROR ' + e.message, { s: 26, c: '#cc0000', w: 1200 }); console.error(`${s.key} click ${c}: ${e.stack || e.message}`); }
 }
 
 let NOW = 0, CLICK = 1;
@@ -362,6 +364,7 @@ const $ = id => document.getElementById(id);
 const nameOf = s => s.kind === 'sep' ? PAGE.parts[s.part].name : `${s.no || s.k}  ${titleOf(s)}`;
 const address = () => { const s = SCREENS[NOW]; return '#' + (s.kind === 'slide' ? s.no + '.' + CLICK : s.kind === 'live' ? `${PAGE.parts[s.part].id}.${s.k}.${CLICK}` : PAGE.parts[s.part].id); };
 function redraw() {
+  clearTimeout(TIMER);
   const s = SCREENS[NOW]; render(s, CLICK, $('stage'), false);
   const p = PAGE.parts[s.part], n = p.kind === 'live' ? `step ${s.k} of ${p.steps.length}` : `slide ${s.no} of ${SCREENS.total}`;
   $('pos').textContent = s.kind === 'sep' ? p.name : `${n}${s.clicks > 1 ? `, click ${CLICK} of ${s.clicks}` : ''}`;
@@ -372,7 +375,11 @@ function redraw() {
   if (location.hash !== address()) history.replaceState(null, '', address());
 }
 function go(i, c) { const k = clamp(i, 0, SCREENS.length - 1), t = SCREENS[k]; NOW = k; CLICK = clamp(c === 'last' ? t.clicks : c || 1, 1, t.clicks); if (t.enter) t.enter(); redraw(); }
-function next() { if (!take()) return; const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (NOW < SCREENS.length - 1) go(NOW + 1, 1); }
+function next() { if (!take()) return; const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (NOW < SCREENS.length - 1) go(NOW + 1, 1); else return; play(); }
+function play() {
+  const s = SCREENS[NOW], n = framesOf(s, CLICK); let f = 0; if (n < 2) return;
+  const tick = () => { render(s, CLICK, $('stage'), false, ++f); if (f < n) TIMER = setTimeout(tick, s.play[CLICK][1]); }; tick();
+}
 function back() { if (CLICK > 1) { CLICK--; redraw(); } else if (NOW > 0) go(NOW - 1, 'last'); }
 function open(h) {
   const q = decodeURIComponent(h.replace(/^#/, '')), m = /^(\d+)(?:\.(\d+))?$/.exec(q);
@@ -389,11 +396,11 @@ function sheet(q, tile) {
   const m = /^([^.]+)(?:\.(\d+)(?:-(\d+))?)?$/.exec(q), i = PAGE.parts.findIndex(p => p.id === m[1]), a = m[2] ? +m[2] : 0, b = m[3] ? +m[3] : m[2] ? a : 1e9;
   document.body.className = 'sheet'; document.body.textContent = '';
   if (i < 0) { document.body.textContent = 'no part ' + m[1]; return; }
-  SCREENS.filter(s => s.part === i && s.k >= a && s.k <= b).forEach(s => range(s.clicks).forEach(k => {
-    const d = document.createElement('div'), l = document.createElement('b'), f = document.createElement('div'), h = document.createElement('div');
-    d.className = 'tile'; f.style.width = tile + 'px'; f.style.height = tile * .5625 + 'px'; h.className = 'host'; h.style.transform = `scale(${tile / 1280})`; h.dataset.at = `${s.no || s.k}.${k + 1}`; h.dataset.key = `${s.key} click ${k + 1}`;
-    l.textContent = `${s.no || s.k}.${k + 1}`; f.appendChild(h); d.append(l, f); document.body.appendChild(d); render(s, k + 1, h, true);
-  }));
+  SCREENS.filter(s => s.part === i && s.k >= a && s.k <= b).forEach(s => range(s.clicks).forEach(k => range(framesOf(s, k + 1)).forEach(g => {
+    const f0 = g + 1 < framesOf(s, k + 1) ? g + 1 : 0, name = `${s.no || s.k}.${k + 1}` + (f0 ? ' frame ' + f0 : ''), d = document.createElement('div'), l = document.createElement('b'), f = document.createElement('div'), h = document.createElement('div');
+    d.className = 'tile'; f.style.width = tile + 'px'; f.style.height = tile * .5625 + 'px'; h.className = 'host'; h.style.transform = `scale(${tile / 1280})`; h.dataset.at = name;
+    l.textContent = name; f.appendChild(h); d.append(l, f); document.body.appendChild(d); render(s, k + 1, h, true, f0);
+  })));
   document.body.dataset.ready = 1;
 }
 window.addEventListener('DOMContentLoaded', () => {
@@ -1063,7 +1070,7 @@ part('code', [
   } },
   { title: 'Mini-batches', clicks: 3, draw(c) {
     const g = NET_SMALL, h = 11, y = g.ry + (c - 1) * h, low = 540;
-    say(`\`s\`, the first row of a mini-batch, takes the values 0, ${num(N.batch)}, ${num(2 * N.batch)}, and so on. \`X_train[s:s + ${N.batch}]\`: the ${num(N.batch)} rows from row \`s\` on.`);
+    say(`One step reads only ${num(N.batch)} rows, a mini-batch. \`s\`, its first row, takes the values 0, ${num(N.batch)}, ${num(2 * N.batch)}, and so on. \`X_train[s:s + ${N.batch}]\`: the ${num(N.batch)} rows from row \`s\` on.`);
     listing(TRAIN_CODE, [5, 7], 7);
     net(g, Object.assign({ W: 3 }, WHOLE_SET));
     range(c).forEach(k => [g.X, g.y].forEach(([x, w]) => box(x - 2, g.ry + k * h, w + 4, h, { f: 'none', c: k === c - 1 ? HOT : PALE, w: 3, r: 0 })));
@@ -1173,7 +1180,7 @@ part('code', [
     updated(NET_SMALL);
     F(60, 556, '@W_{new} = @W - @alpha @nabla', { s: 40 });
     F(480, 556, `@alpha = ${num(N.lr, 3)}`, { s: 34 });
-    if (c === 2) note(60, 596, 600, 'Adam, our optimizer, is a more advanced version of stochastic gradient descent. Its formula is more complex and follows the same principle.');
+    if (c === 2) note(60, 596, 600, 'Adam, our optimizer, is a more advanced version of gradient descent. Its formula is more complex and follows the same principle.');
   } },
   { title: 'The run', clicks: 2, draw(c) {
     say(`The same for all ${num(N.batches)} mini-batches: that is one epoch. Then a new shuffle and the next epoch, four in all.`);

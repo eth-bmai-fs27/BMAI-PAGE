@@ -186,7 +186,7 @@ export const weekends: Weekend[] = [
             label: 'Gradient descent at the supermarket',
             url: viz(1, 'supermarket'),
             description:
-              'Anna, Marco and Lea go shopping, and their receipts show only the totals. Gradient descent finds the prices: from one purchase, from six receipts, from 200.',
+              'Anna, Marco and Lea go shopping, and their receipts show only the totals. Gradient descent finds the prices: from one purchase, then from six receipts.',
           },
         ],
       },
@@ -194,7 +194,7 @@ export const weekends: Weekend[] = [
         time: '14:30',
         title: 'Gradient descent',
         type: 'exercise',
-        // The first live coding session of the same page; its tabs lead to the other two.
+        // The first live coding session of the same page; its tabs lead to the second.
         links: [
           {
             label: 'Live coding: the supermarket',
