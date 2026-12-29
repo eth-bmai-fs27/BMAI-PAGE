@@ -82,9 +82,9 @@ export const weekends: Weekend[] = [
       'Friday looks for the best number step by step, calculates with matrices in Python, builds a small neural network from them, and then finds many numbers at once. Saturday trains a neural network with PyTorch for a competition on Kaggle and introduces Claude Code.',
     // Hours and breaks are those of the master spreadsheet, 28 December 2026. The blocks,
     // in the order of the same day: basic optimization, gradient-based optimization,
-    // linear algebra and neural networks, gradient descent at the supermarket, the DRW
-    // competition. A page to click through is a chip on the row of its topic. The pages
-    // are sketches in review, copies made by scripts/copy-materials.sh.
+    // linear algebra and neural networks, gradient descent at the chocolate museum, the
+    // DRW competition. A page to click through is a chip on the row of its topic. The
+    // pages are sketches in review, copies made by scripts/copy-materials.sh.
     friday: [
       {
         time: '08:15',
@@ -183,10 +183,10 @@ export const weekends: Weekend[] = [
         type: 'lecture',
         links: [
           {
-            label: 'Gradient descent at the supermarket',
-            url: viz(1, 'supermarket'),
+            label: 'Gradient descent at the chocolate museum',
+            url: viz(1, 'chocolate-museum'),
             description:
-              'Anna, Marco and Lea go shopping, and their receipts show only the totals. Gradient descent finds the prices: from one purchase, then from six receipts.',
+              'Tonight Lea orders fresh chocolates for the groups booked for tomorrow, and each box too many or too few costs 10 francs. Gradient descent finds how many boxes a group of each kind asks for: from one day, then from six.',
           },
         ],
       },
@@ -197,8 +197,8 @@ export const weekends: Weekend[] = [
         // The first live coding session of the same page; its tabs lead to the second.
         links: [
           {
-            label: 'Live coding: the supermarket',
-            url: viz(1, 'supermarket', 'index.html#session-1'),
+            label: 'Live coding: the chocolate museum',
+            url: viz(1, 'chocolate-museum', 'index.html#session-1'),
             description:
               'The same search as Python code, written and run in the browser step by step.',
           },
@@ -246,8 +246,8 @@ export const weekends: Weekend[] = [
       },
       {
         group: 'Visualizations',
-        label: 'Gradient descent at the supermarket (Friday)',
-        url: viz(1, 'supermarket'),
+        label: 'Gradient descent at the chocolate museum (Friday)',
+        url: viz(1, 'chocolate-museum'),
       },
       {
         group: 'Visualizations',
