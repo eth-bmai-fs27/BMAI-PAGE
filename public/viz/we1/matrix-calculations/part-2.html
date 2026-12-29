@@ -3175,10 +3175,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   D.run = function (SC, o) {
     o = o || {};
-     
+    
+
     var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+    var menu = o.menu == null ? R - 1 : o.menu;
     var total = o.total || first + R - 1;
-    function place(idx) { return Math.min(idx, R - 1); }
+    function place(idx) { return idx < R ? idx : menu; }
     var suffix = o.suffix || "BMAI";
     var q = new URLSearchParams(location.search);
 
@@ -3721,13 +3723,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }
     function next() {
       if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }
-      else if (cur >= R) go(R - 1, "last");
+      else if (cur >= R) go(menu, "last");
       else if (cur < R - 1) go(cur + 1, 1);
       else if (o.next) location.href = o.next;
     }
     function back() {
       if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); }
-      else if (cur >= R) go(R - 1, "last");
+      else if (cur >= R) go(menu, "last");
       else if (cur > 0) go(cur - 1, "last");
       else if (o.prev) location.href = o.prev;
     }
@@ -4220,6 +4222,10 @@ window.AIP_MODEL = {
     "stop z1": "50, 20, -10, -40",
     "stop z2": "15, 27",
     "stop z3": "42",
+    "theorem allowed": "1, 0.5, 0.1",
+    "theorem gaps": "0.68, 0.37, 0.083",
+    "theorem lamps": "16, 32, 128",
+    "theorem years": "1989, 1989, 1993",
     "tolerance": "5",
     "u": "10, 5, 20",
     "u1": "10, 5, 20",
@@ -4273,6 +4279,12 @@ window.AIP_MODEL = {
   },
   "lea": [1, 1, 2],
   "purchases": [[2, 3, 2], [2, 2, 0]],
+  "theorem": {
+    "allowed": [1, 0.5],
+    "ask": 0.1,
+    "function": "day",
+    "sources": [["Cybenko", 1989], ["Hornik et al.", 1989], ["Leshno et al.", 1993]]
+  },
   "u": [10, 5, 20],
   "u_short": [10, 5],
   "v": [-8, 15],
@@ -5622,7 +5634,7 @@ window.FEE = function (D, o) {
     var row = st(A, ["price", "weight"]), ask = st(A, q), all = st(A, null, 1, 1);
     return [[row, row], [ask, ask, ask], [ask, st(A, q, 1, 0, q), st(A, q, 1)],
       [st(A, add, 1), st(A, q.concat(yes, add), 1, 0, yes), st(A, ["base"], 1), st(A, sum, 1, 1, sum)],
-      [st(Z, q, 1, 0, ["price", "weight"].concat(q)), st(Z, end, 1, 1, end)], [all, all],
+      [st(Z, q, 1, 0, ["price", "weight"].concat(q)), st(Z, end, 1, 1, end)],
       [all, st(A, ["up1", "up2"].concat(q), 1, 1), st(A, yes.concat(add, ["base"], sum), 1, 1)]];
   })(), TAKE4 = 500;
   function small4(S, k) { return feeOver(S, [k ? SMALL4[k - 1].slice(-1)[0] : null].concat(SMALL4[k]), "small"); }
@@ -5649,20 +5661,22 @@ window.FEE = function (D, o) {
     if (o.b) { bP4(S, Fk, 0); symB4(S, Fk.stacks[0], "b"); }
     lay4(S, Fk, ["stack 1 result"], 0);
   }
-   
-  function phi4(S, at) {
-    var a = falkP4(X[0], { lamps: [0, 0], at: "place" }).stacks[0].sym.lamps;
-    return texL(S, "\\phi", a[0], a[1], T.Symbol, { in: at });
-  }
   
 
-  var LINE4 = { y: 762, small: 34, size: 40 };
+  var PHI4 = { dy: 42, h: 102 };
+  function phi4(S, at) {
+    var R = falkP4(X[0], { lamps: [0, 0], at: "place" }).stacks[0].lamps;
+    return D.symC(S, "\\phi", R.x + R.w / 2, R.y + R.h + PHI4.dy, T.Symbol, { in: at });
+  }
+  function lamps4(Fk) { var b = Fk.stacks[0].res.box; return [b[0], b[1], b[2], b[3] + PHI4.h]; }
+  
+
+  var LINE4 = { y: 762, low: 850, small: 34, size: 40 };
   function under4(S, srcs, at, d, o) {
     var R = falkP4(X[0]).stacks[0].res, mid = R.x + R.w / 2;
     o = o || {};
     srcs.forEach(function (s, j) {
-      var it = D.texAt(S, s, o.cx ? o.cx[j] : mid + (j ? 14 : -14), LINE4.y, LINE4.small,
-        { anchor: o.cx ? "middle" : (j ? "start" : "end"), in: at, delay: d });
+      var it = D.texAt(S, s, mid + (j ? 14 : -14), o.low ? LINE4.low : LINE4.y, LINE4.small, { anchor: j ? "start" : "end", in: at, delay: d });
       if (o.out) S.leave(it, o.out, "crossFade");
     });
   }
@@ -5799,7 +5813,7 @@ window.FEE = function (D, o) {
       under4(S, z.map(function (t) { return t + " > 0"; }), 1, 0, { out: 2 });
       fromFee(S, falkP4(x, { lamps: h, at: "place" }), LAMP4, [f.at.q1, f.at.q2], 2, TAKE4);
       phi4(S, 3);
-      under4(S, z.map(function (t, j) { return "\\phi(" + t + ") = " + h[j]; }), 3, 0);
+      under4(S, z.map(function (t, j) { return "\\phi(" + t + ") = " + h[j]; }), 3, 0, { low: true });
     } },
 
     { title: "The fee", build: function (S) {
@@ -5822,7 +5836,7 @@ window.FEE = function (D, o) {
       var y7 = lay4(S, Fv, ["stack 2 result 1,1"], 0, { in: 2 })[0];
       innerAt(S, hvFly(Fv, h, y7), 2, d);
       line4(S, h[0] + " \\cdot (" + a[0] + ") + " + h[1] + " \\cdot " + a[1] + " = " + hv, 2, d + T.InnerFast, 3);
-      capt(S, "The lamps times " + m("v") + ": only lit lamps count.", { to: Fv.stacks[0].res.box, side: "below", w: 414, p: 300, in: 2,
+      capt(S, "The lamps times " + m("v") + ": only lit lamps count.", { to: lamps4(Fv), side: "below", w: 648, p: 440, in: 2,
         delay: d });
       capt(S, "The base fee " + c + " comes on" + NB + "top.", { to: BASE4, side: "right", w: 330, in: 3, delay: T.CrossFade });
       cFly(S, x, y7, y, 4, e);
@@ -5845,24 +5859,11 @@ window.FEE = function (D, o) {
       lay4(S, Fz, RES4, 0, { pop: 4 * T.Stagger });
       lay4(S, Fz, ["stack 1 result"], 0, { in: 1, motion: { name: "crossFade", delay: d + T.Fly - T.CrossFade / 2 } });
       fromFee(S, Fv, LAMP4, [f.at.q1, f.at.q2], 1, d);
-      under4(S, z.map(String), 1, d + T.Fly, { cx: Fz.stacks[0].res.cx });
+      under4(S, z.map(function (t, j) { return "\\phi(" + t + ") = " + h[j]; }), 1, d + T.Fly, { low: true });
       phi4(S);
       feeP4(S, Fv, { v: 1, c: 1 });
       cFly(S, x, null, y, 2, e);
-      capt(S, "Only the base fee is left: " + money(y) + ".", { to: Fv.stacks[1].res.box, side: "below", w: 414, in: 2, delay: e + T.Fly });
-    } },
-
-    { title: "In one formula", build: function (S) {
-      F(S, "x1W", FEES4[0].p);
-      F(S, "fee1", FEES4[0].y);
-      say(S, this, [
-        { text: "The step: 1 when its number is above 0, else" + NB + "0.", in: 1 },
-        { text: "The fee of any purchase.", in: 2 }
-      ]);
-       
-      small4(S, 5);
-      texL(S, "\\phi(z) = \\begin{cases} 1 & \\text{if } z > 0 \\\\ 0 & \\text{else} \\end{cases}", 1040, 340, T.Formula, { in: 1 });
-      texL(S, "y = \\phi(x W + b) \\cdot v + c", 1040, 600, T.Formula, { in: 2 });
+      capt(S, "Only the base fee is left: " + money(y) + ".", { to: Fv.stacks[1].res.box, side: "below", w: 330, in: 2, delay: e + T.Fly });
     } },
 
     { title: "What we built", build: function (S) {
@@ -5873,10 +5874,10 @@ window.FEE = function (D, o) {
       ]);
       
 
-      small4(S, 6);
-      var L = Fv.stacks.map(function (St) {
+      small4(S, 5);
+      var L = Fv.stacks.map(function (St, k) {
         var top = St.iconBox[0][1];
-        return [St.W.x, top, St.W.w, St.res.y + St.res.h - top];
+        return [St.W.x, top, St.W.w, St.res.y + St.res.h + (k ? 0 : PHI4.h) - top];
       });
       L = frame4(S, L, 2);
       who4(S, 0, { still: true });
@@ -5885,7 +5886,7 @@ window.FEE = function (D, o) {
       phi4(S);
       feeP4(S, Fv, { v: 1, c: 1 });
       lay4(S, Fv, ["stack 2 result 1,1"], 0);
-      capt(S, "Layer 1: the limits and the lamps.", { to: L[0], side: "below", w: 414, in: 2, delay: T.CrossFade });
+      capt(S, "Layer 1: the limits and the lamps.", { to: L[0], side: "below", w: 566, p: 120, in: 2, delay: T.CrossFade });
       capt(S, "Layer 2: the fee.", { to: L[1], side: "below", w: 300, in: 3, delay: T.GlideAside });
       session(S, 1, 3, "popIn");
     } }
@@ -5956,7 +5957,7 @@ window.FEE = function (D, o) {
   }
   
 
-  var LET5 = { size: T.Formula, over: 224, dy: 28 }, BOX5 = ["input", "stack 1 result", "stack 2 result", "stack 3 result"];
+  var LET5 = { size: T.Formula, over: 224, dy: 42, h: 84 }, BOX5 = ["input", "stack 1 result", "stack 2 result", "stack 3 result"];
   function x5(S, Fn, src) {
     return src === "X" ? D.sym(S, src, Fn.input.x - 14, Fn.input.y - 34, LET5.size) :
       D.sym(S, src, Fn.sym.input[0], Fn.input.cy[0], LET5.size);
@@ -5982,8 +5983,7 @@ window.FEE = function (D, o) {
   }
   function phi5(S, Fn, k, o, up) {
     var L = Fn.stacks[k], R = L.lamps;
-    return S.add(D.tex("\\phi", LET5.size, "position:absolute; left:0; top:" + (-LET5.size * 0.52) + "px;"), L.right + 12,
-      R.y + R.h / 2 - (up ? L.lift : 0), o || {});
+    return D.symC(S, "\\phi", R.x + R.w / 2, R.y + R.h + LET5.dy - (up ? L.lift : 0), LET5.size, o);
   }
   function y5(S, Fn, o) { var R = Fn.stacks[2].res; return D.symC(S, "y", R.cx[0], R.y + R.h + LET5.dy, LET5.size, o); }
   
@@ -6006,12 +6006,14 @@ window.FEE = function (D, o) {
     return { boxes: boxes, holes: holes };
   }
    
+  function low5(St) { var b = St.res.box; return [b[0], b[1], b[2], b[3] + LET5.h]; }
+   
   function anna17(S) { return shopper(S, "anna", 874, 262, 0.45, X[0], { still: true, name: 26 }); }
   
 
   function layers5(Fn) {
     return Fn.stacks.map(function (St, k) {
-      var top = k ? LET5.over - 26 : St.iconBox[0][1], end = k < 2 ? St.lamps.y + St.lamps.h : St.res.y + St.res.h + LET5.dy + 34;
+      var top = k ? LET5.over - 26 : St.iconBox[0][1], R = k < 2 ? St.lamps : St.res, end = R.y + R.h + LET5.h;
       return [St.W.x, top, St.W.w, end - top];
     });
   }
@@ -6133,12 +6135,12 @@ window.FEE = function (D, o) {
         p: 143, in: 1, delay: T.CrossFade + 3 * Q });
       capt(S, "First the numbers: the price and the weight minus the" + NB + "limits.", { to: L[0].res.box, side: "below", w: 566, p: 283,
         in: 2, delay: 2 * Q + T.Flip });
-      capt(S, "Each row lights its own lamps.", { to: L[0].res.box, side: "below", w: 506, p: 253, in: 3, delay: land });
-      capt(S, "The lamps of layer 1 times " + m("W_2") + ".", { to: L[1].res.box, side: "below", w: 540, p: 390, in: 4,
+      capt(S, "Each row lights its own lamps.", { to: low5(L[0]), side: "below", w: 506, p: 253, in: 3, delay: land });
+      capt(S, "The lamps of layer" + NB + "1 times" + NB + m("W_2") + ".", { to: L[1].res.box, side: "below", w: 330, p: 165, in: 4,
         delay: 2 * Q + T.Flip });
-      capt(S, "Only Lea's load gets the discount.", { to: L[1].res.box, side: "below", w: 566, p: 410, in: 5, delay: land });
+      capt(S, "Only Lea's load gets the discount.", { to: low5(L[1]), side: "below", w: 566, p: 410, in: 5, delay: land });
       capt(S, "The fees: " + NEW5[0].y + ", " + NEW5[1].y + " and " + money(NEW5[2].y) + ". <br>Only Anna pays more than before.",
-        { to: L[2].res.box, side: "below", along: 0.04, w: 566, p: -16, in: 6, delay: 2 * Q + T.Flip });
+        { to: low5(L[2]), side: "below", w: 566, p: 520, in: 6, delay: 2 * Q + T.Flip });
       session(S, 2, 6, "popIn");
     } }
   ];
@@ -6820,7 +6822,7 @@ window.FEE = function (D, o) {
   }
   function menu7() {
     return { title: "Explore on your own", lamps: true, build: function (S) {
-      var self = this, C = CARD7, w = C.w - 2 * C.pad;
+      var C = CARD7, w = C.w - 2 * C.pad;
       tell(S, this, [['Pick a curve; "Back to the menu" returns here.', 1, 0, 1]], 1400);
       FN7.forEach(function (f, k) {
         var g = graph7(f, { x: 0, y: 0, w: w, h: C.plot });
@@ -6830,13 +6832,194 @@ window.FEE = function (D, o) {
           D.txt(f.name, C.size, "black", "position:absolute; left:" + (C.pad - 2) + "px; top:" + (C.pad + C.plot + 14) + "px;") +
           D.txt(lamps8(f), T.RunHead, "bold grey", "position:absolute; left:" + (C.pad - 2) + "px; top:" + (C.pad + C.plot + 58) + "px;") + "</div>",
           C.x + (k % 4) * (C.w + C.gap), C.y + Math.floor(k / 4) * (C.h + C.gap), { in: 1 });
-        it.el.firstChild.addEventListener("click", function () { open7(self.num + 1 + k); });
+        it.el.firstChild.addEventListener("click", function () { open7(SIDE7[k].num); });
       });
     } };
   }
-  var MENU = menu7();
+
+  
+
+  var TH9 = M.theorem, F9 = by7(TH9.function), FIELD9 = 5, ROOM9 = TH9.ask, LEAST9 = 0.0001;
+  var PLOT9 = { x: 1040, y: 440, w: 764, h: 436, pad: 30, top: 46 }, CARD9 = { x: 96, y: 398, w: 820, h: 300 };
+  var ROWS9 = { head: 744, y: [800, 856, 912], cx: [262, 536, 790], line: 768 };
+   
+  function day9(d, p) {
+    var r = Math.PI / 180, lat = p.latitude * r, dec = -p.tilt * r * Math.cos(2 * Math.PI * (d + p.offset) / p.year);
+    var c = (Math.sin(-p.refraction * r) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
+    return 2 * Math.acos(Math.max(-1, Math.min(1, c))) / r / 15;
+  }
+  
+
+  function net9(n) {
+    var N = F9.nets[String(n)], lo = F9.x.lo, w = (F9.x.hi - lo) / (n + 1), L = [], best = [-1], i, j;
+    if (N) return N;
+    for (i = 0; i <= n; i += 1) {
+      L.push(day9(lo + (i + 0.5) * w, F9.params));
+      for (j = 0; j <= 4; j += 1) {
+        var x = lo + (i + j / 4) * w, y = day9(x, F9.params), d = Math.abs(y - L[i]);
+        if (d > best[0]) best = [d, x, y, L[i], j === 0 ? -1 : (j === 4 ? 1 : 0)];
+      }
+    }
+    var dec = Math.min(5, Math.max(F9.y.dec, 1 - Math.floor(Math.log(best[0]) / Math.LN10)));
+    return { t: seq(n).map(function (k) { return lo + (k + 1) * w; }), v: seq(n).map(function (k) { return L[k + 1] - L[k]; }), c: L[0],
+      gap: [rnd7(best[0], dec)].concat(best.slice(1)) };
+  }
+   
+  function enough9(allowed) {
+    var n = LAMPS7[0], q = net9(n);
+    while (q.gap[0] >= allowed) { n *= 2; q = net9(n); }
+    return q;
+  }
+  
+
+  function band9(S, g, pts, allowed, o) {
+    var b = g.box, X = g.X(314), a = g.Y(at7(pts, 314)), top = Math.max(b.y + 4, a - allowed * g.ky), out = [];
+    function edge(d) {
+      return pts.map(function (p) { return [g.X(p[0]), Math.max(b.y, Math.min(b.y + b.h, g.Y(p[1] + d)))]; });
+    }
+    out.push(S.svg(D.poly(edge(allowed).concat(edge(-allowed).reverse()), V("Sky"), { extra: ' fill-opacity="0.3"' }), o));
+    if (a - top < 12) return out;
+    out.push(S.svg(D.line(X, a, X, top, V("White"), 3) + D.line(X - 9, top, X + 9, top, V("White"), 3) + D.line(X - 9, a, X + 9, a, V("White"), 3), o));
+    out.push(D.texAt(S, "\\varepsilon", X + 16, (a + top) / 2 + 11, 46, { col: "White", in: o.in, delay: o.delay }));
+    return out;
+  }
+  
+
+  function stairs9(g, q, pts) { var n = q.t.length, w = n > 32 ? 3 : 6; return n > 512 ? g.curve(pts, { col: "Mint", w: w }) : stairs7(g, q, w); }
+  function gap9(g, q) {
+    var gp = q.gap, X = g.X(gp[1]) + (gp[4] < 0 ? 12 : (gp[4] > 0 ? -12 : 0)), a = g.Y(gp[2]), b = g.Y(gp[3]), top = Math.min(a, b);
+    var h = Math.abs(a - b), col = V("Rose"), w = T.GhostLine, tk = 16;
+    if (h < 24) return D.circ(g.X(gp[1]), (a + b) / 2, 17, "none", { stroke: col, sw: 4 });
+    return D.rect(X - w / 2, top, w, h, col) + D.rect(X - tk / 2, top, tk, w, col) + D.rect(X - tk / 2, top + h - w, tk, w, col);
+  }
+  function theorem9() {
+    return { title: "The universal approximation theorem", build: function (S) {
+      var f = F9, P = PLOT9, C = CARD9, R = ROWS9, pts = pts7(f), all = TH9.allowed.concat([ROOM9]), q = all.map(enough9), rows = [];
+      var u = " " + f.y.unit, F0 = D.tc("Sky", "f"), Y0 = D.tc("Mint", "y"), done = FIELD9 + 2, old = null;
+      facts7(S, f);
+      F(S, "theorem allowed", all);
+      F(S, "theorem lamps", q.map(function (n) { return n.t.length; }));
+      F(S, "theorem gaps", q.map(function (n) { return n.gap[0]; }));
+      F(S, "theorem years", TH9.sources.map(function (s) { return s[1]; }));
+      D.chrome(S, "" + this.place, KICK);
+      D.say(S, [], { title: this.title, w: 1500 });
+      S.add(D.txt("Why networks can follow all these curves.", T.Statement, "", "font-weight:500; white-space:nowrap;"), T.Margin, 344);
+      S.add(D.txt(TH9.sources.map(function (s) { return s[0] + NB + s[1]; }).join("; "), T.RunHead, "med grey", "white-space:nowrap;"),
+        PLOT9.x, 347);
+       
+      S.svg(D.rect(C.x, C.y, C.w, C.h, V("White"), { stroke: V("Ink"), sw: 4 }));
+      function phrase(words, k, at, d) {
+        S.add(D.txt(words, 36, "mix", "position:absolute; left:0; top:0; white-space:nowrap; font-weight:500; line-height:44px;"),
+          C.x + 28, C.y + [18, 66, 114, 0, 242][k], { in: at, delay: d });
+      }
+      phrase("For every continuous function " + m(F0) + " on " + m("[a, b]"), 0, 1);
+      phrase("and every " + m("\\varepsilon > 0"), 1, 2);
+      phrase("there is a network " + m(Y0) + " with one layer of lamps:", 2, 3);
+      D.symC(S, "| " + F0 + "(x) - " + Y0 + "(x) | < \\varepsilon", C.x + C.w / 2, C.y + 196, 54, { in: 3 });
+      phrase("for every " + m("x") + " in " + m("[a, b]") + ".", 4, 3);
+       
+      var g = new D.Graph({ x: P.x, y: P.y, x0: f.x.lo, x1: f.x.hi, kx: (P.w - 40) / (f.x.hi - f.x.lo), y0: f.y.lo, y1: f.y.hi,
+        ky: (P.h - P.pad - P.top) / (f.y.hi - f.y.lo), pad: P.pad, padTop: P.top, padX: 20, marksX: f.x.ticks, marksY: f.y.ticks,
+        ticksX: f.x.ticks, ticksY: f.y.ticks, unitX: f.x.unit, unitY: f.y.unit });
+      S.svg(g.plot() + g.axes());
+      function picture(k, at) {
+        if (old) old.forEach(function (it) { S.leave(it, at, "crossFade"); });
+        old = band9(S, g, pts, all[k], { in: k ? at : 2, delay: k ? T.CrossFade / 2 : 0 });
+        S.svg(g.curve(pts, { col: "Sky", w: 4 }), { in: k ? at : 1, motion: k ? null : "drawOn" });
+        var d = k ? T.CrossFade : 0;
+        old.push(S.svg(stairs9(g, q[k], pts), { in: at, delay: d, motion: "drawOn" }));
+        old.push(S.svg(gap9(g, q[k]), { in: at, delay: d + T.DrawOn }));
+      }
+      picture(0, 3);
+      picture(1, 4);
+      picture(2, FIELD9 + 1);
+       
+      function below(words, y, at, out) {
+        var it = S.add(D.txt(words, T.Statement, "mix", "position:absolute; left:0; top:0; width:" + C.w + "px; line-height:1.25; font-weight:500; white-space:normal;"),
+          T.Margin, y, { in: at });
+        if (out) S.leave(it, out, "crossFade");
+      }
+      below("Continuous: without jumps. Here " + m(F0) + " is the day length in Zurich over a" + NB + "year.", 726, 1, 3);
+      below(m("\\varepsilon") + " is the gap we allow, here " + all[0] + NB + "hour: the band around " + m(F0) + ".", 826, 2, 3);
+       
+      function put(mk, at, d) { rows.push(S.svg(mk, { in: at, delay: d })); }
+      rows.push(S.add(D.txt("allowed gap " + m("\\varepsilon"), T.RunHead, "bold grey", "position:absolute; transform:translateX(-50%); white-space:nowrap;"),
+        R.cx[0], R.head - 20, { in: 3, delay: T.CrossFade }));
+      put(D.label(R.cx[1], R.head, "lamps", T.RunHead, V("Grey"), "middle") +
+        D.label(R.cx[2], R.head, "largest gap", T.RunHead, V("Grey"), "middle") + D.line(C.x, R.line, C.x + C.w, R.line, V("Grey"), 2.5), 3, T.CrossFade);
+      all.forEach(function (e, k) {
+        var at = k === 2 ? FIELD9 : 3 + k, d = T.CrossFade, cy = R.y[k], n = q[k].t.length.toLocaleString("en-US");
+        if (k < 2) put(D.fig(R.cx[0], cy, e + u, T.Value, V("Ink"), { weight: 700 }), at, d);
+        else {
+          rows.push(S.add('<input class="room9" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="8" ' +
+            'aria-label="Allowed gap in hours" value="' + e + '" style="position:absolute; left:0; top:0; box-sizing:border-box; width:150px; height:52px; ' +
+            "border:3px solid " + V("Ink") + "; border-radius:0; background:" + V("White") + "; color:" + V("Ink") +
+            '; font:700 40px Inter, sans-serif; text-align:center; padding:0; outline:none;">', R.cx[0] - 96, cy - 26, { in: at }));
+          put(D.fig(R.cx[0] + 66, cy, f.y.unit, T.Value, V("Ink"), { weight: 700, anchor: "start" }), at, 0);
+          at += 1;
+        }
+        put(D.fig(R.cx[1], cy, n, T.Value, V("MintWord"), { weight: 700 }), at, d + T.DrawOn);
+        put(D.fig(R.cx[2], cy, D.num(q[k].gap[0]) + u, T.Value, V("RoseWord"), { weight: 700 }), at, d + T.DrawOn);
+      });
+      rows.forEach(function (it) { S.leave(it, done, "crossFade"); });
+      below("Many lamps make narrow stairs. On each of them, a curve without jumps hardly" + NB + "changes.", 726, done);
+      below("It holds for step, ReLU and sigmoid" + NB + "lamps.", 826, done + 1);
+      below("The theorem does not say how to find the" + NB + "network.", 886, done + 2);
+    } };
+  }
+  
+
+  function field9() {
+    var fine = !!(global.matchMedia && global.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    function shown() {
+      var inp = document.querySelector(".room9"), mm = /^#(\d+)\.(\d+)$/.exec(global.location.hash || "");
+      return inp && mm && +mm[1] === THEOREM.num && (+mm[2] === FIELD9 || +mm[2] === FIELD9 + 1) ? inp : null;
+    }
+    function hint(inp, words) {
+      var h = inp.parentNode.querySelector(".t");
+      if (h) h.remove();
+      if (words) inp.insertAdjacentHTML("afterend", D.txt(words, T.Statement, "", "position:absolute; left:236px; top:4px; white-space:nowrap; background:" + V("Paper") + ";"));
+    }
+    function take(inp) {
+      var v = +inp.value.trim().replace(",", ".");
+      hint(inp, v >= LEAST9 ? "" : (v > 0 ? "The smallest gap here is " + LEAST9.toFixed(4) + " h." : "Type a number above 0, such as " + TH9.ask + "."));
+      if (!(v >= LEAST9)) { inp.select(); return false; }
+      if (v === ROOM9) return true;
+      ROOM9 = v;
+      global.history.replaceState(null, "", "#" + THEOREM.num + "." + FIELD9);
+      replay7();
+      global.requestAnimationFrame(function () {
+        global.requestAnimationFrame(function () {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+        });
+      });
+      return false;
+    }
+    document.addEventListener("keydown", function (e) {
+      var inp = shown(), inside = inp && e.target === inp;
+      if (!inp || e.ctrlKey || e.metaKey || e.altKey || e.key === "PageUp") return;
+      if (e.key === "Enter" || e.key === "PageDown" || (!inside && (e.key === "ArrowRight" || e.key === " "))) {
+        if (!take(inp)) { e.preventDefault(); e.stopImmediatePropagation(); }
+      } else if (inside) e.stopImmediatePropagation();
+    }, true);
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".btn") : null, inp = shown();
+      if (b && inp && b.textContent.trim() === "Next" && !take(inp)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    var replace = global.history.replaceState;
+    global.history.replaceState = function () {
+      var r = replace.apply(global.history, arguments);
+      global.setTimeout(function () {
+        var inp = shown();
+        if (inp && fine && !inp.closest(".static")) { inp.focus({ preventScroll: true }); inp.select(); }
+      }, 60);
+      return r;
+    };
+  }
+
+  var MENU = menu7(), THEOREM = theorem9(), SIDE7 = FN7.map(function (f) { return scene7(f, true, true); });
   var P6 = [separator(NETWORKS, 3), row7(), scene7(by7("day"), false, false), kinds7(), scene7(by7("stop"), false, true),
-    scene7(by7("boy"), false, true), MENU].concat(FN7.map(function (f) { return scene7(f, true, true); }));
+    scene7(by7("boy"), false, true), MENU, THEOREM].concat(SIDE7);
 
    
   var VIZ = { "matrix-calculations": [P1, P2, P3], "neural-networks": [P4, P5, P6] };
@@ -6845,11 +7028,11 @@ window.FEE = function (D, o) {
   
 
   Object.keys(VIZ).forEach(function (slug) {
-    var all = every(slug), road = onRoad(all).length;
+    var all = every(slug);
     all.forEach(function (sc, i) {
       var build = sc.build;
       sc.num = i + 1;
-      sc.place = Math.min(sc.num, road);
+      sc.place = sc.side ? all.indexOf(MENU) + 1 : sc.num;
       sc.build = function (S) { var r = build.call(this, S); capsOut(S); return r; };
     });
   });
@@ -7040,7 +7223,7 @@ window.FEE = function (D, o) {
     
 
     if (LAMPS7.indexOf(+q.get("lamps")) >= 0) ST7.n = ST7.all = +q.get("lamps");
-    if (scenes.indexOf(MENU) >= 0) back7();
+    if (scenes.indexOf(MENU) >= 0) { o.menu = scenes.indexOf(MENU); back7(); field9(); }
     recap(scenes, o);
     D.run(scenes, o);
     if (q.has("audit")) extraAudit(scenes, first);

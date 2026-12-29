@@ -753,6 +753,10 @@ window.AIP_MODEL = {
     "stop z1": "50, 20, -10, -40",
     "stop z2": "15, 27",
     "stop z3": "42",
+    "theorem allowed": "1, 0.5, 0.1",
+    "theorem gaps": "0.68, 0.37, 0.083",
+    "theorem lamps": "16, 32, 128",
+    "theorem years": "1989, 1989, 1993",
     "tolerance": "5",
     "u": "10, 5, 20",
     "u1": "10, 5, 20",
@@ -806,6 +810,12 @@ window.AIP_MODEL = {
   },
   "lea": [1, 1, 2],
   "purchases": [[2, 3, 2], [2, 2, 0]],
+  "theorem": {
+    "allowed": [1, 0.5],
+    "ask": 0.1,
+    "function": "day",
+    "sources": [["Cybenko", 1989], ["Hornik et al.", 1989], ["Leshno et al.", 1993]]
+  },
   "u": [10, 5, 20],
   "u_short": [10, 5],
   "v": [-8, 15],
@@ -6075,12 +6085,13 @@ window.LCD = {"before":[],"mode":"presenter","pyodide":{"url":"https://cdn.jsdel
   var NB = /\b(?:\d+ x \d+|\d+ kg|\d+(?:\.\d+)? (?:francs?|rounds?)|(?:[Pp]urchases?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
   function nb(h) { return h.replace(NB, '<span class="nb">$&</span>'); }
   function rich(s) {
-    var h = esc(s || ""), out = "", last = 0, m, re = /`([^`]+)`/g;
-    while ((m = re.exec(h)) !== null) {
-      out += nb(h.slice(last, m.index)) + '<code class="nb">' + m[1] + "</code>";
+    var out = "", last = 0, m, re = /`([^`]+)`|\$([^$]+)\$/g;
+    s = s || "";
+    while ((m = re.exec(s)) !== null) {
+      out += nb(esc(s.slice(last, m.index))) + (m[1] ? '<code class="nb">' + esc(m[1]) + "</code>" : '<span class="nb">' + D.m(m[2]) + "</span>");
       last = re.lastIndex;
     }
-    return out + nb(h.slice(last));
+    return out + nb(esc(s.slice(last)));
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fitTitle(el, text, maxW) {
@@ -6779,9 +6790,10 @@ window.LCD = {"before":[],"mode":"presenter","pyodide":{"url":"https://cdn.jsdel
   Audit.prototype.collect = function (where) {
     var A = this;
     each(stage.querySelectorAll("*"), function (el) {
-      if (!visible(el)) return;
+       
+      if (!visible(el) || el.closest(".katex-mathml")) return;
       var cs = window.getComputedStyle(el), svg = el instanceof SVGElement, own = false;
-      each(el.childNodes, function (c) { if (c.nodeType === 3 && c.nodeValue.trim()) own = true; });
+      each(el.childNodes, function (c) { if (c.nodeType === 3 && c.nodeValue.replace(/[\s\u200b]/g, "")) own = true; });
       var list = [];
       if (own) list.push(cs.color);
       if (!svg) list.push(cs.backgroundColor);
