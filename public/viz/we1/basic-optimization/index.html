@@ -687,7 +687,8 @@ function tablet(x, y, r) {
   [[-116, 1], [-90, 24], [12, 51], [108, 10]].forEach(([dx, n]) => numeral(x + dx, y - 38, n));
 }
 
-const guess = i => typed('guess' + i, N.root.guesses[i - 1]);
+const preset = i => N.root.guesses[i === 2 && typed('guess1') === N.root.guesses[1] ? 0 : i - 1];
+const guess = i => typed('guess' + i, preset(i));
 const full = v => num(v, 8);                                                            // a typed number with all its decimals
 const scale = (...sides) => Math.min(53, 430 / Math.max(R47, ...sides));               // px a unit: the largest square fits
 const square = (a, k, o) => box(X0, Y0 - a * k, a * k, a * k, Object.assign({ f: 'none', w: 3.5, r: 0 }, o));
@@ -753,12 +754,12 @@ part('root', [
     say('A square with area ' + num(N.root.y) + '.' + (c > 1 ? ' Its side is the square root of ' + num(N.root.y) + '.' : ''));
     mesh(R47, 53); target(53, c > 1);
     if (c > 2) T(NEXT.x, 270, 'Guess the\nsquare root\nof ' + num(N.root.y) + '.', { s: 28, b: true });
-    if (c > 3) field(Object.assign({ id: 'guess1', value: N.root.guesses[0], label: 'Guess 1' }, NEXT));
+    if (c > 3) field(Object.assign({ id: 'guess1', value: preset(1), label: 'Guess 1' }, NEXT));
   } },
 
   { title: () => 'Guess 1: ' + full(guess(1)), clicks: 7, draw(c) {
     checked(c, guess(1));
-    if (c > 6) field(Object.assign({ id: 'guess2', value: N.root.guesses[1], label: 'Guess 2' }, NEXT));
+    if (c > 6) field(Object.assign({ id: 'guess2', value: preset(2), label: 'Guess 2' }, NEXT));
   } },
 
   { title: () => 'Guess 2: ' + full(guess(2)), clicks: 6, draw(c) { checked(c, guess(2), guess(1)); } },
