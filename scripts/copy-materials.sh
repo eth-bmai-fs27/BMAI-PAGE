@@ -24,6 +24,11 @@ w1-lecture-material  chocolate-museum/old-address/index.html                BMAI
 w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
 w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
 w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb
+w2-lecture-material  rag/similarity/sketch/index.html                       BMAI-PAGE     public/viz/we2/matchmaker/index.html
+w2-lecture-material  rag/contrastive-learning/sketch/1_speed_dating.html    BMAI-PAGE     public/viz/we2/contrastive-learning/1_speed_dating.html
+w2-lecture-material  rag/contrastive-learning/sketch/3_useless_shop.html    BMAI-PAGE     public/viz/we2/contrastive-learning/3_useless_shop.html
+w2-lecture-material  rag/contrastive-learning/sketch/softmax.html           BMAI-PAGE     public/viz/we2/contrastive-learning/softmax.html
+w2-lecture-material  rag/contrastive-learning/sketch/softmax_rows.html      BMAI-PAGE     public/viz/we2/contrastive-learning/softmax_rows.html
 w2-lecture-material  shell-game/page/index.html                             BMAI-PAGE     public/viz/we2/shell-game/index.html
 w2-lecture-material  shell-game/notebook/shell_game.ipynb                   w2-cx-public  shell-game/shell_game.ipynb
 w2-lecture-material  shell-game/notebook/shell_game_solutions.ipynb         w2-cx-public  shell-game/shell_game_solutions.ipynb

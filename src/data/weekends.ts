@@ -324,7 +324,31 @@ export const weekends: Weekend[] = [
       },
       { time: '14:30', title: 'RLVR', type: 'exercise' },
       { time: '15:30', title: 'Coffee break at Polysnack, until 16:00', type: 'break' },
-      { time: '16:00', title: 'Retrieval-augmented generation (RAG)', type: 'lecture' },
+      {
+        time: '16:00',
+        title: 'Retrieval-augmented generation (RAG)',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Matchmaker: cosine similarity',
+            url: viz(2, 'matchmaker'),
+            description:
+              'Matchmaker looks for people with similar taste in hiking, karaoke and chess. Every person becomes an arrow, and the angle between two arrows says how well two people fit. One click at a time.',
+          },
+          {
+            label: 'Speed dating: contrastive learning',
+            url: viz(2, 'contrastive-learning', '1_speed_dating.html'),
+            description:
+              'Ten dates, ten ratings, ten question marks. Every person gets three random numbers, their embedding, and gradient descent improves them until they agree with the ratings. Then they fill in the question marks.',
+          },
+          {
+            label: 'The useless shop: contrastive learning for a chatbot',
+            url: viz(2, 'contrastive-learning', '3_useless_shop.html'),
+            description:
+              'Needless Goods AG sells nothing you need and wants a chatbot. An encoder turns questions and product texts into embeddings and learns from five examples which ones belong together. This is the retrieval in RAG.',
+          },
+        ],
+      },
     ],
     saturday: [
       { time: '08:15', title: 'Agents', type: 'lecture' },
