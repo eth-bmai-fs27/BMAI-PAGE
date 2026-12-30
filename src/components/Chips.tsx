@@ -40,9 +40,9 @@ export function LinkChip({ link, prefix }: { link: Resource; prefix?: string }) 
 
 /**
  * A coding exercise on its schedule row: its title in one solid chip, a tick in
- * front once it is done, and the reference to open beside it attached at the
- * end, in the reference's own colour. No rank and no level on the chip (Carlos,
- * 2026-10-23); the list under the schedule still has both.
+ * front once it is done, and its worked example, if it has one, attached at the
+ * end. No rank and no level on the chip (Carlos, 2026-10-23); the list under the
+ * schedule still has both.
  */
 export function ExerciseChip({ ex, isDone }: { ex: CodingExercise; isDone: boolean }) {
   if (isSoon(ex.url)) {
@@ -53,7 +53,6 @@ export function ExerciseChip({ ex, isDone }: { ex: CodingExercise; isDone: boole
     );
   }
   if (ex.demo) return <LinkChip link={{ label: ex.title, url: ex.url }} prefix="Demo:" />;
-  const refKind = ex.reference ? linkKind(ex.reference.url) : null;
   return (
     <span className="xchip">
       <a className="xchip__main" href={ex.url} target="_blank" rel="noopener noreferrer">
@@ -65,15 +64,15 @@ export function ExerciseChip({ ex, isDone }: { ex: CodingExercise; isDone: boole
           </span>
         </span>
       </a>
-      {ex.reference && refKind && (
+      {ex.reference && (
         <a
-          className={`xchip__ref xchip__ref--${refKind}`}
+          className="xchip__ref xchip__ref--example"
           href={ex.reference.url}
           target="_blank"
           rel="noopener noreferrer"
           title={ex.reference.label}
         >
-          {refKind === 'example' ? 'Example' : 'Visualization'}
+          Example
           <span className="srow__ext" aria-hidden="true">
             ↗
           </span>
@@ -85,7 +84,7 @@ export function ExerciseChip({ ex, isDone }: { ex: CodingExercise; isDone: boole
 
 /**
  * A coding exercise described: its rank and level, what the participant does,
- * the reference to open beside it, and a tick remembered in this browser.
+ * its worked example, and a tick remembered in this browser.
  */
 export function ExerciseItem({
   ex,

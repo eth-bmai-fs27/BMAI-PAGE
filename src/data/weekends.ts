@@ -1,4 +1,4 @@
-import type { Weekend } from '../types';
+import type { ColabUrl, Weekend } from '../types';
 import { COURSE } from './course';
 
 /**
@@ -17,6 +17,12 @@ import { COURSE } from './course';
  *   In the others the places are left out until the programme office names them.
  * - Titles, themes and summaries of the weekends: those of autumn 2026. Weekends 1
  *   and 2 have a theme and a summary of their own, after their new sessions.
+ *
+ * ONE CHIP PER VISUALIZATION (Carlos, 30 December 2026)
+ * - In the `links` of the row of its topic and nowhere else: not on the CX row of
+ *   its notebook, not as the `reference` of an exercise, not in `resources`.
+ * - A live coding session inside a page is the material of its row, like a
+ *   notebook: one chip, to its own place in the page.
  */
 
 /**
@@ -31,7 +37,7 @@ export const raw = (repo: PublicRepo, path: string): string =>
   `https://raw.githubusercontent.com/${COURSE.org}/${repo}/main/${path}`;
 
 /** Notebook in a public repo, opened in Google Colab. */
-export const colab = (repo: PublicRepo, path: string, branch = 'main'): string =>
+export const colab = (repo: PublicRepo, path: string, branch = 'main'): ColabUrl =>
   `https://colab.research.google.com/github/${COURSE.org}/${repo}/blob/${branch}/${path}`;
 
 /** File shown in GitHub's own viewer. */
@@ -228,33 +234,7 @@ export const weekends: Weekend[] = [
       { time: '11:00', title: 'Claude Code intro', type: 'exercise' },
       { time: '12:00', title: 'Project intro: Kaggle competition', type: 'project' },
     ],
-    resources: [
-      {
-        group: 'Visualizations',
-        label: 'Basic and gradient-based optimization (Friday)',
-        url: viz(1, 'basic-optimization'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'Matrix calculations in Python (Friday)',
-        url: viz(1, 'matrix-calculations'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'Neural networks (Friday)',
-        url: viz(1, 'neural-networks'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'Gradient descent at the chocolate museum (Friday)',
-        url: viz(1, 'chocolate-museum'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'The DRW competition (Saturday)',
-        url: viz(1, 'drw'),
-      },
-    ],
+    resources: [],
     exercises: [
       // Linked, not copied, from w1-cx-public. It runs as it is, there is no solution.
       {
@@ -266,10 +246,6 @@ export const weekends: Weekend[] = [
         url: colab('w1-cx-public', 'drw/drw.ipynb'),
         level: 'easy',
         rank: 1,
-        reference: {
-          label: 'The DRW competition',
-          url: viz(1, 'drw'),
-        },
       },
     ],
   },
@@ -372,33 +348,7 @@ export const weekends: Weekend[] = [
       { time: '11:00', title: 'Guest lecture continues', type: 'lecture' },
       { time: '12:00', title: 'Project intro: Tax agent', type: 'project' },
     ],
-    resources: [
-      {
-        group: 'Visualizations',
-        label: 'How does the meeting end? Classification with a small network (Friday)',
-        url: viz(2, 'meeting'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'The Titanic: two numbers for every word (Friday)',
-        url: viz(2, 'titanic'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'The weather robot: how to train an LLM (Friday)',
-        url: viz(2, 'weather-robot'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'The shell game: how a robot learns to think (Friday)',
-        url: viz(2, 'shell-game'),
-      },
-      {
-        group: 'Visualizations',
-        label: 'The stolen recipe: a game about AI agents (Saturday)',
-        url: viz(2, 'stolen-recipe'),
-      },
-    ],
+    resources: [],
     exercises: [
       // Linked, not copied, from the folders of w2-cx-public. The complete
       // notebook lies beside each, listed in that repository's SOLUTIONS.md, and is
@@ -412,10 +362,6 @@ export const weekends: Weekend[] = [
         url: colab('w2-cx-public', 'meeting/meeting.ipynb'),
         level: 'easy',
         rank: 1,
-        reference: {
-          label: 'How does the meeting end? Classification with a small network',
-          url: viz(2, 'meeting'),
-        },
       },
       {
         day: 'friday',
@@ -426,10 +372,6 @@ export const weekends: Weekend[] = [
         url: colab('w2-cx-public', 'titanic/titanic.ipynb'),
         level: 'easy',
         rank: 2,
-        reference: {
-          label: 'The Titanic: two numbers for every word',
-          url: viz(2, 'titanic'),
-        },
       },
       {
         day: 'friday',
@@ -440,10 +382,6 @@ export const weekends: Weekend[] = [
         url: colab('w2-cx-public', 'weather-robot/weather_robot.ipynb'),
         level: 'easy',
         rank: 3,
-        reference: {
-          label: 'The weather robot: how to train an LLM',
-          url: viz(2, 'weather-robot'),
-        },
       },
       {
         day: 'friday',
@@ -454,10 +392,6 @@ export const weekends: Weekend[] = [
         url: colab('w2-cx-public', 'shell-game/shell_game.ipynb'),
         level: 'easy',
         rank: 4,
-        reference: {
-          label: 'The shell game: how a robot learns to think',
-          url: viz(2, 'shell-game'),
-        },
       },
     ],
   },

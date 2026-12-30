@@ -1861,11 +1861,6 @@ a.lchip:hover {
   background: var(--kind-example-tint);
   border-color: var(--kind-example);
 }
-.xchip__ref--viz {
-  color: var(--kind-viz);
-  background: var(--kind-viz-tint);
-  border-color: var(--kind-viz);
-}
 .xchip--soon .xchip__label {
   color: var(--ink-faint);
   border: 1px solid var(--line-strong);

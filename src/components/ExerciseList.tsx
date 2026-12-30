@@ -4,8 +4,8 @@ import { exerciseId, isSoon } from '../lib/exercises';
 
 /**
  * Every coding exercise of the weekend, easiest first: the easy ones, then the
- * hard ones, each with the reference to open beside it, then those not
- * uploaded yet. Demos are not exercises and stay on their schedule row.
+ * hard ones, then those not uploaded yet. Demos are not exercises and stay on
+ * their schedule row.
  */
 export function ExerciseList({
   exercises,
@@ -29,9 +29,8 @@ export function ExerciseList({
     <section className="xlist">
       <h2>Coding exercises, easiest first</h2>
       <p className="xlist__note">
-        Every coding exercise of the weekend, ranked from the easiest to the hardest. Beside each
-        one, the worked example or the visualization to open when you are stuck. Tick an exercise
-        once you have done it.
+        Every coding exercise of the weekend, ranked from the easiest to the hardest. Tick an
+        exercise once you have done it.
       </p>
       {groups.map((g) => (
         <div className="xlist__group" key={g.title}>

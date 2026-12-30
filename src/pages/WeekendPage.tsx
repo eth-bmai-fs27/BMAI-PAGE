@@ -231,9 +231,9 @@ export function WeekendPage() {
           <p className="resources__note">
             {hasRealResources
               ? exercises?.length
-                ? 'Slides, visualizations and project descriptions for this weekend. The coding exercises are listed above, easiest first.'
+                ? 'Slides and project descriptions for this weekend. The coding exercises are listed above, easiest first.'
                 : 'Slides, notebooks and project descriptions for this weekend.'
-              : 'Materials for this weekend will be linked here once they are uploaded.'}
+              : 'Slides and project descriptions for this weekend will be linked here once they are uploaded.'}
           </p>
           {isGrouped ? (
             resourceGroups.map((g, gi) => (

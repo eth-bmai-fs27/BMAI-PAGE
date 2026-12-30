@@ -17,9 +17,12 @@ materials. What is where, the commands and the steps for the next semester: `REA
   without it every line is copied, also what somebody else has committed and not finished.
 - Publish in one go: `git status --short` is empty here and in the exercise repository, `git pull --rebase`, then copy,
   edit, `npm run build`, commit, push. A change that is already there belongs to somebody who is publishing.
+- One chip per visualization, in the `links` of the row of its topic, in every weekend: not again on the CX row of its
+  notebook, in the list of exercises or under Materials (Carlos, 30 December 2026: "Only one chip per visualization"). A
+  live coding session inside a page is the material of its row, like a notebook, and has a chip to its own place.
 - A weekend with coding exercises to open gets `exercises` in `weekends.ts`: coloured chips on the schedule rows of the same
-  `time`, and the list from easy to hard below. `reference` names what to look at first. An empty list
-  gives only the coloured chips and the "Details" buttons, which show the descriptions of the links.
+  `time`, and the list from easy to hard below. `reference` is a worked example notebook; the build fails on a visualization. An
+  empty list gives only the coloured chips and the "Details" buttons, which show the descriptions of the links.
 - After a push: `bash scripts/copy-materials.sh live <name>`, and the changed page opened in a browser.
 - No semester name in the components: `src/data/course.ts` has it.
 

@@ -35,6 +35,9 @@ export interface Resource {
   description?: string;
 }
 
+/** A notebook in Colab, as colab() in weekends.ts writes its address. */
+export type ColabUrl = `https://colab.research.google.com/${string}`;
+
 /**
  * One coding notebook of a weekend. An EXERCISE has gaps to fill in and gets a
  * level and a rank: the weekend page lists the exercises easiest first, split
@@ -60,11 +63,11 @@ export interface CodingExercise {
   /** Its place in the weekend's easiest-first order, 1 being the easiest. */
   rank?: number;
   /**
-   * What to open beside it when stuck: a worked example notebook (shown in the
-   * colour of the examples) or a visualization (in the colour of the
-   * visualizations).
+   * The worked example notebook to open beside it when stuck. Never a
+   * visualization: that has its one chip on the row of its topic, and the build
+   * fails on one here.
    */
-  reference?: Resource;
+  reference?: Resource & { url: ColabUrl };
 }
 
 /**
