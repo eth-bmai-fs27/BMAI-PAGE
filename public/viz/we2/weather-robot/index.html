@@ -4191,7 +4191,7 @@ window.LAB = {"words": ["if", "then", "either", "or", "rain", "sun", "_"], "cont
       if (n === "R") return [T.rx + T.rw * (j + 0.5) / (2 * N), T.cy(i), T.rw / (2 * N), T.card]; if (n === "H") return [T.hx + T.hw * (j + 0.5) / 16, T.cy(i), T.hw / 16, T.card];
       return n === "l" ? [T.lx + T.lw / 2, T.cy(i), T.lw - 6, T.rh - 6] : [T.pc(j), T.cy(i), T.pw / 7 - 6, T.rh - 6];
     };
-    T.dice = { E: [T.E.x - 0.62 * T.die, T.E.y - 0.86 * T.die, T.die], W1: [T.hx - 0.42 * T.die, T.W1.y - 0.86 * T.die, T.die], b1: [T.hx - 0.72 * T.die, T.b1.y - 0.9 * T.die, 0.78 * T.die], W2: [T.px - 0.42 * T.die, T.W2.y - 0.86 * T.die, T.die], b2: [T.px - 0.72 * T.die, T.b2.y - 0.9 * T.die, 0.78 * T.die] };
+    T.dice = { E: [T.E.x - 0.62 * T.die, T.E.y - 0.86 * T.die, T.die], W1: [T.hx - 0.74 * T.die, T.W1.y - 0.86 * T.die, T.die], b1: [T.hx - 0.72 * T.die, T.b1.y - 0.9 * T.die, 0.78 * T.die], W2: [T.px - 0.74 * T.die, T.W2.y - 0.86 * T.die, T.die], b2: [T.px - 0.72 * T.die, T.b2.y - 0.9 * T.die, 0.78 * T.die] };
     return T;
   }
 
@@ -4648,7 +4648,7 @@ window.SLIDES.push(WR.sep(4));
 
   var SEAT = C.bench(96, 212, 112, { h: 66, card: 46 }), LEX = C.lexicon({ x: 96, y: 372, tab: 112, ch: 42, cw: 66, fs: 22 }), X = { x: 96, y: 744, w: 460, h: 44 };
   var W1 = { x: 620, y: 352, w: 400, h: 312 }, B1 = { x: 620, y: 676, w: 400, h: 26 }, H = { x: 620, y: 744, w: 400, h: 44 }, W2 = { x: 1086, y: 414, w: 238, h: 250 }, B2 = { x: 1086, y: 676, w: 238, h: 26 }, SC = { x: 1086, y: 744, w: 238, h: 44 };
-  var LI = C.list({ x: 1384, y: 404, step: 55, h: 44, tab: 122, sx: 1604, bx: 1622, bw: 250, fs: 28 }), DICE = { E: [440, 326, 40], W1: [596, 320, 42], b1: [546, 689, 34], W2: [1058, 384, 42], b2: [1052, 646, 30] }, HM = Math.max.apply(null, M.h.map(Math.abs)), SM = Math.max.apply(null, M.s.map(Math.abs));
+  var LI = C.list({ x: 1384, y: 404, step: 55, h: 44, tab: 122, sx: 1604, bx: 1622, bw: 250, fs: 28 }), DICE = { E: [440, 326, 40], W1: [590, 320, 42], b1: [546, 689, 34], W2: [1056, 384, 42], b2: [1052, 646, 30] }, HM = Math.max.apply(null, M.h.map(Math.abs)), SM = Math.max.apply(null, M.s.map(Math.abs));
   function seats(words, dx, op) { return SEAT.draw(1) + SEAT.words(C.seats(words), { dx: dx || 0, op: op, fs: 24 }); }
   function names(k) { return fade(k, C.name("W1", W1.x + 30, 318, 50) + C.name("b1", B1.x - 34, B1.y + 13, 38) + C.name("W2", W2.x + 30, 382, 50) + C.name("b2", B2.x - 34, B2.y + 13, 38)); }
   function dictionary(ring) { return LEX.head(1, 26) + C.name("E", LEX.G.x + 178, 326, 46) + LEX.tabs() + LEX.table(G0.E) + (ring == null ? "" : LEX.ring(ring)); }
