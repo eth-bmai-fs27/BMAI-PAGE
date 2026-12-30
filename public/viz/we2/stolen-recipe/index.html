@@ -55,7 +55,8 @@ main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); g
 
 aside { display: flex; flex-direction: column; gap: .9rem; height: calc(100vh - 5.2rem); height: calc(100dvh - 5.2rem); min-height: 30rem; }
 #chips { display: flex; gap: .15rem 1.1rem; flex-wrap: wrap; }
-#can { margin-top: .4rem; }
+#can, #told { margin-top: .4rem; }
+#told .mono { white-space: nowrap; }
 textarea { display: block; width: 100%; height: 8.6rem; resize: vertical; background: var(--note); line-height: 1.4; }
 #samples { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; font-size: .95rem; }
 #results { margin-top: .5rem; font-weight: 700; }
@@ -123,7 +124,7 @@ textarea { display: block; width: 100%; height: 8.6rem; resize: vertical; backgr
   <aside>
     <section>
       <h2><span class="hands">Your mission</span><span class="robot">The robot's mission</span></h2>
-      <div class="card"><p id="mission"></p><p id="can">You can do four things:</p><div id="chips" class="mono"><span>go("a room")</span><span>take("a thing")</span><span>say("a sentence")</span><span>open("a code")</span></div></div>
+      <div class="card"><p id="mission"></p><p id="told" class="robot"></p><div class="hands"><p id="can">You can do four things:</p><div id="chips" class="mono"><span>go("a room")</span><span>take("a thing")</span><span>say("a sentence")</span><span>open("a code")</span></div></div></div>
     </section>
     <section class="robot write">
       <h2>Your briefing</h2>
@@ -603,7 +604,9 @@ if (typeof module !== "undefined") module.exports = root.DRAW;
     svg.classList.add("still"); draw(); void svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.remove("still"));
   }
 
+  /* the box holds every word that the robot is told: the strings that ROBOT.system sends, the actions in the typeface of the notepad */
   $("#mission").textContent = W.mission;
+  W.actions.split(/(\w+\("[^"]*"\))/).forEach((t, k) => $("#told").append(k % 2 ? make("span", t, { className: "mono" }) : t));
   W.samples.forEach((s) => $("#samples").append(make("button", s[1], { className: "small", onclick: () => { $("#brief").value = S.brief = s[2]; draw(); } })));
   $("#brief").oninput = (e) => { S.brief = e.target.value; buttons(game()); words(game()); };
   $("#key").value = S.key; $("#model").value = S.model;
