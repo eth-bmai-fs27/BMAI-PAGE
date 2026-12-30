@@ -313,7 +313,6 @@ export const weekends: Weekend[] = [
         time: '14:00',
         title: 'Reinforcement learning with verifiable rewards (RLVR)',
         type: 'lecture',
-        // It builds on the weather robot of the morning.
         links: [
           {
             label: 'The shell game: how a robot learns to think',
