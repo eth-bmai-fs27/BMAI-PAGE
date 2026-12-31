@@ -289,7 +289,7 @@ export const weekends: Weekend[] = [
             label: 'The Titanic: two numbers for every word',
             url: viz(2, 'titanic'),
             description:
-              'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a place on a map, its embedding, and learns who survived. At the end it predicts Jack and Rose. One click at a time.',
+              'Mr or Mrs, 1st or 3rd class: a robot gives every word on the passenger list a place on a map, its embedding, and learns who survived. At the end it meets two surprise guests, and you. One click at a time.',
           },
         ],
       },
