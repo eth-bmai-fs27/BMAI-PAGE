@@ -45,6 +45,7 @@ w2-lecture-material  titanic-embeddings/notebook/titanic_solutions.ipynb    w2-c
 w2-lecture-material  training-llms/page/index.html                          BMAI-PAGE     public/viz/we2/weather-robot/index.html
 w2-lecture-material  training-llms/notebook/weather_robot.ipynb             w2-cx-public  weather-robot/weather_robot.ipynb
 w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-cx-public  weather-robot/weather_robot_solutions.ipynb
+w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 '
 
 cd "$(dirname "$0")/../.."
