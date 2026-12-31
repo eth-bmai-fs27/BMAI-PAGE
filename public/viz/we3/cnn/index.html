@@ -539,7 +539,132 @@ function tensor(x, y, o = {}) {
   return { x, y, w, h, right: x + w + ux, bottom: y + h, top: y + uy, cx: x + (w + ux) / 2, cy: y + h / 2 };
 }
 
-part('images', [{ title: 'In preparation', clicks: 1, draw() { say('This part is being prepared.'); } }]);
+const SIDE = 32, SHOT = pixels(SIDE), ALL = SIDE * SIDE * 3, X3 = ' \u00d7 ';
+const RED = [5, 19], FACE = [12, 13], BLUE = [29, 28], YELLOW = [18, 21];
+const of = ([i, j]) => SHOT[i][j], css = v => `rgb(${v.join(',')})`;
+const shade = (v, k) => css(range(3).map(q => q === k ? v : 0)), tone = (v, k) => css(BRIGHT[k].map(q => Math.round(q * v / 255))), over = (v, k) => k === 1 && v > 140 ? INK : WHITE;
+const tag = (x, y, str, c) => { const w = str.length > 1 ? 38 : 24; box(x - 5 - w, y + 5, w, 24, { c, w: 1.5 }); T(x - 5 - w / 2, y + 23.5, str, { s: 18, a: 'middle', b: true, c }); };
+const hair = (...p) => { line(...p, { c: WHITE, w: 3.5 }); line(...p, { c: INK, w: 1.2 }); };
+const zoom = (a, b) => { hair(a.x + a.w, a.y, b.x, b.y); hair(a.x + a.w, a.y + a.h, b.x, b.y + b.h); };
+const spot = (p, [i, j], m = 1, n = 1) => ({ x: p.x + j * p.side, y: p.y + i * p.side, w: n * p.side, h: m * p.side });
+function levels(x, y, v, o = {}) {
+  const w = o.w || 150, h = 24, step = 38;
+  range(3).forEach(k => {
+    const t = y + k * step; T(x, t + 19, LETTERS[k], { s: 20, b: true, c: TONES[k] });
+    box(x + 24, t, w, h, { r: 0, w: 1.5 }); box(x + 24, t, w * v[k] / 255, h, { f: TONES[k], c: 'none', w: 0, r: 0 }); T(x + w + 34, t + 19, String(v[k]), { s: 20, b: true, c: TONES[k] });
+  });
+}
+function lamps(x, y, n, m, a, v) {
+  box(x, y, n * a, m * a, { f: '#0b0c0e', c: 'none', w: 0, r: 0 });
+  range(m).forEach(i => range(n).forEach(j => range(3).forEach(k => box(x + j * a + a * (k + .5) / 3 - a * .13, y + i * a + a * .07, a * .26, a * .86, { f: shade(v[k], k), c: 'none', w: 0, r: a * .07 }))));
+  if (a > 100) range(m).forEach(i => range(n).forEach(j => range(3).forEach(k => T(x + j * a + a * (k + .5) / 3, y + (i + .5) * a + 8, LETTERS[k], { s: 22, a: 'middle', b: true, c: over(v[k], k) }))));
+}
+function phone(x, y, w, h) { box(x, y, w, h, { f: '#2b3036', c: INK, r: 26 }); box(x + 12, y + 34, w - 24, h - 68, { f: '#0b0c0e', c: 'none', w: 0, r: 4 }); return { x: x + 12, y: y + 34, w: w - 24, h: h - 68 }; }
+function window_(id, shape, fn) { E(shape.r ? 'circle' : 'rect', shape, E('clipPath', { id })); group({ 'clip-path': `url(#${id})` }, fn); }
+function far(x, y, w, a, v, blur, id) {
+  const f = E('filter', { id, x: 0, y: 0, width: 1, height: 1 }), k = blur ? 1 / (.26 * .86) : 1; E('feGaussianBlur', { stdDeviation: blur }, f);
+  const t = E('feComponentTransfer', {}, f); ['R', 'G', 'B'].forEach(q => E('feFunc' + q, { type: 'linear', slope: k }, t));
+  const q = blur ? 2 : 0; window_(id + 'w', { x, y, width: w, height: w }, () => group(blur ? { filter: `url(#${id})` } : {}, () => lamps(x - q * a, y - q * a, 3 + 2 * q, 3 + 2 * q, a, v))); box(x, y, w, w, { f: 'none', r: 0 });
+}
+function sensor(x, y, k, on) { path(`M${x - 44},${y} L${x + 4},${y - 19} H${x + 40} V${y + 19} H${x + 4} Z`, { f: on ? shade([240, 200, 255][k], k) : WHITE, c: k < 3 ? TONES[k] : INK, w: 3, d: k < 3 ? null : '6 5' }); if (k < 3) T(x + 16, y + 7, LETTERS[k], { s: 20, a: 'middle', b: true, c: on ? over(200, k) : TONES[k] }); }
+function rainbow(x, y, r) {
+  const w = 14; ['#e0202a', '#f28c28', css(of(YELLOW)), '#1e9e48', '#1c49dc', '#6a2fb5'].forEach((f, k) => { const q = r - w * (k + .5); path(`M${x - q},${y} A${q},${q} 0 0 1 ${x + q},${y}`, { c: f, w: w + 1 }); });
+  const q = r - 2.5 * w; return [x + q * Math.cos(.55), y - q * Math.sin(.55)];
+}
+const only = n => SHOT.map(r => r.map(q => q.map((v, k) => k < n ? v : 0)));
+const CROP = [11, 9], CUT = 4;                                               // 4 x 4 pixels where beak, face and body meet
+
+part('images', [
+  { title: 'Closer and closer', clicks: 5, draw(c) {
+    say(['A parrot, seen from far away.', 'Closer, the picture turns out to be made of small squares, the pixels.', `It has ${SIDE} rows of ${SIDE} pixels: ${num(SIDE * SIDE)} pixels.`,
+      'The computer stores a pixel as three numbers from 0 to 255: how much red, green and blue.', `It does so with every pixel: ${num(SIDE * SIDE)} times three numbers.`][c - 1]);
+    const a = photo(40, 316, 128, { n: SIDE, fw: 1 }); if (c < 2) return;
+    const b = { x: 302, y: 140, w: 480, h: 480 }; zoom(a, b); const p = photo(b.x, b.y, b.w, { n: SIDE, lines: true });
+    if (c < 3) return;
+    rise(140, 620, 286, `${SIDE} pixels`, { left: true }); span(302, 782, 638, `${SIDE} pixels`); if (c < 4) return;
+    [RED, FACE, BLUE].slice(0, c < 5 ? 1 : 3).forEach((s, k) => {
+      const q = spot(p, s), big = { x: 880, y: 160 + 170 * k, w: 100, h: 100 }; zoom(q, big); ring(q.x + 4, q.y + 4, q.w - 8, q.h - 8, { c: WHITE }); box(q.x, q.y, q.w, q.h, { f: 'none', r: 0 });
+      box(big.x, big.y, 100, 100, { f: css(of(s)), r: 0 }); levels(1004, big.y, of(s));
+    });
+    T(930, 146, 'one pixel', { s: 20, a: 'middle' }); T(1028, 146, '0', { s: 18, a: 'middle', c: GREY }); T(1178, 146, '255', { s: 18, a: 'middle', c: GREY });
+  } },
+  { title: 'Three sheets of numbers', clicks: 5, draw(c) {
+    say(['The red numbers of all pixels make one sheet: a matrix with the intensity of red, pixel by pixel.', 'The green numbers make a second sheet.', 'The blue numbers make a third one.',
+      'So the picture is stored as three sheets. Each of them is called a channel.', 'The three channels together are a tensor: a block of numbers with height, width and channels.'][c - 1]);
+    const p = photo(40, 176, 192, { n: SIDE }), at4 = q => spot(q, CROP, CUT, CUT), mark = q => { const s = at4(q); box(s.x, s.y, s.w, s.h, { f: 'none', c: WHITE, r: 0, w: 2.5 }); };
+    mark(p); T(136, 398, 'our parrot', { a: 'middle' });
+    range(Math.min(c, 3)).forEach(k => {
+      const x = 296 + 232 * k, q = photo(x, 176, 192, { n: SIDE, sheet: k }), s = at4(q); T(x + 96, 160, `How much ${COLOURS[k]}?`, { a: 'middle', b: true, c: TONES[k] });
+      hair(s.x, s.y + s.h, x, 430); hair(s.x + s.w, s.y + s.h, x + 192, 430); mark(q);
+      range(CUT).forEach(i => range(CUT).forEach(j => { const v = SHOT[CROP[0] + i][CROP[1] + j][k]; cell(x + 48 * j, 430 + 40 * i, 48, 40, v, { f: tone(v, k), c: over(v, k), s: 20 }); }));
+      T(x + 96, 620, `${SIDE}${X3}${SIDE} numbers`, { a: 'middle', s: 20 });
+    });
+    if (c > 3) { span(296, 952, 652, 'three channels'); }
+    if (c > 4) {
+      stack(1030, 330, 3, (k, x, y) => { photo(x, y, 128, { n: SIDE, sheet: k }); tag(x + 128, y, LETTERS[k], TONES[k]); });
+      rise(330, 458, 1016, String(SIDE), { left: true }); span(1030, 1158, 474, String(SIDE)); T(1182, 446, '3', { s: 22 });
+      T(1128, 238, 'tensor', { a: 'middle', b: true }); T(1128, 550, `${SIDE}${X3}${SIDE}${X3}3`, { a: 'middle', s: 26, b: true }); T(1128, 584, `${num(ALL)} numbers`, { a: 'middle' });
+    }
+  } },
+  { title: 'Where is the yellow?', clicks: 4, draw(c) {
+    const v = of(YELLOW), X = 560, Y = 390, R = 190;
+    say(['The wing of our parrot is yellow. But the computer has stored only red, green and blue.', 'On a phone, a small drop of water is a magnifying glass. Under it: red lamps, green lamps, no yellow.',
+      'Every pixel of the screen is three lamps: red, green and blue. Here the blue one is almost off.', 'The lamps are too small for your eye. From further away, red and green melt into yellow.'][c - 1]);
+    const s = phone(50, 130, 250, 520), p = photo(s.x, s.y + 113, s.w, { fw: 0 }), d = [p.x + p.w * .67, p.y + p.w * .56], r = 18;
+    const a = Math.atan2(Y - d[1], X - d[0]); [-1, 1].forEach(q => hair(d[0] - r * Math.sin(a) * q, d[1] + r * Math.cos(a) * q, X - R * Math.sin(a) * q, Y + R * Math.cos(a) * q));
+    E('circle', { cx: d[0], cy: d[1], r, fill: c > 1 ? '#ffffff66' : 'none', stroke: c > 1 ? WHITE : INK, 'stroke-width': 2.5 });
+    if (c < 2) { E('circle', { cx: X, cy: Y, r: R, fill: css(v), stroke: INK, 'stroke-width': 3 }); T(X, Y + 9, 'the wing', { s: 26, a: 'middle' }); return; }
+    window_('drop', { cx: X, cy: Y, r: R }, () => lamps(X - 189, Y - 189, 3, 3, 126, v));
+    E('circle', { cx: X, cy: Y, r: R, fill: 'none', stroke: INK, 'stroke-width': 3 }); T(175, p.bottom + 40, 'a drop of water', { s: 20, a: 'middle', c: WHITE });
+    if (c < 3) { note(800, 350, 330, 'Try it on your phone: one very small drop, on something yellow.', { s: 22 }); return; }
+    box(X - 63, Y - 63, 126, 126, { f: 'none', c: WHITE, d: '7 5', w: 2.5 });
+    note(790, 150, 250, 'one pixel: three lamps', { to: [X + 63, Y - 40] });
+    if (c < 4) { ['red: fully on', 'green: bright', 'blue: almost off'].forEach((t, k) => { box(800, 300 + 60 * k, 26, 40, { f: shade(v[k], k), r: 6 }); T(842, 328 + 60 * k, t, { s: 24 }); }); return; }
+    [0, 7, 20].forEach((blur, k) => far(796 + 154 * k, 300, 135, 45, v, blur, 'far' + k)); ['close', 'further away', 'far away'].forEach((t, k) => T(864 + 154 * k, 466, t, { a: 'middle', s: 20 }));
+  } },
+  { title: 'Mix the yellow', clicks: 2, draw(c) {
+    const v = of(YELLOW), g = c > 1 ? v[1] : typed('green', 0), now = [v[0], g, v[2]];
+    say(c < 2 ? 'The red lamp is fully on, the blue one almost off. How bright must the green lamp be, from 0 to 255?' : 'Red light and green light together look yellow. The computer stores only the three numbers.');
+    box(40, 150, 440, 330, { f: '#0b0c0e', r: 12 });
+    now.forEach((q, k) => { const x = 75 + 135 * k; box(x, 180, 100, 270, { f: shade(q, k), c: '#59626b', w: 1.5, r: 24 }); T(x + 50, 326, LETTERS[k], { s: 34, a: 'middle', b: true, c: over(q, k) }); if (k !== 1 || c > 1) T(x + 50, 540, String(q), { s: 32, a: 'middle', b: true }); });
+    if (c < 2) field({ id: 'green', x: 200, y: 502, w: 120, value: 0, min: 0, max: 255, hint: 'Type a number from 0 to 255.', now: true, role: 'plain' });
+    arrow([[500, 315], [590, 315]]);
+    const X = 790, Y = 315, R = 165; path(`M${X},${Y - R} A${R},${R} 0 0 0 ${X},${Y + R} Z`, { f: css(now), c: INK }); path(`M${X},${Y - R} A${R},${R} 0 0 1 ${X},${Y + R} Z`, { f: css(v), c: INK });
+    T(X - 14, Y + R + 34, 'the three lamps', { a: 'end' }); T(X + 14, Y + R + 34, 'the wing');
+    const list = tried('green').slice(-8); if (list.length) T(600, 582, 'tried:', { s: 20 });
+    list.forEach((q, k) => { box(660 + 72 * k, 560, 60, 60, { f: css([v[0], q, v[2]]), r: 0 }); T(690 + 72 * k, 646, num(q, 0), { s: 20, a: 'middle' }); });
+  } },
+  { title: 'Three kinds of sensors', clicks: 4, draw(c) {
+    const v = of(YELLOW), X = 640, R = 108, Y = [264, 540];
+    say(['In your eye, three kinds of sensors measure colour: one for red, one for green, one for blue light.', 'Yellow light, as in a rainbow, lies between red and green. So the red and the green sensors react.',
+      'The red and the green lamp of the phone make the same two sensors react.', 'For your eye both are yellow. So three lamps are enough, one for each kind of sensor.'][c - 1]);
+    const eye = (y, on) => { E('circle', { cx: X, cy: y, r: R, fill: WHITE, stroke: INK, 'stroke-width': 2.5 }); COLOURS.forEach((n, k) => { sensor(X - 28, y + 58 * (k - 1), k, on && k < 2); T(X + 30, y + 58 * (k - 1) + 7, n, { s: 20 }); }); };
+    eye(Y[0], c > 1); T(X, Y[0] - R - 14, 'in your eye', { a: 'middle' });
+    const beam = (y, f, t, ty) => { arrow([[250, y], [500, y]], { c: INK, w: 13, h: 38 }); arrow([[252, y], [496, y]], { c: f, w: 9, h: 32 }); T(368, ty, t, { a: 'middle' }); };
+    const seen = y => { box(860, y - 55, 110, 110, { f: css(v), r: 0 }); arrow([[776, y], [846, y]]); T(915, y + 84, 'yellow', { a: 'middle' }); };
+    if (c > 1) { const q = rainbow(150, Y[0] + 56, 112); line(...q, 252, Y[0], { w: 2 }); E('circle', { cx: q[0], cy: q[1], r: 4.5, fill: INK }); T(150, Y[0] + 88, 'a rainbow', { a: 'middle' }); beam(Y[0], css(v), 'yellow light', Y[0] - 24); seen(Y[0]); }
+    if (c > 2) { eye(Y[1], true); lamps(87, Y[1] - 63, 1, 1, 126, v); T(150, Y[1] + 96, 'a pixel of the phone', { a: 'middle' }); beam(Y[1] - 20, shade(255, 0), 'red light', Y[1] - 44); beam(Y[1] + 20, shade(v[1], 1), 'green light', Y[1] + 62); seen(Y[1]); }
+    if (c > 3) { path([[990, Y[0]], [1012, Y[0]], [1012, Y[1]], [990, Y[1]]]); T(1030, 396, 'the same', { b: true, s: 24 }); T(1030, 428, 'for your eye', { s: 24 }); }
+  } },
+  { title: 'One sheet for every lamp', clicks: 3, draw(c) {
+    say(['The red sheet tells every red lamp of the screen how brightly to shine.', 'The green sheet does the same for the green lamps.', 'And the blue sheet for the blue lamps: the parrot is complete.'][c - 1]);
+    const s = phone(560, 118, 340, 582), y = s.y + 99, p = image(s.x, y, s.w, only(c), { fw: 0 });
+    range(c).forEach(k => { const t = 130 + 190 * k; photo(40, t, 160, { n: SIDE, sheet: k }); T(216, t + 88, `${COLOURS[k]} sheet`, { b: true, c: TONES[k] }); arrow([[352, t + 80], [545, 409 + 60 * (k - 1)]], { c: TONES[k], w: 4 }); });
+    if (c < 2) note(950, 390, 290, 'Only the red lamps are on.', { to: [p.x + p.w * .62, p.y + p.w * .45] });
+    if (c === 2) note(950, 390, 290, 'On the wing, red and green lamps shine together: it turns yellow.', { to: [p.x + p.w * .68, p.y + p.w * .58] });
+    if (c === 3) note(950, 390, 290, 'On the face, all three lamps shine: it turns white.', { to: [p.x + p.w * .42, p.y + p.w * .36] });
+  } },
+  { title: 'Who is looking?', clicks: 3, draw(c) {
+    say(['We need three sheets, because our eyes have three kinds of sensors.', 'A parrot has a fourth kind, for ultraviolet light. Its pictures would need a fourth sheet.', `For our eyes, the parrot is a tensor of ${SIDE}${X3}${SIDE}${X3}3: ${num(ALL)} numbers.`][c - 1]);
+    const side = (x, n, name) => {
+      T(x, 160, name, { b: true, s: 24 }); range(n).forEach(k => sensor(x + 44 + 96 * k, 200, k, k < 3)); if (n > 3) T(x + 384, 207, 'ultraviolet', { s: 20 });
+      stack(x, 390, n, (k, a, b) => { if (k < 3) photo(a, b, 200, { n: SIDE, sheet: k }); else box(a, b, 200, 200, { f: WHITE, c: INK, d: '8 6' }); tag(a + 200, b, k < 3 ? LETTERS[k] : 'UV', k < 3 ? TONES[k] : INK); }, { dx: 42, dy: -42 });
+    };
+    side(110, 3, 'our eyes'); if (c > 1) fade(c > 2 ? .3 : 1, () => { side(740, 4, 'the eyes of a parrot'); T(740, 684, `${SIDE}${X3}${SIDE}${X3}4`, { s: 30, b: true }); });
+    if (c < 3) { T(110, 684, `${SIDE}${X3}${SIDE}${X3}3`, { s: 30, b: true }); return; }
+    rise(390, 590, 94, String(SIDE), { left: true }); span(110, 310, 606, String(SIDE)); T(362, 560, '3 channels'); T(110, 684, `${SIDE}${X3}${SIDE}${X3}3 = ${num(ALL)} numbers`, { s: 30, b: true });
+  } },
+]);
 
 }
 {
