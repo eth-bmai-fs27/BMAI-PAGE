@@ -1505,14 +1505,14 @@ part('tensors', [
     const [i, j] = now, fx = x + (j - 1) * u, fy = y + (i - 1) * u;
     if (c < 2) range(3).forEach(a => range(3).forEach(b => { if (a && b) return; box(fx + b * u, fy + a * u, u, u, { f: 'none', c: HOT, w: 2.5, d: '7 5', r: 0 }); }));
     box(fx, fy, 3 * u, 3 * u, { f: 'none', c: role('one').c, w: 6, r: 4 });
-    grid(612, y + 27, S.filter, { cw: 48, ch: 48, role: 'one' }); T(684, 152, 'filter', { s: 22, b: true, a: 'middle' });
+    grid(612, y + 27, S.filter, { cw: 48, ch: 48, role: 'one' }); T(684, 152, 'filter', { s: 22, b: true, a: 'middle' }); T(684, y + 199, '@b = 0 here', { s: 20, a: 'middle' });
     if (c === 4) arrow([[x + u / 2 - 4, y - u - 18], [x + 1.5 * u + 4, y - u - 18]], { c: HOT, w: 3 });
     if (c < 3) return;
     T(X + n * u / 2, 152, 'output', { s: 22, b: true, a: 'middle' });
     range(m).forEach(a => range(n).forEach(b => { const done = c === 5 || a === 0 && b < c - 2; cell(X + b * u, y + a * u, u, u, done ? S.y[a][b] : null, { role: 'one', f: done ? null : WHITE }); }));
     ring(X + j * u, y + i * u, u, u);
     const seen = range(9).map(k => [at(i - 1 + Math.floor(k / 3), j - 1 + k % 3), S.filter[Math.floor(k / 3)][k % 3]]).filter(q => q[1]).map(q => q[0]);
-    if (c < 5) { T(684, y + 206, 'the numbers under its ones:', { s: 18, a: 'middle', c: GREY }); T(684, y + 240, seen.join(' + ') + ' = ' + S.y[i][j], { s: 26, a: 'middle' }); }
+    if (c < 5) { T(684, y + 246, 'the numbers under its ones:', { s: 18, a: 'middle', c: GREY }); T(684, y + 280, seen.join(' + ') + ' = ' + S.y[i][j], { s: 26, a: 'middle' }); }
     if (c === 5) { span(X, X + n * u, y + (m + 1) * u + 22, String(n)); rise(y, y + m * u, X - 22, String(m), { left: true }); }
   } },
   { title: 'As many channels as filters', clicks: 4, draw(c) {
@@ -1809,11 +1809,12 @@ const COLUMN = 224, STATIONS = [
     T(x + 16, 440, 'on paper'); T(x + 16, 468, num(P.print_m / 1000) + ' km', { s: 24, b: true }); T(x + 16, 494, 'high');
   }],
   ['A filter finds one pattern', 'A filter looks for one small pattern, at every place of the picture. It makes one channel.', (x, m) => {
-    const E6 = S6.eye, a = 22, side = x + 138;
-    numbers(x + 16, 206, a, E6.photo, { f: v => v ? INK : WHITE, s: 0 }); T(side, 266, 'photo', { s: 20 }); down(x + 71, 324, 352);
-    numbers(x + 26, 360, 30, E6.filter, { f: v => v ? AMBER.c : AMBER.f, c: AMBER.c, frame: AMBER.c, t: v => ({ b: !!v, c: v ? INK : AMBER.t }) }); T(side - 10, 382, `filter:\nan open\neye,\n@b = ${num(E6.b)}`, { s: 20 }); down(x + 71, 458, 486);
-    numbers(x + 16, 494, a, E6.channel, { f: v => v ? AMBER.c : WHITE, c: AMBER.f, frame: AMBER.c, s: 16, t: v => ({ b: !!v, c: v ? INK : PALE }) }); T(side, 544, 'its\nchannel', { s: 20 });
-    T(m, 644, `the same ${E6.parameters} numbers\nat every place`, { s: 20, a: 'middle' });
+    const E6 = S6.eye, a = 22, side = x + 138, tint = { f: v => v ? AMBER.c : AMBER.f, c: AMBER.c, frame: AMBER.c, t: v => ({ b: !!v, c: v ? INK : AMBER.t }) };   // as in part 3
+    numbers(x + 16, 204, a, E6.photo, { f: v => v ? INK : WHITE, s: 0 }); T(side, 264, 'photo', { s: 20 }); down(x + 71, 320, 344);
+    numbers(x + 26, 350, 30, E6.filter, tint); T(side - 10, 380, 'filter:\nan open\neye', { s: 20 });
+    T(x + 43, 465, '+', { s: 22, a: 'end' }); cell(x + 49, 447, 44, 22, E6.b, { role: 'one', s: 17 }); down(x + 71, 475, 498);
+    numbers(x + 16, 504, a, E6.channel, Object.assign({ s: 16 }, tint)); T(side, 554, 'its\nchannel', { s: 20 });
+    T(m, 650, `the same ${E6.parameters} numbers\nat every place`, { s: 20, a: 'middle' });
   }],
   ['A layer has many filters', 'A filter has as many channels as its input. The output has as many channels as there are filters.', (x, m) => {
     tensor(m - 46, 222, { w: 84, h: 84, d: 14, role: 'data' }); photo(m - 46, 222, 84, { n: 32 }); T(m, 336, size(32, 32, 3), { s: 22, b: true, a: 'middle' }); down(m, 346, 370);
