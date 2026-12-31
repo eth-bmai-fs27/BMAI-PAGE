@@ -21,6 +21,11 @@ w1-lecture-material  basic-optimization/index.html                          BMAI
 w1-lecture-material  drw/index.html                                         BMAI-PAGE     public/viz/we1/drw/index.html
 w1-lecture-material  chocolate-museum/index.html                            BMAI-PAGE     public/viz/we1/chocolate-museum/index.html
 w1-lecture-material  chocolate-museum/old-address/index.html                BMAI-PAGE     public/viz/we1/supermarket/index.html
+w2-lecture-material  agents/notebook/hotel.py                               w2-cx-public  stolen-recipe/hotel.py
+w2-lecture-material  agents/notebook/hotel_drawing.json                     w2-cx-public  stolen-recipe/hotel_drawing.json
+w2-lecture-material  agents/notebook/stolen_recipe.ipynb                    w2-cx-public  stolen-recipe/stolen_recipe.ipynb
+w2-lecture-material  agents/notebook/stolen_recipe_solutions.ipynb          w2-cx-public  stolen-recipe/stolen_recipe_solutions.ipynb
+w2-lecture-material  agents/page/index.html                                 BMAI-PAGE     public/viz/we2/inside-the-robot/index.html
 w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
 w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
 w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb
