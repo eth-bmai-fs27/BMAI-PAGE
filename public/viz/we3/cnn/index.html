@@ -1159,10 +1159,11 @@ function sheet5(x, y, a, rows, o = {}) {
     const on = !o.only || o.only(i, j); box(x + j * a, y + i * a, a, a, { f: on ? mix(r.c, [0, .16, .42, .85][v]) : WHITE, c: r.c, w: .7, r: 0 });
     if (on && s) T(x + (j + .5) * a, y + (i + .5) * a + s * .36, String(o.show ? o.show(v) : v), { s, a: 'middle', b: v === 3 });
   }));
-  if (o.blocks) range(n / 2 - 1).forEach(k => { const t = 2 * (k + 1) * a; line(x + t, y, x + t, y + n * a, { c: r.t, w: 3 }); line(x, y + t, x + n * a, y + t, { c: r.t, w: 3 }); });
+  if (o.blocks) range(n / 2 - 1).forEach(k => { const t = 2 * (k + 1) * a, q = { c: o.blocks === true ? r.t : o.blocks, w: 3 }; line(x + t, y, x + t, y + n * a, q); line(x, y + t, x + n * a, y + t, q); });
   box(x, y, n * a, m * a, { f: 'none', c: r.t, w: 3, r: 0 });
   return frame(x, y, n, a, m);
 }
+function ring5(x, y, w, h) { box(x - 5, y - 5, w + 10, h + 10, { f: 'none', c: WHITE, w: 9, r: 8 }); ring(x, y, w, h); }
 function filter5(x, y, a, k, s = 0) { return sheet5(x, y, a, TOY.filters[k].map(r => r.map(v => 3 * v)), { role: FILTERS[k], s, show: v => v / 3 }); }
 
 part('pooling', [
@@ -1203,22 +1204,22 @@ part('pooling', [
     if (c > 2) {
       const h = sheet5(630, y, a, rows, { only: (i, j) => c > 3 || i === i0 && j === j0, s: 20 });
       T(h.x + h.w / 2, y - 16, 'its channel', { a: 'middle' }); T(h.x + h.w / 2, h.bottom + 32, by(10, 10, 1), { a: 'middle' });
-      if (c === 3) { ring(p.x + (j0 - 1) * a, y + (i0 - 1) * a, 3 * a, 3 * a); ring(h.x + j0 * a + 4, y + i0 * a + 4, a - 8, a - 8); T(510, m + 140, '1 + 1 + 1 = 3', { a: 'middle', s: 26, b: true }); }
+      if (c === 3) { ring(p.x + (j0 - 1) * a, y + (i0 - 1) * a, 3 * a, 3 * a); ring5(h.x + j0 * a + 4, y + i0 * a + 4, a - 8, a - 8); T(510, m + 140, '1 + 1 + 1 = 3', { a: 'middle', s: 26, b: true }); }
       else {
-        TOY.found.forEach(([i, j]) => ring(h.x + j * a + 4, y + i * a + 4, a - 8, a - 8));
+        TOY.found.forEach(([i, j]) => ring5(h.x + j * a + 4, y + i * a + 4, a - 8, a - 8));
         ['the tip of an ear', 'two of its pixels', 'one of its pixels', 'nothing like it'].forEach((q, k) => { sheet5(1010, y + 8 + k * 56, 38, [[3 - k]], { s: 20 }); T(1062, y + 34 + k * 56, q); });
       }
     }
   } },
   { title: 'Max pooling', clicks: 6, draw(c) {
-    const a = 44, y = 150, h = sheet5(60, y, a, TOY.channels[0], { s: 22, blocks: true }), sm = TOY.small[0], k = c - 2, one = c > 1 && c < 5;
+    const a = 44, y = 150, h = sheet5(60, y, a, TOY.channels[0], { s: 22, blocks: INK }), sm = TOY.small[0], k = c - 2, one = c > 1 && c < 5;
     say(c === 1 ? 'We can drop most of these 100 numbers. First the channel is cut into blocks of 2' + BY + '2.' : 'Of every block only the largest number stays. This is max pooling.');
     const t = sheet5(880, y + 2.5 * a, a, sm, { s: 22, only: (i, j) => c > 4 || i === 0 && j <= k });
     T(h.x + h.w / 2, y - 14, 'the channel', { a: 'middle' }); T(t.x + t.w / 2, t.y - 14, 'after pooling', { a: 'middle' });
     T(h.x + h.w / 2, h.bottom + 34, by(10, 10) + (c > 5 ? ` = ${num(100)} numbers` : ''), { a: 'middle' }); T(t.x + t.w / 2, t.bottom + 34, by(5, 5) + (c > 5 ? ` = ${num(25)} numbers` : ''), { a: 'middle' });
     if (one) {
       const q = [0, 1].map(i => [0, 1].map(j => TOY.channels[0][i][2 * k + j])), top = Math.max(...q.flat()), g = sheet5(620, y + 2.5 * a, 60, q, { s: 32 }), i = q.flat().indexOf(top);
-      ring(h.x + 2 * k * a, y, 2 * a, 2 * a); ring(g.x + (i % 2) * 60 + 6, g.y + Math.floor(i / 2) * 60 + 6, 48, 48); ring(t.x + k * a + 4, t.y + 4, a - 8, a - 8);
+      ring5(h.x + 2 * k * a, y, 2 * a, 2 * a); ring5(g.x + (i % 2) * 60 + 6, g.y + Math.floor(i / 2) * 60 + 6, 48, 48); ring5(t.x + k * a + 4, t.y + 4, a - 8, a - 8);
       T(680, g.y - 16, 'the block', { a: 'middle' }); T(680, g.bottom + 36, 'the largest: ' + top, { a: 'middle', b: true });
       arrow([[h.right + 20, g.y + 60], [600, g.y + 60]]); arrow([[760, g.y + 60], [860, g.y + 60]]);
     } else if (c > 4) { arrow([[h.right + 30, y + 5 * a], [850, y + 5 * a]]); T(675, y + 5 * a - 16, 'max pooling', { s: 24, a: 'middle', b: true }); }
@@ -1230,12 +1231,12 @@ part('pooling', [
     ['the picture', 'its channel', 'after pooling'].forEach((q, k) => T(X[k] + (k < 2 ? 120 : 60), 136, q, { a: 'middle', s: 20 }));
     [old, TOY.moved].forEach((v, r) => {
       if (r && (c < 3 || c > 4)) return;
-      const y = Y[r], p = chalk(X[0], y, a, v.picture), h = sheet5(X[1], y, a, v.channel, { s: 16, blocks: true });
+      const y = Y[r], p = chalk(X[0], y, a, v.picture), h = sheet5(X[1], y, a, v.channel, { s: 16, blocks: INK });
       arrow([[p.right + 16, y + 120], [X[1] - 16, y + 120]]);
       if (r) TOY.found.forEach(([, j]) => arrow([[p.cx(j), y - 12], [p.cx(j + 1) + 4, y - 12]], { c: HOT, h: 10 }));
       if (r && c < 4) return;
       const t = sheet5(X[2], y + 60, a, v.small, { s: 16 }); arrow([[h.right + 16, y + 120], [X[2] - 16, y + 120]]);
-      TOY.stays.forEach(([i, j]) => { ring(t.x + j * a + 4, t.y + i * a + 4, a - 8, a - 8); [h, p].forEach(q => ring(q.x + 2 * j * a + 2, y + 2 * i * a + 2, 2 * a - 4, 2 * a - 4)); });
+      TOY.stays.forEach(([i, j]) => { ring5(t.x + j * a + 4, t.y + i * a + 4, a - 8, a - 8); [[h, ring5], [p, ring]].forEach(([q, f]) => f(q.x + 2 * j * a + 2, y + 2 * i * a + 2, 2 * a - 4, 2 * a - 4)); });
     });
     if (c > 1) note(920, 226, 310, 'In which of its four places, we no longer know. For a cat it does not matter.', { s: 22 });
     if (c === 4) note(920, 530, 310, 'After pooling both 3s stand where they stood before.', { s: 22 });
