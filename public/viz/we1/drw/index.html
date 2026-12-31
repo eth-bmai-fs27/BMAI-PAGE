@@ -1910,7 +1910,7 @@ function hopAgain(now) {
   unveil('hill', [50, 510, 330, 172], { t: .8 }, () => { ground(range(61).map(i => [x(i / 60), y(i / 60)]), 676, 4.5); line(62, 676, 378, 676, { w: 3 }); });
   named(93, 530, 'loss', 'loss'); T(220, 700, 'one number of the network', { s: 20, a: 'middle' });
   after(now ? .7 : 0, () => { how('fade', () => path([A, B, C], { f: ROLES.minus.p, w: 0, z: true })); hopper(A[0], A[1] - 2, 44, { turn: 34 }); });
-  after(now ? .95 : 0, () => { arrow([A, B], { w: 4, h: 15 }); T((A[0] + B[0]) / 2 + 22, A[1] - 12, '@eps', { s: 26, a: 'middle' }); }); after(now ? 1.25 : 0, () => { arrow([B, C], { w: 5, h: 16, c: MINUS }); T(B[0] + 14, (B[1] + C[1]) / 2 + 2, 'change of `loss`', { s: 22 }); });
+  after(now ? .95 : 0, () => { arrow([A, B], { w: 4, h: 15 }); T((A[0] + B[0]) / 2 + 22, A[1] - 12, '@eps', { s: 26, a: 'middle' }); }); after(now ? 1.25 : 0, () => { arrow([B, C], { w: 5, h: 16, c: MINUS }); T(B[0] + 14, (B[1] + C[1]) / 2 - 6, 'change of `loss`', { s: 22 }); });
   after(now ? 1.5 : 0, () => { F(400, 548, '@nabla = change / @eps', { s: 34 }); note(400, 574, 290, 'For each number: how much changing it moves `loss`, as the hop of the grasshopper.', { s: 20 }); });
 }
 function zeros(now) {

@@ -2250,7 +2250,7 @@ part('grasshopper', [
       after(.45, () => distance(P, t));
       after(.7, () => note(40, 574, 238, 'Its location is one number, @theta: the distance from the lighthouse.', { s: 21, to: [P.x(0), 662] }));
     }
-    if (c > 2) { altitude(P, t); after(.35, () => note(40, 508, 238, 'Its altitude is @L(@theta).', { s: 21, to: [P.x(t) - 178, 572] })); }
+    if (c > 2) { altitude(P, t); after(.35, () => note(40, 508, 238, 'Its altitude is @L(@theta).', { s: 21, to: [P.x(t) - 188, 577] })); }
     if (c > 3) {
       const [x, y] = P.on(LAND.low), g = own('goal', () => group({}, () => goal(x, y, 15))); act({ t: .6, e: 'drop' }, u => g.setAttribute('transform', `translate(0,${r2(-260 * (1 - u))})`));
       after(.55, () => note(690, 236, 262, 'It wishes to find the lowest point of the landscape.', { s: 21, to: [x, y - 17] }));

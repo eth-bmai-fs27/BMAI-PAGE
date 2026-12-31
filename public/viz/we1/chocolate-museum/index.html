@@ -1580,7 +1580,7 @@ part('one-day', [
     stations('round', 1, () => 1, {}, () => { rooms(9, 9); house(STRIP, { theta: now.after.theta, on: i, was: now.before.theta[i] }); schedule(c); if (c < 2) { const P = hill(0, { at: ROUND }); P.stand(now.after.theta[i], { size: 56 }); } });
     if (c < 2) return;
     losses_([HERE, ...ONE.rounds.map(r => r.after.loss)].map((v, k) => [k, v]), { x: 164, y: 356, w: 560, h: 258 }, c === 4 && comes(), 'round');
-    after(2.4, () => note(470, 430, 340, 'The loss is below 0.1: stop.', { s: 23, to: [694, 596] }));
+    after(2.4, () => note(470, 430, 340, 'The loss is below 0.1: stop.', { s: 23, to: [705, 553] }));
   } },
 
   { title: 'The next day', clicks: 4, draw(c) {
@@ -2213,7 +2213,7 @@ function later_(name, s) { const e = [...G.children].find(q => q.own === name); 
 const numbersOf = th => { const yhat = TOY.X.map(r => inner(th, r)); return { theta: th, asked: true, yhat, l: yhat.map((v, i) => (TOY.y[i] - v) ** 2), L: meanLoss(th) }; };
 
 function wayOf(name, P, o = {}) {
-  let a, b, dots; own(name, () => group({ class: 'way' }, () => { if (!o.grey) a = path('M0,0', { w: (o.w || 4.4) + 3.4, join: 'round', cap: 'round' }); b = path('M0,0', { c: o.grey ? GREY : AMBER, w: o.w || (o.grey ? 2.4 : 4.4), join: 'round', cap: 'round', d: o.d }); if (!o.grey && o.dots !== false) dots = P.slice(0, 20).map(([x, y]) => dot(x, y, { role: 'theta', r: 4.6, w: 2 })); }));
+  let a, b, dots; own(name, () => group({ class: 'way' }, () => { if (!o.grey) a = path('M0,0', { w: (o.w || 4.4) + 3.4, join: 'round', cap: 'round' }); b = path('M0,0', { c: o.grey ? '#6C7079' : AMBER, w: o.w || (o.grey ? 2.4 : 4.4), join: 'round', cap: 'round', d: o.d }); if (!o.grey && o.dots !== false) dots = P.slice(0, 20).map(([x, y]) => dot(x, y, { role: 'theta', r: 4.6, w: 2 })); }));
   return (n, last) => { const p = P.slice(0, n); if (last) p.push(last); const d = p.length > 1 ? points(p) : 'M0,0'; if (a) a.setAttribute('d', d); b.setAttribute('d', d); if (dots) dots.forEach((e, i) => e.setAttribute('visibility', i < n ? 'inherit' : 'hidden')); };
 }
 function journey(run, from, to, o = {}) {
@@ -2333,7 +2333,7 @@ part('many-days', [
     if (c < 6) guessAt(g.theta, num(g.loss));
     else {
       T(x + 18, y + 26, num(g.loss), { s: 20 }); dot(x, y, { r: 6, f: ROLES.theta.p, w: 2 }); const way = own('step', () => group({}, () => { path([[x, y], [bx, by]], { w: 7.4, cap: 'round' }); path([[x, y], [bx, by]], { c: AMBER, w: 4 }); }));
-      const p = own('point', () => dot(bx, by, { role: 'theta', r: 9, w: 2.6 })); T(bx + 18, by + 2, num(h.after.loss), { s: 23, b: true });
+      const p = own('point', () => dot(bx, by, { role: 'theta', r: 9, w: 2.6 })); T(bx + 15, by + 2, num(h.after.loss), { s: 21, b: true });
       if (comes()) act({ at: .35, t: .8, e: 'io' }, u => { p.setAttribute('cy', r2(mix(y, by, u))); p.setAttribute('r', r2(9 + 34 * u * (1 - u))); way.setAttribute('visibility', u >= 1 ? 'inherit' : 'hidden'); });
     }
     const X = 542, s = 32; if (c > 2) { F(X, 506, '`here` = ' + num(h.here), { s }); F(X + 214, 506, '`ahead` = ' + num(h.ahead), { s }); }
@@ -2854,7 +2854,7 @@ function later_(name, s) { const e = [...G.children].find(q => q.own === name); 
 const numbersOf = th => { const yhat = TOY.X.map(r => inner(th, r)); return { theta: th, asked: true, yhat, l: yhat.map((v, i) => (TOY.y[i] - v) ** 2), L: meanLoss(th) }; };
 
 function wayOf(name, P, o = {}) {
-  let a, b, dots; own(name, () => group({ class: 'way' }, () => { if (!o.grey) a = path('M0,0', { w: (o.w || 4.4) + 3.4, join: 'round', cap: 'round' }); b = path('M0,0', { c: o.grey ? GREY : AMBER, w: o.w || (o.grey ? 2.4 : 4.4), join: 'round', cap: 'round', d: o.d }); if (!o.grey && o.dots !== false) dots = P.slice(0, 20).map(([x, y]) => dot(x, y, { role: 'theta', r: 4.6, w: 2 })); }));
+  let a, b, dots; own(name, () => group({ class: 'way' }, () => { if (!o.grey) a = path('M0,0', { w: (o.w || 4.4) + 3.4, join: 'round', cap: 'round' }); b = path('M0,0', { c: o.grey ? '#6C7079' : AMBER, w: o.w || (o.grey ? 2.4 : 4.4), join: 'round', cap: 'round', d: o.d }); if (!o.grey && o.dots !== false) dots = P.slice(0, 20).map(([x, y]) => dot(x, y, { role: 'theta', r: 4.6, w: 2 })); }));
   return (n, last) => { const p = P.slice(0, n); if (last) p.push(last); const d = p.length > 1 ? points(p) : 'M0,0'; if (a) a.setAttribute('d', d); b.setAttribute('d', d); if (dots) dots.forEach((e, i) => e.setAttribute('visibility', i < n ? 'inherit' : 'hidden')); };
 }
 function journey(run, from, to, o = {}) {
