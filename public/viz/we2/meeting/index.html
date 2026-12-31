@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="robots" content="noindex">
 <title>How does the meeting end</title>
-<!-- BMAI, Weekend 2, classification (sketch), classification with a small network, one file: built by source/build.py. Next, Back, the arrow keys; the buttons above jump to a part; #3.7 opens
+<!-- BMAI, Weekend 2, classification, classification with a small network, one file: built by source/build.py. Next, Back, the arrow keys; the buttons above jump to a part; #3.7 opens
      slide 3 at click 7; ?beats&slide=3 shows every click of slide 3 on one page.
      Typefaces: Inter and Inconsolata, SIL Open Font License 1.1. Formulas: KaTeX, MIT License. -->
 <style>
@@ -3487,11 +3487,12 @@ window.LAB = {"endings": ["decision", "another meeting", "asleep", "e-mail"], "m
   }
   function live(S, draw, o) {
     o = o || {};
-    var it = S.svg("", { in: 1, cls: o.cls }), svg = it.el.querySelector("svg"), raf = 0, base = S.apply, plays = S.plays = S.plays || {}, me = S.lives = (S.lives || 0) + 1;
+    var it = S.svg("", { in: 1, cls: o.cls }), svg = it.el.querySelector("svg"), raf = 0, base = S.apply, plays = S.plays = S.plays || {}, me = S.lives = (S.lives || 0) + 1, now = null;
     it.el.dlFit = true;
     if (o.beats) S.beats = Math.max(S.beats, o.beats);
     Object.keys(o.dur || {}).forEach(function (k) { S.beats = Math.max(S.beats, +k); });
-    function put(b, t) { paint(svg, draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b)); }
+    function put(b, t) { now = [b, t]; paint(svg, draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b)); }
+    it.again = function () { if (now) put(now[0], now[1]); };
     S.apply = function (b, animate, once) {
       var go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static");
       global.cancelAnimationFrame(raf);
@@ -3580,18 +3581,19 @@ window.LAB = {"endings": ["decision", "another meeting", "asleep", "e-mail"], "m
     var q = new URLSearchParams(global.location.search), only = +(q.get("slide") || 0), n = slides.length, parts = partsOf(slides), top = null;
     if (only > n) { document.body.innerHTML = ""; return; }
     var css = document.createElement("style"); /* the Next button: tell */
-    css.textContent = ".btn.solid.wait{background:linear-gradient(90deg,#AAB5C0 var(--gone),#D3DAE1 var(--gone));color:#66727E;border-color:#AAB5C0}.btn.solid.ready:not(.off){animation:ready .95s cubic-bezier(.25,0,.3,1) 3}" +
-      "@keyframes ready{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(22,27,32,.6)}30%{transform:scale(1.16)}100%{transform:scale(1);box-shadow:0 0 0 34px rgba(22,27,32,0)}}";
+    css.textContent = ".btn.solid.wait{background:linear-gradient(90deg,#AAB5C0 var(--gone),#D3DAE1 var(--gone));color:#66727E;border-color:#AAB5C0}.btn.solid.ready:not(.off){animation:ready 1.6s ease-out 2}" +
+      "@keyframes ready{0%{box-shadow:0 0 0 0 rgba(22,27,32,.38)}75%,100%{box-shadow:0 0 0 12px rgba(22,27,32,0)}}";
     document.head.appendChild(css);
     if (parts.length && !["slide", "beats", "grid", "audit", "frames"].some(function (k) { return q.has(k); })) { top = bar(parts); D.fit = fitWith(top.el); }
     function partAt(i) { var k = parts.length - 1; while (k > 0 && parts[k].from > i) k -= 1; return k; } /* -1: no parts */
+    D.FOOT.sqW = 516; /* a part with more than 15 slides gets smaller squares (the kit's footSquares), so that its "n of N" ends before the count of the clicks */
     function foot(S, i) { /* the engine adds its foot after the slide: its squares and its "n of N" become those of the part */
-      var p = parts[partAt(i)], add = S.add;
+      var p = parts[partAt(i)], q = D.footSquares(p.n), add = S.add;
       S.add = function (html, x, y, w) {
         if (y === 998 && html.indexOf('class="sq') >= 0) {
-          for (var j = 0, sq = ""; j < p.n; j += 1) sq += '<div class="sq' + (j <= i - p.from ? " on" : "") + '" style="left:' + 34 * j + 'px; top:0"></div>';
-          html = '<div style="position:relative; width:' + 34 * p.n + 'px; height:24px">' + sq + "</div>";
-        } else if (y === 998 && />\d+ of \d+</.test(html)) { html = D.txt((i - p.from + 1) + " of " + p.n, T.RunHead, "bold tn"); x = T.Margin + 34 * p.n + 14; }
+          for (var j = 0, sq = ""; j < p.n; j += 1) sq += '<div class="sq' + (j <= i - p.from ? " on" : "") + '" style="left:' + q.pitch * j + "px; top:" + (24 - q.size) / 2 + "px" + (q.size < 24 ? "; width:" + q.size + "px; height:" + q.size + "px" : "") + '"></div>';
+          html = '<div style="position:relative; width:' + q.pitch * p.n + 'px; height:24px">' + sq + "</div>";
+        } else if (y === 998 && />\d+ of \d+</.test(html)) { html = D.txt((i - p.from + 1) + " of " + p.n, T.RunHead, "bold tn"); x = T.Margin + q.pitch * p.n + 14; }
         return add.call(S, html, x, y, w);
       };
     }
@@ -3603,8 +3605,9 @@ window.LAB = {"endings": ["decision", "another meeting", "asleep", "e-mail"], "m
         if (!s.sep && !s.bare) S.add('<div class="title mix" style="width:1300px; white-space:nowrap; font-size:50px;">' + s.title + "</div>", T.Margin, 44); /* a separator (C.sep) has its name in the picture */
         s.build(S);
         if (!s.sep && parts.length && parts[partAt(i)].extra) S.add('<div style="transform:translateX(-100%); font:900 28px/1 Inter; color:var(--dlInk); border:4px dashed var(--dlInk); border-radius:12px; padding:9px 16px; white-space:nowrap">Optional</div>', T.Margin + 1728, 104);
-        var a = s.sep ? null : (global.ASIDES || {})[s.title]; /* a link to an optional slide, and the way back (build.py) */
-        if (a) S.add('<a class="aside" href="' + a[0] + '" onclick="location.replace(this.hash); return false;" style="display:inline-block; transform:translateX(-100%); font:700 28px/1 Inter; color:var(--dlInk); background:#fff; border:3px dashed var(--dlInk); border-radius:12px; padding:11px 18px; text-decoration:none; white-space:nowrap">' + a[1] + "</a>", 1522, 984, { in: a[2] || 1 });
+        var a = s.sep ? null : (global.ASIDES || {})[s.title], came = a && parts.length && parts[partAt(i)].extra ? "location.replace(WR.came[parseInt(this.hash.slice(1), 10)] || this.hash)" : "WR.came[" + (i + 1) + "] = location.hash; location.replace(this.hash)"; /* a link to an optional
+          slide, and the way back (build.py) to the click one came from; whoever came by the bar goes back to the slide's last click */
+        if (a) S.add('<a class="aside" href="' + a[0] + '" onclick="' + came + '; return false;" style="display:inline-block; transform:translateX(-100%); font:700 28px/1 Inter; color:var(--dlInk); background:#fff; border:3px dashed var(--dlInk); border-radius:12px; padding:11px 18px; text-decoration:none; white-space:nowrap">' + a[1] + "</a>", 1522, 984, { in: a[2] || 1 });
         var c = S.add(D.txt("", T.RunHead, "med grey tn"), 760, 998), base = S.apply;
         S.apply = function (b, animate, once) { c.el.firstChild.textContent = "click " + Math.max(1, b) + " of " + this.beats; base.call(this, b, animate, once); };
         if (parts.length) foot(S, i);
@@ -3649,7 +3652,7 @@ window.LAB = {"endings": ["decision", "another meeting", "asleep", "e-mail"], "m
     } };
   }
 
-  global.WR = { close: close, INK: INK, GREY: GREY, GHOST: GHOST, PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, lit: lit, ink: ink, oklch: oklch, word: word, fade: fade, move: move, path: path, arrow: arrow, curve: curve, live: live, link: link, mix: mix,
+  global.WR = { came: {}, close: close, INK: INK, GREY: GREY, GHOST: GHOST, PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, lit: lit, ink: ink, oklch: oklch, word: word, fade: fade, move: move, path: path, arrow: arrow, curve: curve, live: live, link: link, mix: mix,
     at2: at2, part: part, say: say, sep: sep, run: run };
 })(window);
 
@@ -5262,7 +5265,7 @@ window.SLIDES.push(WR.sep(9));
 
 </script>
 <script>
-WR.run(window.SLIDES, {"course": "BMAI", "head": "Weekend 2, classification (sketch)", "title": "How does the meeting end: classification with a small network"});
+WR.run(window.SLIDES, {"course": "BMAI", "head": "Weekend 2, classification", "title": "How does the meeting end: classification with a small network"});
 </script>
 </body>
 </html>

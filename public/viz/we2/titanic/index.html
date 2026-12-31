@@ -4963,7 +4963,7 @@ window.SLIDES.push(WR.sep(5));
       [-26, 0, 26].map(function (x) { return D.rect(x - 4, -32, 8, 28, WHITE, { stroke: INK, sw: 2.6 }) + shape("M" + x + ",-55 Q" + (x + 10) + ",-40 " + x + ",-35 Q" + (x - 10) + ",-40 " + x + ",-55 z", "#F4BF4F", 2.4); }).join(""),
     HAT = shape("M-42,8 V36 Q0,60 42,36 V8 z", "#2A333C", 3.4) + shape("M0,-34 L86,0 L0,34 L-86,0 z", "#465361", 3.4) + shape("M0,0 L60,16 V44", "none", 4.5, "#F4BF4F") + shape("M54,42 H66 L69,64 H51 z", "#F4BF4F", 2.4),
     THESIS = shape("M-38,-50 H16 L38,-28 V50 H-38 z", WHITE, 4) + shape("M16,-50 V-28 H38", "none", 4) + [[-24, 4], [-10, 24], [4, 18], [18, 24], [32, 8]].map(function (l) { return D.line(-24, l[0], l[1], l[0], "#9AA7B4", 6); }).join("") + word(0, 76, "thesis_final_v7", 28, { a: "middle" });
-  var T = C.map({ c: 0, x: 500, y: 560, h: 310, r: 17, card: 54, ticks: [-1, 0, 1] }), ORDER = [0, 1, 2, 3, 4, 5, 6].sort(function (a, b) { return END.E[b][0] + END.E[b][1] - END.E[a][0] - END.E[a][1]; }), BX = 1090, U = 3.6, NX = BX + 100 * U + 24, PX = 1730, RY = ORDER.map(function (_, i) { return 298 + 94 * i; });
+  var T = C.map({ c: 0, x: 500, y: 560, h: 310, r: 17, card: 54, ticks: [-1, 0, 1] }), ORDER = [0, 1, 2, 3, 4, 5, 6].sort(function (a, b) { return END.E[b][0] + END.E[b][1] - END.E[a][0] - END.E[a][1]; }), BX = 1090, U = 3.6, NX = BX + 100 * U + 24, PX = 1730, TX = 1720, RY = ORDER.map(function (_, i) { return 298 + 94 * i; });
   var BRIGHT = [ORDER, [1, 2, 3], [3, 0], [1, 5], [0, 4]], RINGS = [[], [3], [3, 0], [1, 5], [0, 4]];
   function lineOf(w) { return RY[ORDER.indexOf(w)]; }
   function climb(a, b, k) { return C.curve([[NX + 94, lineOf(a)], [NX + 182, lineOf(a)], [NX + 182, lineOf(b)], [NX + 94, lineOf(b)]], k, { w: 8, head: 30 }); }
@@ -4986,7 +4986,7 @@ window.SLIDES.push(WR.sep(5));
       }).join("");
       if (d > 0 && e < 1) z += fade(1 - part(e, 0, 0.2), climb(3, 0, part(d, 0.2, 0.7)) + pop(CAKE, PX, (lineOf(3) + lineOf(0)) / 2, 1.15, part(d, 0.55, 0.9)));
       if (e > 0 && f < 1) z += fade(1 - part(f, 0, 0.2), says("Do you?", 5, part(e, 0.2, 0.45)) + says("I do.", 1, part(e, 0.6, 0.85)));
-      if (f > 0) z += pop(THESIS, PX, lineOf(0) - 4, 1, part(f, 0.15, 0.35)) + climb(0, 4, part(f, 0.35, 0.65)) + fade(part(f, 0.6, 0.68), C.move(PX, lineOf(4) - 170 * (1 - Math.pow(part(f, 0.6, 0.85), 2)) - 14 * Math.sin(Math.PI * part(f, 0.85, 1)), HAT, 1));
+      if (f > 0) z += pop(THESIS, TX, lineOf(0) - 4, 1, part(f, 0.15, 0.35)) + climb(0, 4, part(f, 0.35, 0.65)) + fade(part(f, 0.6, 0.68), C.move(TX, lineOf(4) - 170 * (1 - Math.pow(part(f, 0.6, 0.85), 2)) - 14 * Math.sin(Math.PI * part(f, 0.85, 1)), HAT, 1));
       return z;
     }, { dur: { 1: 3000, 2: 2600, 3: 900, 4: 2200, 5: 2400, 6: 2800 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } });
   } });
