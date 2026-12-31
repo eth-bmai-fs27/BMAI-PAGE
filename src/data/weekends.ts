@@ -446,7 +446,21 @@ export const weekends: Weekend[] = [
     summary:
       'Two days on models that work on images. Friday covers convolutional networks and UNets and gets them running in PyTorch; Saturday moves on to diffusion models and CLIP.',
     friday: [
-      { time: '08:15', title: 'Convolutional neural networks', type: 'lecture' },
+      {
+        // One page for 08:15 and 10:00, a sketch in review, copied by cnn/publish.sh of
+        // w3-lecture-material.
+        time: '08:15',
+        title: 'Convolutional neural networks',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Convolutional neural networks',
+            url: viz(3, 'cnn'),
+            description:
+              'How a network reads an image: the image as numbers, a standard network, then filters, the sizes of the tensors and pooling.',
+          },
+        ],
+      },
       { time: '09:00', title: 'Tetris games', type: 'exercise' },
       { time: '10:00', title: 'Convolutional neural networks', type: 'lecture' },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
@@ -467,6 +481,7 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: 'Project intro: Fashion magazine editor', type: 'project' },
     ],
     resources: [],
+    exercises: [],
   },
   {
     id: 'we4',
