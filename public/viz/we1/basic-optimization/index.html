@@ -858,11 +858,13 @@ function startPython() {
 }
 let FETCHED = false;
 function fetchPython() {
-  if (FETCHED || PY.state !== 'idle' || new URLSearchParams(location.search).has('offline')) return;
+  const q = new URLSearchParams(location.search);
+  if (FETCHED || PY.state !== 'idle' || ['offline', 'sheet', 'film'].some(k => q.has(k))) return;
   FETCHED = true;
-  ['pyodide.js', 'pyodide-lock.json', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip'].forEach(name => fetch(PAGE.pyodide + name).then(r => r.arrayBuffer()).catch(() => null));
+  Promise.all(['pyodide.js', 'pyodide-lock.json', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip'].map(name => fetch(PAGE.pyodide + name).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).catch(() => { FETCHED = false; });
 }
-['click', 'keydown'].forEach(what => window.addEventListener(what, fetchPython));
+setTimeout(fetchPython, 2000);
+['click', 'keydown', 'online'].forEach(what => window.addEventListener(what, fetchPython));
 function stopPython() {
   const all = Object.values(PY.wait); PY.worker.terminate(); PY.wait = {}; PY.ready = null; PY.state = 'idle'; startPython();
   all.forEach(f => f(Object.assign({}, EMPTY, { error: 'Stopped: the cell did not come to an end.' })));
