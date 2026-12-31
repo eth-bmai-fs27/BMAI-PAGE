@@ -959,19 +959,19 @@ function tensor(x, y, o = {}) {
 
 const PASS = N.cnn.passport, CASES = PASS.photos, by = (...v) => v.join(' \u00d7 ');
 
-Object.assign(ROLES, { upper: { f: '#cde3de', c: '#0b6e5c', t: '#0b6e5c' }, lower: { f: '#fbd2de', c: '#d63f6f', t: '#b42a5e' }, person: { f: '#d5e5fb', c: '#3a78d6', t: '#1f5fc0' } });
-const DARK = ['one', 'three'];   // dark figures on their full colour, white ones on the others
+Object.assign(ROLES, { upper: { f: '#cfe6e0', c: '#13806e', t: '#0c5f52' }, lower: { f: '#f3cfd1', c: '#9f0015', t: '#86000f' }, person: { f: '#fbf6c0', c: '#ffee00', t: '#665a00', l: '#8f7f00' } });
+const DARK = ['one', 'three', 'person'], edge = who => role(who).l || role(who).c;   // DARK: dark figures on their full colour, white ones on the others
 
 function leaf(x, y, a, rows, o = {}) {
   const r = o.role ? role(o.role) : { f: WHITE, c: INK, t: GREY }, s = o.s == null ? clamp(a * .56, 16, 30) : o.s, m = rows.length, n = rows[0].length, h = o.h || a;
   rows.forEach((q, i) => q.forEach((v, j) => {
-    box(x + j * a, y + i * h, a, h, { f: v > 0 ? r.c : v < 0 ? WHITE : r.f, c: o.role ? r.c : PALE, w: 1, r: 0 });
+    box(x + j * a, y + i * h, a, h, { f: v > 0 ? r.c : v < 0 ? WHITE : r.f, c: o.role ? edge(o.role) : PALE, w: 1, r: 0 });
     if (s) T(x + (j + .5) * a, y + (i + .5) * h + s * .36, num(v), { s, a: 'middle', b: v !== 0, c: v > 0 ? (DARK.includes(o.role) ? INK : WHITE) : r.t });
   }));
-  box(x, y, n * a, m * h, { f: 'none', r: 0, c: r.c, w: 2.5 });
+  box(x, y, n * a, m * h, { f: 'none', r: 0, c: o.role ? edge(o.role) : INK, w: 2.5 });
   return { x, y, a, w: n * a, h: m * h, right: x + n * a, bottom: y + m * h, cx: j => x + (j + .5) * a, cy: i => y + (i + .5) * h };
 }
-const mark = (p, i, j, m, n, who) => [[9, WHITE], [5, role(who).c]].forEach(([w, c]) => box(p.x + j * p.a, p.y + i * p.a, n * p.a, m * p.a, { f: 'none', w, c, r: 2 }));
+const mark = (p, i, j, m, n, who) => [[9, WHITE], [5, edge(who)]].forEach(([w, c]) => box(p.x + j * p.a, p.y + i * p.a, n * p.a, m * p.a, { f: 'none', w, c, r: 2 }));
 function verdict(x, y, ok, s = 26) {
   const c = ok ? ROLES.yhat.t : HOT, k = s / 26;
   if (ok) path([[x, y - 9 * k], [x + 8 * k, y], [x + 22 * k, y - 20 * k]], { c, w: 5 }); else cross(x + 11 * k, y - 9 * k, 9 * k, { c });
@@ -1253,7 +1253,7 @@ part('cnn', [
     say(['A number of layer 1 sees 3 \u00d7 3 pixels: enough for one part.', 'A number of layer 2 reads 3 \u00d7 3 numbers of layer 1. So it sees 5 \u00d7 5 pixels, but not the whole person.', 'With a third layer a number sees 7 \u00d7 7 pixels: the whole person.'][c - 1]);
     SHOP.sees.slice(0, c).forEach((v, k) => {
       const at = (7 - v) / 2, y = p.y + at * a + 26; mark(p, at, at, v, v, who[k]);
-      line(p.right - at * a, y, 690, y, { c: role(who[k]).c }); T(704, y + 9, `layer ${k + 1}: ${by(v, v)} pixels`, { s: 28, b: true, c: role(who[k]).t });
+      line(p.right - at * a, y, 690, y, { c: edge(who[k]) }); T(704, y + 9, `layer ${k + 1}: ${by(v, v)} pixels`, { s: 28, b: true, c: role(who[k]).t });
     });
   } },
 
