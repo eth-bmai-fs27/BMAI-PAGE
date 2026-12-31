@@ -351,21 +351,27 @@ export const weekends: Weekend[] = [
       },
     ],
     saturday: [
-      { time: '08:15', title: 'Agents', type: 'lecture' },
-      // Two exercises in one hour, as in the spreadsheet; the site writes the first "CX".
       {
-        time: '09:00',
-        title: 'RAG / CX Agents',
-        type: 'exercise',
+        time: '08:15',
+        title: 'Agents',
+        type: 'lecture',
         links: [
           {
             label: 'The stolen recipe: a game about AI agents',
             url: viz(2, 'stolen-recipe'),
             description:
-              'A robot spy looks for a fondue recipe in a hotel. Play the spy yourself, then write the briefing with which the robot finds the recipe, on this night and on another one.',
+              'A robot spy looks for a stolen fondue recipe in a hotel. Play the spy yourself, then watch a language model do it: a narrator tells it what happens and carries out what it decides.',
+          },
+          {
+            label: 'Inside the robot: what an AI agent is',
+            url: viz(2, 'inside-the-robot'),
+            description:
+              'We open the robot spy of the game. Inside are a language model, which reads a text and writes a text, and a program, which looks, asks and acts. Then the same agent with mail and calendar, and its ten lines of code. One click at a time.',
           },
         ],
       },
+      // Two exercises in one hour, as in the spreadsheet; the site writes the first "CX".
+      { time: '09:00', title: 'RAG / CX Agents', type: 'exercise' },
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       { time: '10:30', title: 'Guest lecture: Christophe Makni', type: 'lecture' },
       { time: '11:00', title: 'Guest lecture continues', type: 'lecture' },
@@ -415,6 +421,16 @@ export const weekends: Weekend[] = [
         url: colab('w2-cx-public', 'shell-game/shell_game.ipynb'),
         level: 'easy',
         rank: 4,
+      },
+      {
+        day: 'saturday',
+        time: '09:00',
+        title: 'The stolen recipe: build an agent',
+        summary:
+          'Build the robot spy of the game with a small language model, three tasks: write the four steps of its loop, take something away and look at what the robot does, write a mission of your own.',
+        url: colab('w2-cx-public', 'stolen-recipe/stolen_recipe.ipynb'),
+        level: 'easy',
+        rank: 5,
       },
     ],
   },
