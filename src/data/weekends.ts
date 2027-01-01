@@ -525,6 +525,12 @@ export const weekends: Weekend[] = [
             description:
               'For two people with two laptops: one sees five pictures and describes them in words, the other finds them among all the pictures of the set. The time is the score.',
           },
+          {
+            label: 'Sunrise Machine',
+            url: exercise(4, 'manifold-games/sunrise-machine/index.html'),
+            description:
+              'A VAE trained on synthetic sunrises, in the browser: walk through its code space, decode sunrises live and play Find the Sunrise.',
+          },
         ],
       },
       { time: '10:15', title: 'Conditional VAEs and age progression', type: 'lecture' },
@@ -551,7 +557,32 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: '', type: 'tba' },
     ],
     resources: [],
-    exercises: [],
+    exercises: [
+      // Linked, not copied, from w4-cx-public. A solution lies beside its exercise, listed in
+      // that repository's SOLUTIONS.md, and is never linked here.
+      {
+        day: 'friday',
+        time: '09:45',
+        title: 'Pufferfish autoencoder',
+        summary: 'Three gaps: squeeze a picture of a fish into three numbers and back, then move the numbers with sliders.',
+        url: colab('w4-cx-public', 'pufferfish-autoencoder/pufferfish_autoencoder.ipynb'),
+        level: 'easy',
+        rank: 1,
+        reference: {
+          label: 'Ice cream sales',
+          url: colab('w4-cx-public', 'pufferfish-autoencoder/pytorch_example.ipynb'),
+        },
+      },
+      {
+        day: 'friday',
+        time: '09:45',
+        title: 'Pufferfish VAE, after the exercise',
+        summary:
+          "Open it once the pufferfish exercise is done, since its code holds that exercise's answers: the same fish as a variational autoencoder, whose three sliders, in most runs, each do one thing: move a fish sideways, move it up and down, or puff it up.",
+        url: colab('w4-cx-public', 'pufferfish-vae/pufferfish_vae.ipynb'),
+        demo: true,
+      },
+    ],
   },
 ];
 
