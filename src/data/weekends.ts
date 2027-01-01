@@ -619,6 +619,14 @@ export const weekends: Weekend[] = [
         url: colab('w4-cx-public', 'pufferfish-vae/pufferfish_vae.ipynb'),
         demo: true,
       },
+      {
+        day: 'friday',
+        time: '10:15',
+        title: 'Apples and oranges',
+        summary: 'Run it, flip the label of a fruit, and see whether an apple turns into an orange.',
+        url: colab('w4-cx-public', 'apple-orange-autoencoder/apple_orange_autoencoder.ipynb'),
+        demo: true,
+      },
     ],
   },
 ];

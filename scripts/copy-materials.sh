@@ -48,6 +48,7 @@ w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-c
 w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 w3-lecture-material  diffusion/index.html                                   BMAI-PAGE     public/viz/we3/diffusion/index.html
 w3-lecture-material  unet/index.html                                        BMAI-PAGE     public/viz/we3/unet/index.html
+w4-cx-private        apple-orange-autoencoder/apple_orange_autoencoder.ipynb w4-cx-public  apple-orange-autoencoder/apple_orange_autoencoder.ipynb
 w4-cx-private        manifold-games/manifold-explorer                       BMAI-PAGE     public/exercises/we4/manifold-games/manifold-explorer
 w4-cx-private        manifold-games/sunrise-machine                         BMAI-PAGE     public/exercises/we4/manifold-games/sunrise-machine
 w4-cx-private        pufferfish-autoencoder/pufferfish_autoencoder.ipynb    w4-cx-public  pufferfish-autoencoder/pufferfish_autoencoder.ipynb
