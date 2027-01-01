@@ -467,7 +467,21 @@ export const weekends: Weekend[] = [
       { time: '11:00', title: 'CNNs in PyTorch', type: 'exercise' },
       { time: '12:00', title: 'Lab session', type: 'lab' },
       { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
-      { time: '14:00', title: 'UNets', type: 'lecture' },
+      {
+        // One page for 14:00 and 16:00, a sketch in review, copied by unet/publish.sh of
+        // w3-lecture-material.
+        time: '14:00',
+        title: 'UNets',
+        type: 'lecture',
+        links: [
+          {
+            label: 'UNets',
+            url: viz(3, 'unet'),
+            description:
+              'A video call hides the messy room behind Anna. A small UNet with 48 parameters learns which pixels are hers: segmentation, the network, its loss and its training.',
+          },
+        ],
+      },
       { time: '14:30', title: 'UNets', type: 'exercise' },
       { time: '15:30', title: 'Coffee break at Polysnack, until 16:00', type: 'break' },
       { time: '16:00', title: 'UNets', type: 'lecture' },
