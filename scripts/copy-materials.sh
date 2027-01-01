@@ -47,6 +47,7 @@ w2-lecture-material  training-llms/notebook/weather_robot.ipynb             w2-c
 w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-cx-public  weather-robot/weather_robot_solutions.ipynb
 w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 w3-lecture-material  unet/index.html                                        BMAI-PAGE     public/viz/we3/unet/index.html
+w4-lecture-material  vae/yogurt-cups                                        BMAI-PAGE     public/viz/we4/yogurt-cups
 '
 
 cd "$(dirname "$0")/../.."

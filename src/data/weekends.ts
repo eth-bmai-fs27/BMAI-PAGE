@@ -500,7 +500,19 @@ export const weekends: Weekend[] = [
       { time: '08:15', title: 'Manifolds', type: 'lecture' },
       { time: '08:45', title: 'Predicting from a photo', type: 'exercise' },
       { time: '09:15', title: 'Manifold games', type: 'exercise' },
-      { time: '09:45', title: 'Variational autoencoders', type: 'lecture' },
+      {
+        time: '09:45',
+        title: 'Variational autoencoders',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Yogurt cup game',
+            url: viz(4, 'yogurt-cups'),
+            description:
+              'For two people with two laptops: one sees five pictures and describes them in words, the other finds them among all the pictures of the set. The time is the score.',
+          },
+        ],
+      },
       { time: '10:15', title: 'Conditional VAEs and age progression', type: 'lecture' },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
       { time: '11:00', title: 'Stable diffusion', type: 'lecture' },
