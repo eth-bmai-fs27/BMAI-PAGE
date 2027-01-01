@@ -637,7 +637,7 @@ part('problem', [{
   },
 }, {
   title: 'What the button has to know', clicks: 4, play: { 4: [18, 90] }, draw(c, s, f) {
-    say(['The beach is a photo. Anna has to stand in front of it.', 'So for every pixel of the camera the programme has to know: is this Anna, or is this the room?', 'The answers make a picture of their own: 1 where Anna is, 0 everywhere else.', 'Where there is a 1, the pixel of the camera stays. Where there is a 0, the beach goes in.'][c - 1]);
+    say(['The beach is a photo. Anna has to stand in front of it.', 'So for every pixel of the camera the program has to know: is this Anna, or is this the room?', 'The answers make a picture of their own: 1 where Anna is, 0 everywhere else.', 'Where there is a 1, the pixel of the camera stays. Where there is a 0, the beach goes in.'][c - 1]);
     const p = scene(40, 140, 345, ROOM), q = scene(40, 445, 345, {}, { beach: true }); T(40, 396, 'what the camera sees', { s: 20 }); T(40, 701, 'the beach', { s: 20 });
     if (c === 2) [[9.6, 2.4, 'Anna', [470, 200]], [11.4, 4.6, 'the room', [470, 290]]].forEach(([i, j, str, [x, y]]) => { const to = [p.x + i * p.a, p.y + j * p.a]; line(to[0], to[1], x - 8, y - 7, { c: HOT, w: 2.5 }); dot(...to, { r: 7, f: HOT }); T(x, y, str, { s: 22, b: true }); });
     if (c > 2) { const m = scene(462, 292, 345, ROOM, { paint: true }); T(m.cx(8.5), m.cy(5.6), '1', { s: 44, a: 'middle', b: true, c: WHITE }); T(m.cx(3.5), m.cy(4.3), '0', { s: 44, a: 'middle', b: true }); T(462, 548, 'the answers', { s: 20 }); }
@@ -1558,7 +1558,7 @@ part('training', [
     T(532, 232, 'the average prediction for a pixel of', { s: 18, b: true }); ['Anna', 'the laundry', 'the lamp', 'the wall'].forEach((str, i) => { const x = 532 + 84 * i; T(x + 38, 262, str, { s: 16, a: 'middle' }); cell(x, 272, 76, 44, mean[i] < .005 ? '0' : fix(mean[i], 2), { s: 24, f: tone(Object.assign({}, role('yhat'), { f: WHITE }), mean[i])[0], c: tone(Object.assign({}, role('yhat'), { f: WHITE }), mean[i])[1], role: 'yhat' }); });
     if (c === 4) { T(532, 400, 'The steepest of the 48 @nabla:', { s: 20 }); [[532, LEARN.flat.start, 'at the start'], [532 + 168, LEARN.flat.still, 'update 500 to 1,500']].forEach(([x, w, str]) => { cell(x, 414, 76, 44, w, { s: 24, f: INK, c: WHITE, role: 'plain' }); T(x, 482, str, { s: 18 }); }); T(532, 514, 'Flat ground, so every step is tiny.', { s: 20 }); }
     if (c === 5) box(q.f[1].x - 3, q.f[1].y - 3, q.f[1].w + 6, q.f[1].h + 6, { f: 'none', c: HOT, w: 4, r: 6 });
-    if (c === 6) T(532, 404, 'To be honest: we tried 693 random starts. 40 of them learned it this well, and this is one of the 40.', { s: 20, w: 320 });
+    if (c === 6) T(532, 404, 'To be honest: we rolled about 81,000 starts, trained 693 of them, and 40 learned it this well. This is one of the 40.', { s: 20, w: 320 });
   } },
 
   { title: 'What has filter 2 found?', clicks: 6, play: { 2: [10, 110] }, draw(c, s, f) {
