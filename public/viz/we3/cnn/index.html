@@ -1362,6 +1362,7 @@ function cubes(x, y, u, [m, n, k], o = {}) {
     path([[X, Y], [X + ux, Y + uy], [R + ux, Y + uy], [R, Y]], p); path([[R, Y], [R + ux, Y + uy], [R + ux, Y + h + uy], [R, Y + h]], p);
     range(n - 1).forEach(j => line(X + (j + 1) * u, Y, X + (j + 1) * u + ux, Y + uy, thin)); range(m - 1).forEach(j => line(R, Y + (j + 1) * u, R + ux, Y + (j + 1) * u + uy, thin));
     if (o.roles && u > 18) T(R + ux / 2, Y + (h + uy) / 2 + 5.6, String(i + 1), { s: 16, b: true, a: 'middle', c: r.t });
+    if (o.marks) T(R + ux / 2, Y + (h + uy) / 2 + 6, o.marks[i], { s: 17, b: true, a: 'middle', c: TONES[i] });
   });
   box(x, y, w, h, { f: f.f, c: f.c, r: 0, w: 1.8 });
   range(m - 1).forEach(i => line(x, y + (i + 1) * u, x + w, y + (i + 1) * u, { c: f.c, w: .8 })); range(n - 1).forEach(j => line(x + (j + 1) * u, y, x + (j + 1) * u, y + h, { c: f.c, w: .8 }));
@@ -1372,6 +1373,21 @@ function measured(t, [m, n, k]) {
   rise(t.y, t.bottom, t.x - 20, String(m), { left: true }); span(t.x, t.x + t.w, t.bottom + 18, String(n));
   slant(t.x + t.w + 10, t.bottom + 8, t.right + 10, t.bottom + t.top - t.y + 8, many(k, 'channel'));
 }
+
+function spread(at, u, n, o = {}) {
+  const e = 3 * u, r = o.role || 'one', c = role(r).c;
+  range(Math.max(n, o.of || 0)).reverse().forEach(k => {
+    if (o.under) o.under(k);
+    if (k + 1 < n) { const [x, y] = at(k), [X, Y] = at(k + 1); [[0, 0], [e, 0], [0, e], [e, e]].forEach(([a, b]) => line(x + a, y + b, X + a, Y + b, { c, w: 2 })); }
+    if (k < n) cubes(...at(k), u, [3, 3, 0], { role: r });
+  });
+}
+function hollow(x, y, a, [dx, dy], s) {
+  const d = { c: GREY, d: '8 7', w: 2 }, R = x + a, B = y + a;
+  box(x, y, a, a, Object.assign({ f: 'none', r: 0 }, d)); path([[x, y], [x + dx, y + dy], [R + dx, y + dy], [R, y]], d); path([[R, B], [R + dx, B + dy], [R + dx, y + dy]], d);
+  T(x + a / 2, y + a / 2 + .35 * s, '?', { s, b: true, a: 'middle', c: GREY });
+}
+const gone = (g, n) => { const t = (g - 1) / (n - 1); return t * t * (3 - 2 * t); }, between = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
 
 const TINTS = {};
 function channel(k) {
@@ -1388,7 +1404,8 @@ function sheets(x, y, u, n, sheet, o) {
   if (n > 1) slant(x + a + 10, y + a + 8, x + a + 10 + (n - 1) * o.dx, y + a + 8 + (n - 1) * o.dy, many(n, 'channel')); else T(x + a + 14, y + a + 6, '1 channel', { s: 22 });
 }
 const parrot = (x, y, u, o) => sheets(x, y, u, 3, (k, X, Y) => { photo(X, Y, 32 * u, { n: 32, sheet: k, c: TONES[k] }); tag(X + 32 * u, Y, LETTERS[k], TONES[k]); }, o);
-const made = (x, y, u, n, o) => sheets(x, y, u, n, (k, X, Y) => { const c = role(FILTERS[k]); image(X, Y, 32 * u, channel(k), { c: c.c }); tag(X + 32 * u, Y, String(k + 1), c.t); }, o);
+const YET = [222, 227, 231];
+const made = (x, y, u, n, o) => sheets(x, y, u, n, (k, X, Y) => { const c = role(FILTERS[k]), v = channel(k), [i, j] = o.upTo || [32, 0]; image(X, Y, 32 * u, v.map((q, a) => q.map((z, b) => a < i || a === i && b <= j ? z : YET)), { c: c.c }); tag(X + 32 * u, Y, String(k + 1), c.t); }, o);
 const sizeAt = (x, v, o) => T(x, 640, v, Object.assign({ s: 30, b: true, a: 'middle' }, o));
 
 const PULL = { dx: 62, dy: -36 };
@@ -1417,7 +1434,11 @@ function sizeOf(cx, v, q) {
 }
 function partners(x, y, rows) {
   const n = Math.max(...rows.map(r => Math.ceil(r[1]))), show = Math.min(5, n);
-  rows.forEach(([name, m, of], i) => { const Y = y + 36 * i; T(x, Y + 19, name, { s: 20 }); range(show).forEach(k => box(x + 68 + 31 * k, Y, 25, 25, k < m ? { role: of(k), r: 0 } : { f: 'none', c: HOT, w: 2.5, d: '6 5', r: 0 })); });
+  rows.forEach(([name, m, of, one], i) => {
+    const Y = y + 36 * i, X = k => x + 68 + 31 * k; T(x, Y + 19, name, { s: 20 });
+    range(show).forEach(k => { if (k >= m) box(X(k), Y, 25, 25, { f: 'none', c: HOT, w: 2.5, d: '6 5', r: 0 }); else if (one) box(X(k) - 3, Y, 31, 25, { role: of(k), r: 0, w: 1 }); else box(X(k), Y, 25, 25, { role: of(k), r: 0 }); });
+    if (one) box(X(0) - 3, Y, 31 * Math.min(m, show), 25, { f: 'none', c: role(of(0)).c, w: 3, r: 0 });
+  });
   if (n > show) T(x + 72 + 31 * show, y + 38, '...', { s: 26 });
 }
 function would(id, right, words, rows) {
@@ -1438,12 +1459,12 @@ function exercise(no, q, o) {
     say(c < 2 ? o.say : c < 5 ? 'What is the size of the output?' : `${o.words[0]} filters make ${o.words[1]} channels. Height and width stay.`);
     named(0, 'input', o.from); put(0, q.input); sizeOf(AT[0], q.input);
     named(1, many(n, 'filter')); filterBox(n, k, o.deep || c > 1, c > 1); sizeOf(AT[1], [3, 3, c > 1 ? k : null], c < 2 && [2, id + 'f', k]);
-    if (c < 2) { would(id + 'f', k, t => `That would fit an input with ${many(t, 'channel')}.`, t => [['input', k, blue], ['filter', t, () => 'one']]); return; }
+    if (c < 2) { would(id + 'f', k, t => `That would fit an input with ${many(t, 'channel')}.`, t => [['input', k, blue, true], ['filter', t, () => 'one', true]]); return; }
     named(2, 'output'); sizeOf(AT[2], [H, W, n].map((v, i) => c > i + 2 ? v : null), c < 5 && [c - 2, id + 'hwc'[c - 2], [H, W, n][c - 2]]);
     if (c === 5) { put(2, q.output, { roles: FILTERS }); return; }
     unknown(2);
     if (c < 4) would(id + 'hw'[c - 2], [H, W][c - 2], t => `That would fit an input of ${['height', 'width'][c - 2]} ${num(t)}.`);
-    else would(id + 'c', n, t => `That would take ${many(t, 'filter')}.`, t => [['filters', n, own], ['output', t, i => i < n ? own(i) : 'calc']]);
+    else would(id + 'c', n, t => `That would take ${many(t, 'filter')}.`, t => [['filters', n, own], ['output', t, i => i < n ? own(i) : 'calc', true]]);
   } };
 }
 
@@ -1457,51 +1478,63 @@ function written(cx, y, v, lit, word) {
 }
 
 part('tensors', [
+  { title: 'We build the network for the parrots', clicks: 3, draw(c) {
+    say(['A camera in the rainforest takes photos. A network shall find those with a parrot.', 'We build it layer after layer. The output of one layer is the input of the next.',
+      'Every layer has to fit its input, or the network does not run. So we need the size of every output.'][c - 1]);
+    const w = 130, Y = k => 148 + 150 * k, X = 246, W = 780, m = Y(1) + w / 2, boxes = [270, 630], out = [440, 800];
+    [[null, 1], ['monkey', 0], ['flower', 0]].forEach(([of, v], k) => {
+      const y = Y(k) + w / 2; photo(50, Y(k), w, { of }); arrow([[190, y], [X - 8, y]]); arrow([[X + W + 10, y], [X + W + 52, y]]);
+      T(X + W + 66, y + 12, String(v), { s: 36, b: true }); T(X + W + 98, y + 9, v ? 'parrot' : 'no parrot', { s: 22 });
+    });
+    box(X, 126, W, 474, { f: 'none', c: GREY, r: 10 }); T(X + 20, 158, 'network', { s: 22, b: true });
+    if (c < 2) { T(X + W / 2, m + 40, '?', { s: 110, b: true, a: 'middle', c: GREY }); return; }
+    boxes.forEach((x, k) => { box(x, m - 130, 120, 260, { f: 'none', c: INK, r: 8 }); T(x + 60, m + 8, 'layer ' + (k + 1), { s: 22, b: true, a: 'middle' }); arrow([[x + 130, m], [x + 166, m]]); });
+    out.forEach((x, k) => { hollow(x, m - 30, 100, [56, -36], 60); T(x + 78, m - 84, 'output', { s: 22, a: 'middle' }); arrow([[x + 152, m], [x + 182, m]]); });
+    T(1000, m + 6, '...', { s: 30, b: true, a: 'middle' });
+    if (c < 3) return;
+    T(115, 628, by(...FORM.picture.input), { s: 24, b: true, a: 'middle' });
+    boxes.forEach((x, k) => { T(x + 60, m + 54, 'made for', { s: 18, a: 'middle' }); T(x + 60, m + 78, `${k ? '?' : FORM.picture.input[2]} channels`, { s: 18, b: true, a: 'middle', c: k ? HOT : INK }); }); out.forEach(x => T(x + 60, m + 112, by('?', '?', '?'), { s: 24, b: true, a: 'middle', c: HOT }));
+  } },
   { title: 'What is the size of the output?', clicks: 3, draw(c) {
-    say(['The parrot is a tensor.', 'It goes into a layer, here with three filters.', 'A new tensor comes out. How high, how wide, how many channels?'][c - 1]);
+    say(['The parrot is a tensor.', 'It goes into the first layer, here with three filters.', 'A new tensor comes out. How high, how wide, how many channels?'][c - 1]);
     oneLayer(c > 1 ? 3 : 0, { top: 214 }); T(258, 672, 'height \u00d7 width \u00d7 channels', { s: 18, a: 'middle', c: GREY });
     if (c < 3) return;
-    arrow([[696, 370], [768, 370]]); const x = 830, y = 320, a = 192, d = { c: GREY, d: '8 7', w: 2, z: true };
-    path([[x, y], [x + a, y], [x + a, y + a], [x, y + a]], d); path([[x, y], [x + 124, y - 72], [x + 124 + a, y - 72], [x + a, y]], d); path([[x + a, y + a], [x + a + 124, y + a - 72], [x + a + 124, y - 72]], { c: GREY, d: '8 7', w: 2 });
-    T(x + a / 2, y + a / 2 + 38, '?', { s: 110, b: true, a: 'middle', c: GREY }); T(984, 226, 'output', { s: 22, b: true, a: 'middle' }); sizeAt(984, by('?', '?', '?'));
+    arrow([[696, 370], [768, 370]]); hollow(830, 320, 192, [124, -72], 110); T(984, 226, 'output', { s: 22, b: true, a: 'middle' }); sizeAt(984, by('?', '?', '?'));
   } },
-  { title: 'One filter makes one channel', clicks: 4, draw(c) {
-    say(['A filter is a tensor too. This one has the size 3 x 3 x 3.', 'It lies on all three channels at the same time.', 'At every place it makes one number.', 'All places together make one channel.'][c - 1]);
-    const u = 7, o = { dx: 70, dy: -40 }, x = 104, y = 320, [r, s] = FORM.picture.place, one = role('one'), put = (k, X, Y) => [X + (s - 1) * u + k * o.dx, Y + (r - 1) * u + k * o.dy];
+  { title: 'One filter makes one channel', clicks: 4, play: { 2: [16, 80], 4: [42, 60] }, draw(c, slide, g) {
+    say(['A filter is a tensor too. This one has the size 3 x 3 x 3.', 'This one filter lies on all three channels at the same time: its first channel on R, its second on G, its third on B.', 'At every place it makes one number.', 'Row after row: all places together make one channel.'][c - 1]);
+    const u = 7, o = { dx: 70, dy: -40 }, x = 104, y = 320, one = role('one'), n = FORM.picture.input[0];
+    const [r, s] = c < 4 ? FORM.picture.place : g < 13 ? [Math.floor((g - 1) / 4), 8 * ((g - 1) % 4) + 7] : [Math.min(g - 10, n - 1), n - 1], on = k => [x + (s - 1) * u + k * o.dx, y + (r - 1) * u + k * o.dy];
     parrot(x, y, u, o); T(286, 226, 'input', { s: 22, b: true, a: 'middle' }); sizeAt(286, by(...FORM.picture.input));
-    const f = cubes(586, 350, 30, [3, 3, 3], { role: 'one' }); measured(f, [3, 3, 3]); T(622, 286, 'filter 1', { s: 22, b: true, a: 'middle' }); T(622, 262, '(drawn larger)', { s: 18, a: 'middle', c: GREY });
-    if (c > 1) {
-      const p = range(3).map(k => put(k, x, y)), e = 3 * u;
-      [[0, 0], [e, 0], [0, e], [e, e]].forEach(([a, b]) => line(p[0][0] + a, p[0][1] + b, p[2][0] + a, p[2][1] + b, { c: one.c, w: 2 }));
-      p.slice().reverse().forEach(([X, Y]) => cubes(X, Y, u, [3, 3, 0], { role: 'one' }));
-    }
-    if (c === 3) { box(930, y, 32 * u, 32 * u, { c: one.c, r: 0 }); rise(y, y + 32 * u, 910, '32', { left: true }); span(930, 930 + 32 * u, y + 32 * u + 18, '32'); }
-    if (c === 4) made(930, y, u, 1, o);
+    const f = cubes(586, 350, 30, [3, 3, 3], { role: 'one', marks: LETTERS }); measured(f, [3, 3, 3]); T(622, 286, 'filter 1', { s: 22, b: true, a: 'middle' }); T(622, 262, '(drawn larger)', { s: 18, a: 'middle', c: GREY });
+    if (c > 1 && !(c === 4 && g === 42)) { const t = c === 2 ? gone(g, 16) : 1; spread(k => between([586 + 30 * k * BACK[0], 350 + 30 * k * BACK[1]], on(k), t), 30 + (u - 30) * t, 3); }
+    if (c === 3) { box(930, y, 32 * u, 32 * u, { f: `rgb(${YET})`, c: one.c, r: 0 }); rise(y, y + 32 * u, 910, '32', { left: true }); span(930, 930 + 32 * u, y + 32 * u + 18, '32'); }
+    if (c === 4) made(930, y, u, 1, Object.assign({ upTo: [r, s] }, o));
     if (c > 2) { T(1042, 304, 'output', { s: 22, b: true, a: 'middle' }); sizeAt(1042, by(...FORM.picture.output.slice(0, 2), 1)); }
     if (c === 3) {
       const X = 930 + s * u, Y = y + r * u; box(X, Y, u, u, { f: one.c, c: one.c, r: 0, w: 1 }); ring(X, Y, u, u); fly(762, 372, X - 12, Y);
-      note(560, 520, 300, 'Its 27 numbers meet 27 numbers of the picture. Multiply in pairs, add up: one number.');
+      note(560, 520, 300, 'Its 27 numbers meet 27 numbers of the photo. Multiply in pairs, add up all of them, then @b and ReLU: one number.');
     }
     if (c === 4) T(1042, 672, 'the stronger the colour, the larger the number', { s: 18, a: 'middle', c: GREY });
   } },
-  { title: 'Which filter fits the picture?', clicks: 4, draw(c) {
-    say(['The picture at one place: 3 x 3 x 3 numbers. Each needs a partner in the filter.', 'Two channels are too few.', 'Four channels are too many.', 'Three channels fit: as many as the picture has.'][c - 1]);
-    const u = 26, e = 3 * u, X = k => 480 + 112 * k, Y = i => 160 + 134 * i, [r, s] = FORM.picture.place, cut = pixels(32).slice(r - 1, r + 2).map(q => q.slice(s - 1, s + 2));
-    const none = (x, y) => box(x, y, e, e, { f: 'none', c: HOT, w: 3, d: '8 6', r: 0 });
-    range(3).forEach(k => { image(X(k), Y(0), e, cut, { sheet: k, lines: true, c: TONES[k] }); T(X(k) + e / 2, Y(0) - 12, COLOURS[k], { s: 20, b: true, a: 'middle', c: TONES[k] }); });
-    T(60, Y(0) + 34, 'the picture', { s: 22, b: true }); T(60, Y(0) + 64, 'at one place', { s: 22 }); T(222, Y(0) + 50, by(3, 3, 3), { s: 26, b: true });
-    [2, 4, 3].forEach((n, i) => {
-      const y = Y(i + 1), [x0, y0] = middle(130, y + e / 2, 18, [3, 3, 4]);
-      T(60, y + e / 2 + 9, 'ABC'[i], { s: 26, b: true }); cubes(x0 + 10, y0, 18, [3, 3, n], { role: 'one' }); T(222, y + e / 2 + 9, by(3, 3, n), { s: 26, b: true });
-      if (c < i + 2) return;
-      range(n).forEach(k => cubes(X(k), y, u, [3, 3, 0], { role: 'one' })); if (n < 3) none(X(2), y);
-      if (n === 3) path([[930, y + 40], [946, y + 58], [978, y + 18]], { w: 6, c: '#169a83' }); else cross(954, y + 40, 15);
-      T(1000, y + 34, ['The blue numbers have no partner.', 'The fourth channel has no partner.', 'Every number has its partner.'][i], { s: 22, w: 230 });
+  { title: 'Which filter fits the photo?', clicks: 4, play: { 2: [14, 70], 3: [14, 70], 4: [14, 70] }, draw(c, slide, g) {
+    say(['A filter lies on all channels of the photo at the same time. Every number needs a partner.', 'Two channels are too few.', 'Four channels are too many.', 'Three channels fit: as many as the photo has.'][c - 1]);
+    const u = 28, e = 3 * u, D = [78, -51], [r, s] = FORM.picture.place, cut = pixels(32).slice(r - 1, r + 2).map(q => q.slice(s - 1, s + 2));
+    T(50, 246, 'three filters', { s: 22, b: true }); T(50, 462, 'the photo', { s: 22, b: true }); T(50, 492, 'at one place', { s: 22 }); T(50, 530, by(3, 3, 3), { s: 26, b: true });
+    [[2, 262], [4, 582], [3, 980]].forEach(([n, x], i) => {
+      const y = 498, top = 220, sheet = k => [x + k * D[0], y + k * D[1]], now = c === i + 2, t = now ? gone(g, 14) : 1, gap = ([X, Y]) => box(X, Y, e, e, { f: 'none', c: HOT, w: 3, d: '8 6', r: 0 });
+      T(x - 8, 142, 'filter ' + 'ABC'[i], { s: 24, b: true }); T(x + 92, 142, by(3, 3, n), { s: 24 }); cubes(x, top, u, [3, 3, n], { role: 'one' });
+      const at = k => between([x + k * u * BACK[0], top + k * u * BACK[1]], [sheet(k)[0] - D[0] / 2, sheet(k)[1] - D[1] / 2], t), landed = c > i + 1 && t === 1;
+      spread(at, u, c > i + 1 ? n : 0, { of: Math.max(n, 3), under: k => {
+        if (k < 3) { image(...sheet(k), e, cut, { sheet: k, lines: true, c: TONES[k] }); tag(sheet(k)[0] + e, sheet(k)[1], LETTERS[k], TONES[k]); if (landed && k >= n) gap(at(k)); } else if (landed) gap(sheet(k));
+      } });
+      if (!landed) return;
+      if (n === 3) path([[x - 36, 652], [x - 22, 668], [x + 6, 634]], { w: 6, c: '#169a83' }); else cross(x - 16, 650, 13);
+      T(x + 20, 646, ['The blue numbers have no partner.', 'The fourth channel has no partner.', 'Every number has its partner.'][i], { s: 22, w: 230 });
     });
-    if (c > 2) none(X(3), Y(0));
   } },
-  { title: 'Height and width stay', clicks: 5, draw(c) {
-    const S = FORM.small, u = 54, x = 160, y = 250, X = 880, m = S.x.length, n = S.x[0].length, now = c < 4 ? [0, 0] : c < 5 ? [0, 1] : [m - 1, n - 1], at = (i, j) => i < 0 || j < 0 || i >= m || j >= n ? 0 : S.x[i][j];
+  { title: 'Height and width stay', clicks: 5, play: { 5: [18, 170] }, draw(c, slide, g) {
+    const S = FORM.small, u = 54, x = 160, y = 250, X = 880, m = S.x.length, n = S.x[0].length, stop = c < 4 ? 0 : c < 5 ? 1 : 1 + g, now = [Math.floor(stop / n), stop % n], at = (i, j) => i < 0 || j < 0 || i >= m || j >= n ? 0 : S.x[i][j];
     say(['The middle of the filter stops at every number. At the corner it hangs over the edge.', 'A frame of zeros helps, one number wide: padding 1.', 'Now the first stop gives a number.', 'The next stop is one number further: step size 1, also called stride.', `A stop at every number: ${by(m, n)} numbers go in, ${by(S.y.length, S.y[0].length)} come out.`][c - 1]);
     if (c > 1) range(m + 2).forEach(i => range(n + 2).forEach(j => { if (i && j && i <= m && j <= n) return; cell(x + (j - 1) * u, y + (i - 1) * u, u, u, 0, { pale: true }); }));
     grid(x, y, S.x, { cw: u, ch: u, role: 'data' });
@@ -1513,7 +1546,7 @@ part('tensors', [
     if (c === 4) arrow([[x + u / 2 - 4, y - u - 18], [x + 1.5 * u + 4, y - u - 18]], { c: HOT, w: 3 });
     if (c < 3) return;
     T(X + n * u / 2, 152, 'output', { s: 22, b: true, a: 'middle' });
-    range(m).forEach(a => range(n).forEach(b => { const done = c === 5 || a === 0 && b < c - 2; cell(X + b * u, y + a * u, u, u, done ? S.y[a][b] : null, { role: 'one', f: done ? null : WHITE }); }));
+    range(m).forEach(a => range(n).forEach(b => { const done = a * n + b <= stop; cell(X + b * u, y + a * u, u, u, done ? S.y[a][b] : null, { role: 'one', f: done ? null : WHITE }); }));
     ring(X + j * u, y + i * u, u, u);
     const seen = range(9).map(k => [at(i - 1 + Math.floor(k / 3), j - 1 + k % 3), S.filter[Math.floor(k / 3)][k % 3]]).filter(q => q[1]).map(q => q[0]);
     if (c < 5) { T(684, y + 246, 'the numbers under its ones:', { s: 18, a: 'middle', c: GREY }); T(684, y + 280, seen.join(' + ') + ' = ' + S.y[i][j], { s: 26, a: 'middle' }); }
@@ -1524,7 +1557,7 @@ part('tensors', [
     oneLayer(c, { deep: true, room: 4 }); arrow([[696, 370], [744, 370]]); made(812, 320, 6, c, PULL); T(984, 192, 'output', { s: 22, b: true, a: 'middle' }); sizeAt(984, by(...FORM.picture.output.slice(0, 2), c));
     T(598, 640, (c > 1 ? 'each ' : '') + by(...FORM.picture.filter), { s: 22, a: 'middle' }); T(598, 666, '(drawn larger)', { s: 18, a: 'middle', c: GREY });
   } },
-  exercise(1, FORM.layers[0], { say: 'A layer has two filters. What is the size of one filter?', words: ['Two', 'two'], deep: true, from: 'every small cube is one number' }),
+  exercise(1, FORM.layers[0], { say: 'A tiny photo goes into a layer with two filters. What is the size of one filter?', words: ['Two', 'two'], deep: true, from: 'every small cube is one number' }),
   exercise(2, FORM.layers[1], { say: 'The output of exercise 1 goes into a layer with four filters. What is the size of one filter?', words: ['Four', 'four'], from: 'the output of exercise 1' }),
   { title: 'Exercise 3', clicks: 3, draw(c) {
     const q = FORM.layers[2], k = q.input[2], n = q.filters, own = i => FILTERS[i % 4], fit = t => `That would fit an input with ${many(t, 'channel')}.`;
@@ -1532,8 +1565,8 @@ part('tensors', [
     named(0, 'input', 'the output of exercise 2'); put(0, q.input); sizeOf(AT[0], q.input);
     named(2, 'output'); put(2, q.output, c > 1 ? { roles: FILTERS } : { role: 'calc' }); sizeOf(AT[2], q.output);
     named(1, c > 1 ? many(n, 'filter') : 'filters'); filterBox(c > 1 ? n : 0, k, c > 2, true);
-    if (c < 2) { unknown(1); T(AT[1], LOW - 10, 'how many?', { s: 18, b: true, a: 'middle', c: HOT }); ask('e3n', AT[1] - WIDE / 2, n); would('e3n', n, t => `That would make ${many(t, 'channel')}.`, t => [['filters', t, own], ['output', n, () => 'calc']]); return; }
-    sizeOf(AT[1], [3, 3, c > 2 ? k : null], c < 3 && [2, 'e3f', k]); if (c < 3) would('e3f', k, fit, t => [['input', k, () => 'data'], ['filter', t, () => 'one']]);
+    if (c < 2) { unknown(1); T(AT[1], LOW - 10, 'how many?', { s: 18, b: true, a: 'middle', c: HOT }); ask('e3n', AT[1] - WIDE / 2, n); would('e3n', n, t => `That would make ${many(t, 'channel')}.`, t => [['filters', t, own], ['output', n, () => 'calc', true]]); return; }
+    sizeOf(AT[1], [3, 3, c > 2 ? k : null], c < 3 && [2, 'e3f', k]); if (c < 3) would('e3f', k, fit, t => [['input', k, () => 'data', true], ['filter', t, () => 'one', true]]);
   } },
   { title: 'The rule', clicks: 4, draw(c) {
     say('The three exercises are three layers of one network.');
