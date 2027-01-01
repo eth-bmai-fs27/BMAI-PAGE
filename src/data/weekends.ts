@@ -550,6 +550,12 @@ export const weekends: Weekend[] = [
               'For two people with two laptops: one sees five pictures and describes them in words, the other finds them among all the pictures of the set. The time is the score.',
           },
           {
+            label: 'The pufferfish film',
+            url: viz(4, 'vae'),
+            description:
+              'A studio wants the pictures between two drawings. Three numbers per picture, two networks, and a game with yogurt cups.',
+          },
+          {
             label: 'Sunrise Machine',
             url: exercise(4, 'manifold-games/sunrise-machine/index.html'),
             description:
