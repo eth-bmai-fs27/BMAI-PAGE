@@ -495,9 +495,13 @@ export const weekends: Weekend[] = [
     summary:
       'The closing weekend looks at what a latent space is shaped like: manifolds, variational autoencoders and stable diffusion, then the future of AI. Saturday turns to adversarial attacks, attacks on LLMs and the deepfake project.',
     friday: [
-      { time: '08:15', title: 'Manifolds and VAEs', type: 'lecture' },
-      { time: '09:00', title: 'Manifold games', type: 'exercise' },
-      { time: '10:00', title: 'Conditional VAEs and age progression', type: 'lecture' },
+      // The morning in five blocks, each with its own material, as in autumn 2026 (Carlos,
+      // 1 January 2027). The spreadsheet still has three.
+      { time: '08:15', title: 'Manifolds', type: 'lecture' },
+      { time: '08:45', title: 'Predicting from a photo', type: 'exercise' },
+      { time: '09:15', title: 'Manifold games', type: 'exercise' },
+      { time: '09:45', title: 'Variational autoencoders', type: 'lecture' },
+      { time: '10:15', title: 'Conditional VAEs and age progression', type: 'lecture' },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
       { time: '11:00', title: 'Stable diffusion', type: 'lecture' },
       { time: '12:00', title: 'Lab session', type: 'lab' },
@@ -521,6 +525,7 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: '', type: 'tba' },
     ],
     resources: [],
+    exercises: [],
   },
 ];
 
