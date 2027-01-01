@@ -1486,7 +1486,7 @@ part('training', [
   } },
 
   { title: '48 random parameters', clicks: 5, play: { 2: [12, 110], 3: [7, 650] }, draw(c, s, f) {
-    say(['Our small UNet. Its 48 parameters have no numbers yet.', 'They begin as random numbers: we roll dice.', 'Anna\'s room goes through, layer by layer.', 'The prediction: no Anna. Her 20 pixels should be 1, but the largest number here is 0.2.', 'The gaps of all 96 pixels, squared, and their sum: the loss of this picture is 15.65.'][c - 1]);
+    say(['Our small UNet. Its 48 parameters have no numbers yet.', 'They begin as random numbers: we roll dice.', 'Anna\'s room goes through, layer by layer.', `The prediction: no Anna. Her ${sum(ANNA.Y)} pixels should be 1, but the largest number here is ${num(most(calc(START, ANNA.X).y), 1)}.`, `The gaps of all 96 pixels, squared, and their sum: the loss of this picture is ${fix(N.unet.losses0[0], 2)}.`][c - 1]);
     const roll = c === 2 && f < 12, v = c < 2 ? BLANK : roll ? START.map((_, k) => Math.sin(97.3 * f + 12.9898 * (k + 1)) * 43758.5453 % 1 * .33) : START;
     const q = unet(v, ANNA.X, { upto: c < 3 ? 0 : c < 4 ? f : 7, names: true }); if (c > 1) dice(q, roll ? f : 5);
     below(q, { upto: [0, 0, 0, 1, 3][c - 1], Y: ANNA.Y, one: fix(N.unet.losses0[0], 2) });
@@ -1582,7 +1582,7 @@ part('training', [
 
   { title: 'From two pixels to all of her', clicks: 3, play: { 2: [3, 1000], 3: [2, 1000] }, draw(c, s, f) {
     const step = [2, 2 + f, 5 + f][c - 1], q = unet(END, ANNA.X, { upto: step, names: true }), x = 606, y = 199, a = 16, near = above(q.r.u, END[43]);
-    say(['Only two pixels know that Anna is here. How do all 20 pixels of hers get to know it?', 'The small channels carry it to the pixels around. Yellow says: Anna is near.', 'The copy brings the ink. Ink, and Anna is near: 1. Everything else: 0.'][c - 1]);
+    say([`Only two pixels know that Anna is here. How do all ${sum(ANNA.Y)} pixels of hers get to know it?`, 'The small channels carry it to the pixels around. Yellow says: Anna is near.', 'The copy brings the ink. Ink, and Anna is near: 1. Everything else: 0.'][c - 1]);
     scene(x, y, 12 * a, ANNA.things); const lay = (m, who, top, least) => m.forEach((w, i) => w.forEach((v, j) => { if (v > least) box(x + j * a, y + i * a, a, a, { f: role(who).c, c: 'none', w: 0, r: 0 }).setAttribute('fill-opacity', Math.min(.8, .2 + .6 * v / top)); }));
     if (step < 5) lay(q.r.a[1], 'two', .3, .05); else if (step < 7) lay(near, 'up', TOPS.u, .15); else lay(q.r.y, 'yhat', 1, .5); box(x, y, 12 * a, 8 * a, { f: 'none', r: 0, w: 2.5 });
     if (step < 7) [[4, 7], [4, 10]].forEach(([i, j]) => { const k = 12; ring(q.a[1].x + j * k + 1, q.a[1].y + i * k + 1, k - 2, k - 2, { c: HOT }); });
@@ -1919,6 +1919,114 @@ function unet(v, rows, o = {}) {
   if (o.y !== false) { if (!o.bare || upto >= 7) path(copy ? 'M1089,190 H1096 V464 M1089,360 H1096 M1089,464 H1096' : 'M1089,464 H1096 V275', { c: GREY, w: 2 }); go(7, [[1096, 275], [1106, 275]]); out.y = upto >= 7 ? leaf(1108, 231, 11, r.y, { role: 'yhat', zero: true, s: 0 }) : o.bare ? null : empty(1108, 231, 11, 8, 12, { role: 'yhat' }); name(7, 1174, 220, 'prediction @Yhat'); size(7, 1174, 340, by(8, 12, 1)); }
   return out;
 }
+
+const ROOM = PICS[0], REAL = calc(N.unet.end, ROOM.X), ones = (m, n = m) => range(m).map(() => range(n).map(() => 1)), label = (x, y, str, who, o = {}) => T(x, y, str, Object.assign({ s: 20, b: true, c: who ? role(who).t : INK }, o));
+const slow = (t, a = 0, b = 1) => { const q = clamp((t - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, mix = (p, q, t) => p.map((v, k) => v + (q[k] - v) * t);
+
+function stamped(S, K, s, upto = S.flat().length) {
+  const n = S[0].length, k = K.length, U = range((S.length - 1) * s + k).map(() => range((n - 1) * s + k).map(() => 0));
+  S.flat().slice(0, upto).forEach((v, t) => K.forEach((r, i) => r.forEach((w, j) => { U[Math.floor(t / n) * s + i][t % n * s + j] += v * w; }))); return U;
+}
+const paper = (x, y, a, m, n, who) => { box(x, y, n * a, m * a, { c: 'none', w: 0, r: 0 }); range(n - 1).forEach(j => line(x + (j + 1) * a, y, x + (j + 1) * a, y + m * a, { c: PALE, w: 1 })); range(m - 1).forEach(i => line(x, y + (i + 1) * a, x + n * a, y + (i + 1) * a, { c: PALE, w: 1 })); return empty(x, y, a, m, n, { role: who }); };
+function printed(x, y, a, S, K, s, done, o = {}) { const U = stamped(S, K, s, done), ink = stamped(ones(S.length, S[0].length), ones(K.length), s, done); paper(x, y, a, U.length, U[0].length, 'up'); return channel(x, y, a, U, 'up', Object.assign({ only: (i, j) => ink[i][j] > 0 }, o)); }
+const disc = (x, y, r, v) => { dot(x, y, { r, f: role('three').c, c: role('three').t, w: 3 }); if (v != null) T(x, y + r * .38, num(v, 1), { s: r * 1.1, a: 'middle', b: true }); };
+function plate(x, y, a, K, v, o = {}) {
+  const h = o.lift || 0, n = K.length, w = a * n, z = 1 + .05 * h, r = Math.max(15, .28 * a), e = .06 * w * h + 5, look = Object.assign({}, role('up'), { f: WHITE }), even = n % 2 === 0;
+  path([[x + e, y + e], [x + w + e, y + e], [x + w + e, y + w + e], [x + e, y + w + e]], { f: INK, c: 'none', w: 0, z: true }).setAttribute('fill-opacity', .22 - .08 * h);
+  at(x - (z - 1) * w / 2, y - (z - 1) * w / 2 - .13 * w * h, z, () => {
+    K.forEach((q, i) => q.forEach((u, j) => {
+      const X = j * a, Y = i * a, [f, c] = o.ask ? [role('up').f, HOT] : tone(look, u, o.top || 2), sx = j ? 1 : -1, sy = i ? 1 : -1, m = w / 2;
+      path(even ? `M${m + sx * r},${m} H${m + sx * a} V${m + sy * a} H${m} V${m + sy * r} A${r},${r} 0 0 ${sx * sy > 0 ? 0 : 1} ${m + sx * r},${m} Z` : [[X, Y], [X + a, Y], [X + a, Y + a], [X, Y + a]], { f, c: edge('up'), w: 1, z: true });
+      if (even || v == null || i !== j || 2 * i + 1 !== n) { if (o.ask) T(X + a / 2, Y + a / 2 + 13, '?', { s: 36, a: 'middle', b: true, c }); else figure(X + a / 2, Y + a / 2, a, u, c, o.s || clamp(.38 * a, 16, 36), o.dp); }
+    }));
+    path([[0, 0], [w, 0], [w, w], [0, w]], { c: edge('up'), w: 6, z: true }); if (v != null) disc(w / 2, w / 2, r, v); else if (even) dot(w / 2, w / 2, { r: r - 1, f: WHITE, c: edge('up'), w: 2 });
+  });
+}
+function beside(x, y, h, v) { box(x - .5 * h, y - .07 * h, h, .07 * h, { f: INK, c: INK, r: 1 }); box(x - .56 * h, y - .3 * h, 1.12 * h, .23 * h, { f: role('up').c, c: edge('up'), w: 4, r: 6 }); path([[x - .13 * h, y - .3 * h], [x - .07 * h, y - .62 * h], [x + .07 * h, y - .62 * h], [x + .13 * h, y - .3 * h]], { f: role('up').f, c: edge('up'), w: 4, z: true }); disc(x, y - .78 * h, .21 * h, v); }
+const trip = (t, home, place) => ({ xy: mix(home, place, slow(t, 0, .4) - slow(t, .62, 1)), lift: slow(t, 0, .12) - slow(t, .38, .46) + slow(t, .54, .62) - slow(t, .92, 1), done: +(t >= .54) });
+const tour = (q, home, spots) => { const n = Math.min(Math.floor(q), spots.length - 1), r = q - n; return { n, xy: r <= 1 ? mix(n ? spots[n - 1] : home, spots[n], slow(r, 0, .5)) : mix(spots[n], home, slow(r, 1, 1.8)), lift: (n ? 1 : slow(r, 0, .2)) - slow(r, .45, .6) + slow(r, .72, .9) - slow(r, 1.6, 1.8), done: n + (r >= .72) }; };
+const worked = (q, i, j, rows, top) => rows.forEach((r, k) => r.forEach(([str, v], l) => { const c = tone(Object.assign({}, role('up'), { f: WHITE }), v, top)[1], y = q.y + (i + k) * q.a; T(q.cx(j + l), y + .34 * q.a, str, { s: 20, a: 'middle', c }); T(q.cx(j + l), y + .8 * q.a, num(v), { s: 34, a: 'middle', b: true, c }); }));
+const times = (v, K) => K.map(r => r.map(w => [`${num(v)} ${TIMES} ${num(w)}`, v * w])), here = (x, y, w) => box(x - 9, y - 9, w + 18, w + 18, { f: 'none', c: edge('up'), w: 3.5, d: '10 8', r: 10 });   // here: the place where the stamp comes next
+const said = (id, x, y) => { const v = tried(id).slice(-1)[0]; if (v != null) T(x, y, `You said ${num(v)}.`, { s: 22 }); };
+
+const S2 = [[2, 3, 0], [1, 0, 2]], K2 = [[1, 0], [2, 1]], S3 = [[2, 3]], EVEN = ones(3, 5);
+part('deconv', [{
+  title: 'From 24 numbers to 96', clicks: 4, play: { 3: [24, 70] }, draw(c, s, f) {
+    say(['In the bottleneck Anna\u2019s room is 24 numbers. The answer needs 96, one for every pixel.', 'So every number has to fill four pixels. What shall it write there?', 'The simplest way: copy it four times. The picture gets larger, but in blocks of four equal numbers.', 'A **deconvolution** may write a different number into each of the four pixels. It learns which.'][c - 1]);
+    const a = 44, A = 53, run = c === 3 && f < 24, done = c < 3 ? 0 : run ? f : 24, n = run ? f - 1 : 10, h = REAL.h, big = h.flatMap(r => [r, r]).map(r => r.flatMap(v => [v, v])), low = m => (i, j) => m[i][j] < .05, there = (i, j) => 6 * (i >> 1) + (j >> 1) < done;
+    scene(40, 150, 264, ROOM.things); label(40, 136, 'Anna\u2019s room'); label(40, 376, `the bottleneck: ${by(4, 6)}`, 'three'); const p = channel(40, 390, a, h, 'three', { top: TOPS.h, s: 19, skip: low(h) }); arrow([[284, 334], [284, 380]], { c: GREY }); label(600, 136, `the large picture: ${by(8, 12)}`);
+    const q = paper(600, 150, A, 8, 12); arrow([[318, 478], [586, 478]], { c: GREY });
+    if (done) { channel(600, 150, A, big, 'three', { top: TOPS.h, s: 19, skip: low(big), only: there }); range(5).forEach(k => line(600 + 2 * A * (k + 1), 150, 600 + 2 * A * (k + 1), q.bottom, { c: edge('three'), w: 2.5 })); range(3).forEach(k => line(600, 150 + 2 * A * (k + 1), q.right, 150 + 2 * A * (k + 1), { c: edge('three'), w: 2.5 })); }
+    if (c > 1) { const i = Math.floor(n / 6), j = n % 6; ring(p.x + j * a, p.y + i * a, a, a); ring(q.x + 2 * j * A, q.y + 2 * i * A, 2 * A, 2 * A); } if (c === 2) range(4).forEach(k => T(q.cx(8 + k % 2), q.cy(2 + (k >> 1)) + 12, '?', { s: 34, a: 'middle', b: true, c: HOT }));
+    if (c > 3) { const v = h[1][4], y = 598; leaf(600, y, 46, [[v, v], [v, v]], { role: 'three', zero: true, top: TOPS.h, s: 20 }); T(706, y + 40, 'copied: four times\nthe same number', { s: 20 }); leaf(930, y, 46, [[.3, .8], [1, .1]], { role: 'up', zero: true, skip: () => true }); range(4).forEach(k => T(930 + 46 * (k % 2 + .5), y + 46 * ((k >> 1) + .5) + 9, '?', { s: 26, a: 'middle', b: true })); T(1036, y + 40, 'deconvolution: each\nwith its own number', { s: 20 }); }
+  },
+}, {
+  title: 'The filter is a stamp', clicks: 7, play: { 2: [40, 50], 4: [30, 50], 5: [50, 50], 7: [60, 45] }, draw(c, s, f) {
+    say(['A tiny example. The filter is a **stamp**, and every number of the small picture presses it once.', 'The first number is a 2, so it presses twice as hard: every number of the stamp is multiplied by 2.', 'The next number is a 3. What does it leave in the ringed corner?', `3 ${TIMES} 2 = 6. One number on in the small picture, two places on in the large one: **step size** 2.`, 'Number after number, row after row. A 0 leaves nothing.', 'Which four numbers does the stamp need to copy every number into its block?', 'Four 1s. With other numbers in the stamp the same small picture becomes another large one.'][c - 1]);
+    const last = { 2: 40, 4: 30, 5: 50, 7: 60 }[c], run = last && f < last, t = run ? (f - 1) / (last - 1) : 1, K = c > 5 ? ones(2) : K2, L = S2.flat(), a = 92, home = [366, 260], place = n => [688 + 2 * a * (n % 3), 168 + 2 * a * Math.floor(n / 3)], one = c === 2 ? 0 : c === 3 || c === 4 ? 1 : null;
+    let now = one, done = [0, 1, 1, 2, 6, 0, 6][c - 1], go = { xy: home, lift: 0 }, knob = one == null ? null : L[one], fly = 1;
+    if (run) { if (c === 2) { fly = slow(t, 0, .3); go = trip(Math.max(0, (t - .3) / .7), home, place(0)); done = go.done; if (fly < 1) knob = null; } else if (c === 4) { go = trip(t, home, place(1)); done = 1 + go.done; } else { const k = c === 5 ? 2 : 0; go = tour(t * (6.8 - k), home, range(6 - k).map(n => place(n + k))); now = go.n + k; done = k + go.done; knob = L[now]; } }
+    const p = channel(40, 272, 80, S2, 'three', { top: 3, s: 34, skip: (i, j) => fly < .2 && i + j === 0 }), block = n => (i, j) => (i >> 1) * 3 + (j >> 1) === n, q = printed(688, 168, a, S2, K, 2, done, { top: 6, s: 34, skip: c === 2 || c === 4 ? block(one) : null });
+    label(40, 462, `the small picture: ${by(2, 3)}`, 'three'); label(366, 480, `the filter: ${by(2, 2)}`, 'up'); label(688, 566, `the large picture: ${by(4, 6)}`, 'up'); arrow([[292, 352], [352, 352]], { c: GREY }); arrow([[564, 352], [674, 352]], { c: GREY });
+    if (c > 5) range(6).forEach(n => box(...place(n), 2 * a, 2 * a, { f: 'none', c: edge('up'), w: 2.5, r: 0 })); if ((c === 2 || c === 4) && done > one) worked(q, 0, 2 * one, times(L[one], K2), 6);
+    if (now != null) ring(p.x + 80 * (now % 3), p.y + 80 * Math.floor(now / 3), 80, 80); if (!run && (c === 2 || c === 4)) ring(...place(one), 2 * a, 2 * a);
+    if (c === 3) { here(...place(1), 2 * a); ring(q.x + 2 * a, q.y + a, a, a); field({ id: 'deconv-stamp', x: q.x + 2 * a + 8, y: q.y + a + 19, w: a - 16, value: '?', role: 'up', min: 0, max: 99, now: true, go: true, hint: 'Type a number, such as 4.' }); }
+    if (c === 4 && !run) { span(40, 120, 254, 'one on', { s: 20, above: true }); span(688, 688 + 2 * a, 152, 'two places on', { s: 20, above: true }); } if (c === 4) said('deconv-stamp', 688, 604);
+    plate(...go.xy, a, K, knob, { lift: go.lift, ask: c === 6 }); if (fly < 1) { const u = 1 - fly, b = [u ** 3, 3 * u * u * fly, 3 * u * fly * fly, fly ** 3]; disc(b[0] * 80 + b[1] * 120 + (b[2] + b[3]) * 458, b[0] * 312 + b[1] * 120 + b[2] * 110 + b[3] * 352, .28 * a, 2); }
+    if (c === 1) { beside(458, 690, 150, 2); T(560, 682, 'the same stamp, from the side', { s: 20 }); }
+    if (c > 6) { leaf(454, 604, 42, K2, { role: 'up', zero: true, top: 2, s: 24 }); arrow([[552, 646], [674, 646]], { c: GREY }); channel(688, 590, 27, stamped(S2, K2, 2), 'up', { top: 6, s: 17 }); T(870, 652, 'the stamp from before', { s: 20 }); }
+  },
+}, {
+  title: 'When two prints meet', clicks: 5, play: { 3: [30, 50], 4: [64, 45] }, draw(c, s, f) {
+    say([`A stamp can be larger than its step. This one has ${by(3, 3)} numbers, and it still moves two places on.`, 'Now comes the 3. In the ringed column there is a print already. What stands there afterwards?', '2 + 3 = 5. Where two prints meet, the numbers are **added**.', 'Now the small picture has nothing but 1s. In the large one there are 1s, 2s and 4s.', 'Pictures made by networks can show this **checkerboard**. In our network no pixel is pressed twice.'][c - 1]);
+    if (c < 4) {
+      const run = c === 3 && f < 30, a = 84, home = [286, 204], place = n => [700 + 2 * a * n, 204], go = run ? trip((f - 1) / 29, home, place(1)) : { xy: home, lift: 0, done: 1 }, done = c === 3 ? 1 + go.done : 1, n = c > 1 ? 1 : 0;
+      const p = channel(40, 290, 80, S3, 'three', { top: 3, s: 34 }), q = printed(700, 204, a, S3, ones(3), 2, done, { top: 6, s: 32, skip: (i, j) => j === 2 && (done > 1 || c === 2 && i === 1) });
+      label(40, 400, `the small picture: ${by(1, 2)}`, 'three'); label(286, 490, `the filter: ${by(3, 3)}`, 'up'); label(700, 490, `the large picture: ${by(3, 5)}`, 'up'); arrow([[212, 330], [272, 330]], { c: GREY }); arrow([[554, 330], [686, 330]], { c: GREY });
+      if (done > 1) worked(q, 0, 2, range(3).map(() => [['2 + 3', 5]]), 6); ring(p.x + 80 * n, p.y, 80, 80); if (c === 1) ring(...place(0), 3 * a, 3 * a); if (c === 2) here(...place(1), 3 * a); if (c === 2 || c === 3 && !run) ring(q.x + 2 * a, q.y, a, 3 * a);
+      if (c === 2) field({ id: 'deconv-meet', x: q.x + 2 * a + 6, y: q.y + a + 15, w: a - 12, value: '?', role: 'up', min: 0, max: 99, now: true, go: true, hint: 'Type a number, such as 4.' }); if (c === 3) said('deconv-meet', 700, 530);
+      plate(...go.xy, a, ones(3), S3[0][n], { lift: go.lift }); return;
+    }
+    const run = c === 4 && f < 64, a = 46, home = [330, 261], go = run ? tour((f - 1) / 63 * 15.8, home, range(15).map(n => [734 + 2 * a * (n % 5), 170 + 2 * a * Math.floor(n / 5)])) : { xy: home, lift: 0, done: 15 };
+    label(734, 156, `${by(3, 3)} numbers, step size 2`, 'up'); printed(734, 170, a, EVEN, ones(3), 2, go.done, { top: 4, s: 22 });
+    if (c === 4) { const p = channel(40, 270, 40, EVEN, 'three', { top: 3, s: 22 }); arrow([[252, 330], [316, 330]], { c: GREY }); arrow([[482, 330], [720, 330]], { c: GREY }); if (run) ring(p.x + 40 * (go.n % 5), p.y + 40 * Math.floor(go.n / 5), 40, 40); plate(...go.xy, a, ones(3), run ? 1 : null, { lift: go.lift }); return; }
+    label(40, 156, `${by(2, 2)} numbers, step size 2: as in our network`, 'up'); printed(40, 170, a, EVEN, ones(2), 2, 15, { top: 4, s: 22 }); T(40, 476, 'Every pixel is pressed once.'); T(734, 522, 'Pressed once, twice or four times.');
+  },
+}, {
+  title: 'Who makes the stamp?', clicks: 3, play: { 2: [N.unet.film.length, 50] }, draw(c, s, f) {
+    say(['The numbers of the stamp are parameters. At the start they are random, and the large channel is full of spots.', 'The training changes them a little in every update, 6,000 times, together with all other parameters.', 'In the end the four numbers are almost equal: the network copies every number into its block. Nobody has told it to.'][c - 1]);
+    const film = N.unet.film, e = c === 1 ? 0 : c === 2 ? f - 1 : film.length - 1, [k, , v] = film[e], r = calc(v, ROOM.X), d = unpack(v).d, K = d.sheets[0], U = above(r.u, d.b), a = 38, A = 48;
+    label(40, 156, `the bottleneck: ${by(4, 6)}`, 'three'); const p = channel(40, 170, a, r.h, 'three', { top: TOPS.h, s: c > 2 ? 16 : 0, dp: 2, skip: (i, j) => i !== 1 || j !== 4 }); arrow([[276, 246], [336, 246]], { c: GREY }); arrow([[560, 246], [650, 246]], { c: GREY });
+    plate(352, 150, 96, K, null, { top: 1, s: 28, dp: 2 }); T(448, 380, `b = ${num(d.b)}`, { s: 24, a: 'middle', b: true, c: role('up').t }); if (c === 1) die(606, 180, 54, 5);
+    label(664, 136, `the large channel: ${by(8, 12)}`, 'up'); const block = (i, j) => i >> 1 === 1 && j >> 1 === 4, q = channel(664, 150, A, U, 'up', { top: Math.max(most(U), .05) });
+    const P = plot({ x: 96, y: 452, w: 452, h: 180, xr: [-420, 6000], yr: [-.2, 1], xt: [0, 2000, 4000, 6000], yt: [0, .5, 1], xl: 'update' }); label(96, 436, 'the four numbers of the stamp', 'up');
+    range(4).forEach(n => { const at = film[0][2][39 + n]; range(4).forEach(m => box(P.x(-330) + 9 * (m % 2), P.y(at) - 9 + 9 * (m >> 1), 9, 9, { f: m === n ? role('up').c : WHITE, c: edge('up'), w: 1, r: 0 })); if (e) P.curve(film.slice(0, e + 1).map(u => [u[0], u[2][39 + n]]), { c: edge('up'), w: 3 }); P.dot(k, v[39 + n], { r: 7, f: role('up').c, c: edge('up'), w: 2.5 }); });
+    if (c > 2) { const x = r.h[1][4], w = K[1][0]; r.u.forEach((m, i) => m.forEach((u, j) => { if (block(i, j)) figure(q.cx(j), q.cy(i), A, u, INK, 18, 2); })); ring(p.x + 4 * a, p.y + a, a, a); ring(352, 246, 96, 96); ring(q.x + 8 * A + 4, q.y + 3 * A + 4, A - 8, A - 8); let X = 664; [[num(x), 'three'], [` ${TIMES} `], [num(w), 'up'], [` \u2212 ${num(-d.b)}`, 'up'], [' = '], [num(x * w + d.b), 'up']].forEach(([str, who]) => { const o = { s: 32, b: true }; T(X, 604, str.trim(), Object.assign({ c: who ? role(who).t : INK }, o)); X += width(str.trim(), 32, { b: true }) + 12; }); }
+  },
+}, {
+  title: 'One gathers, the other spreads', clicks: 3, play: { 2: [25, 90] }, draw(c, s, f) {
+    say(['A **convolution** gathers: nine numbers of the picture become one.', 'A **deconvolution** spreads: one number becomes four. Both use one filter for all places.', `Its other name is **transposed convolution**. In PyTorch it is called \`ConvTranspose2d\`.`][c - 1]);
+    const a = 28, run = c === 2 && f < 25, n = run ? f - 1 : 10, i = Math.floor(n / 6), j = n % 6, rays = (pts, who) => { path(pts, { f: role(who).c, c: 'none', w: 0, z: true }).setAttribute('fill-opacity', .22); [0, 2].forEach(k => line(...pts[k], ...pts[k + 1], { c: edge(who), w: 2 })); };
+    T(40, 236, 'Convolution', { s: 30, b: true, c: role('one').t }); T(40, 274, 'nine numbers become one', { s: 22 });
+    const p = leaf(360, 150, a, ROOM.X, { s: 0 }), q = channel(860, 150, a, REAL.a[0], 'one', { top: TOPS.a[0] }); label(360, 400, 'the picture X'); label(860, 400, 'channel 1', 'one');
+    rays([[p.x + 10 * a, p.y + a], [q.x + 8 * a, q.y + 2 * a], [q.x + 8 * a, q.y + 3 * a], [p.x + 10 * a, p.y + 4 * a]], 'one'); mark(p, 1, 7, 3, 3, 'one'); mark(q, 2, 8, 1, 1, 'one'); if (c < 2) return;
+    T(40, 522, 'Deconvolution', { s: 30, b: true, c: role('up').t }); T(40, 560, 'one number becomes four', { s: 22 }); if (c > 2) T(40, 608, 'transposed convolution\n`ConvTranspose2d`', { s: 22 });
+    const h = leaf(444, 466, 42, REAL.h, { role: 'three', zero: true, top: TOPS.h, s: 0 }); paper(860, 438, a, 8, 12, 'up'); const u = channel(860, 438, a, above(REAL.u, N.unet.end[43]), 'up', { top: TOPS.u, only: (y, x) => !run || 6 * (y >> 1) + (x >> 1) <= n }); label(444, 688, 'the bottleneck', 'three'); label(860, 688, 'the large channel', 'up');
+    rays([[h.x + 42 * (j + 1), h.y + 42 * i], [u.x + 2 * a * j, u.y + 2 * a * i], [u.x + 2 * a * j, u.y + 2 * a * (i + 1)], [h.x + 42 * (j + 1), h.y + 42 * (i + 1)]], 'up'); mark(h, i, j, 1, 1, 'three'); mark(u, 2 * i, 2 * j, 2, 2, 'up');
+  },
+}, {
+  title: 'Ring or cross?', clicks: 4, play: { 3: [34, 50] }, draw(c, s, f) {
+    say(['Two small pictures, a ring and a cross. Both go through the max pooling. What comes out?', 'Four 1s, both times. From these four numbers nobody can tell which picture it was.', 'The deconvolution gets the same four numbers twice. So it makes the same large picture twice, whatever its stamp.', 'A deconvolution makes a picture larger. What the pooling has thrown away, here the zeros, it does not bring back.'][c - 1]);
+    const RING = [[1, 1, 1, 1], [1, 0, 0, 1], [1, 0, 0, 1], [1, 1, 1, 1]], CROSS = [[1, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 0], [1, 0, 0, 1]], a = 58, run = c === 3 && f < 34;
+    [RING, CROSS].forEach((m, k) => {
+      const y = 150 + 284 * k, my = y + 2 * a, small = range(2).map(i => range(2).map(j => Math.max(...m.slice(2 * i, 2 * i + 2).map(r => Math.max(r[2 * j], r[2 * j + 1]))))), home = [672, my - a], go = run ? tour((f - 1) / 33 * 4.8, home, range(4).map(n => [990 + 2 * a * (n % 2), y + 2 * a * (n >> 1)])) : { xy: home, lift: 0, done: c > 2 ? 4 : 0 };
+      const p = leaf(40, y, a, m, { s: 28 }); arrow([[290, my], [416, my]], { c: GREY }); T(353, my - 16, 'max pooling', { s: 20, a: 'middle' });
+      if (c < 2) { const h = paper(430, my - a, a, 2, 2); range(4).forEach(n => T(h.cx(n % 2), h.cy(n >> 1) + 11, '?', { s: 30, a: 'middle', b: true, c: HOT })); return; } const h = leaf(430, my - a, a, small, { s: 28 }); if (c < 3) return;
+      arrow([[562, my], [656, my]], { c: GREY }); arrow([[806, my], [974, my]], { c: GREY }); T(730, my + 92, 'deconvolution', { s: 20, a: 'middle', b: true, c: role('up').t }); const q = printed(990, y, a, small, ones(2), 2, go.done, { top: 2, s: 28 }); if (run) ring(h.x + a * (go.n % 2), h.y + a * (go.n >> 1), a, a);
+      if (c > 3) m.forEach((r, i) => r.forEach((v, j) => { if (!v) [p, q].forEach(g => box(g.x + j * a + 4, g.y + i * a + 4, a - 8, a - 8, { f: 'none', c: HOT, w: 4, r: 6 })); })); plate(...go.xy, a, ones(2), run ? 1 : null, { lift: go.lift });
+    });
+  },
+}]);
 
 }
 </script>
