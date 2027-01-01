@@ -511,7 +511,19 @@ export const weekends: Weekend[] = [
     friday: [
       // The morning in five blocks, each with its own material, as in autumn 2026 (Carlos,
       // 1 January 2027). The spreadsheet still has three.
-      { time: '08:15', title: 'Manifolds', type: 'lecture' },
+      {
+        time: '08:15',
+        title: 'Manifolds',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Manifolds',
+            url: viz(4, 'manifolds'),
+            description:
+              'A generator of sunrises: a photo becomes two numbers, and two numbers become a photo. Then charts of faces and of the globe, and flat charts that fold into a cylinder, a torus, a Klein bottle and a projective plane.',
+          },
+        ],
+      },
       { time: '08:45', title: 'Predicting from a photo', type: 'exercise' },
       {
         time: '09:15',
