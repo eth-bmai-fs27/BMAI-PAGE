@@ -26,6 +26,7 @@ w2-lecture-material  agents/notebook/hotel_drawing.json                     w2-c
 w2-lecture-material  agents/notebook/stolen_recipe.ipynb                    w2-cx-public  stolen-recipe/stolen_recipe.ipynb
 w2-lecture-material  agents/notebook/stolen_recipe_solutions.ipynb          w2-cx-public  stolen-recipe/stolen_recipe_solutions.ipynb
 w2-lecture-material  agents/page/index.html                                 BMAI-PAGE     public/viz/we2/inside-the-robot/index.html
+w2-lecture-material  gift-card/sketch/index.html                            BMAI-PAGE     public/viz/we2/gift-card/index.html
 w2-lecture-material  meeting/page/index.html                                BMAI-PAGE     public/viz/we2/meeting/index.html
 w2-lecture-material  meeting/notebook/meeting.ipynb                         w2-cx-public  meeting/meeting.ipynb
 w2-lecture-material  meeting/notebook/meeting_solutions.ipynb               w2-cx-public  meeting/meeting_solutions.ipynb

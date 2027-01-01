@@ -315,10 +315,10 @@ export const weekends: Weekend[] = [
         type: 'lecture',
         links: [
           {
-            label: 'The shell game: how a robot learns to think',
-            url: viz(2, 'shell-game'),
+            label: 'The gift card: how a robot learns from a till',
+            url: viz(2, 'gift-card'),
             description:
-              'Which cup hides the ball? A robot imitates people who mostly guess, then a small program checks its answers, and it learns to think before it answers. Reasoning models are trained like this.',
+              'A gift card works once, and what is left on it is lost. A robot imitates the customers of a shop, then it fills baskets by itself and a till checks them. Reasoning models are trained like this.',
           },
         ],
       },
