@@ -928,7 +928,7 @@ part('price', [
     if (c > 3) { T(690, 606, 'where', { s: 22 }); range(2).forEach(i => box(790 + 27 * i, 584, 24, 30, { role: 'data', r: 2 })); T(690, 658, 'the code', { s: 22 }); range(16).forEach(i => box(790 + 27 * i, 636, 24, 30, { role: 'code', r: 2 })); }
   } },
   { title: 'The label is free, the code has a price', clicks: 4, draw(c) {
-    say(['Who tells @phi^{-1} what? Today the fruit is said twice.', 'The label says it for free: it stands in the list of orders.', 'So from now on every number in the code has a price.', 'Our goal: the code keeps only the place, and @phi^{-1} learns to take the fruit from the label.'][c - 1]);
+    say(['Who tells @phi^{-1} what? So far the fruit is said twice.', 'The label says it for free: it stands in the list of orders.', 'So from now on every number in the code has a price.', 'Our goal: the code keeps only the place, and @phi^{-1} learns to take the fruit from the label.'][c - 1]);
     const X = [420, 830], Y = [220, 420], w = 380, h = 170; T(X[0] + w / 2, 196, 'the code @z', { s: 28, a: 'middle', b: true }); T(X[1] + w / 2, 196, 'the label @c', { s: 28, a: 'middle', b: true });
     T(60, Y[0] + 78, 'Where does it lie?', { s: 28, b: true }); T(60, Y[0] + 112, '@x and @y', { s: 24 }); T(60, Y[1] + 78, 'Which fruit is it?', { s: 28, b: true }); T(60, Y[1] + 112, '@c', { s: 24 });
     const out = c > 3; box(X[0], Y[0], w, h, { role: 'code', r: 8, w: out ? 5 : 2 }); T(X[0] + 24, Y[0] + 50, 'says it', { s: 26, b: true }); if (c > 1) T(X[0] + 24, Y[0] + 86, 'nobody else does', { s: 22 });
@@ -961,7 +961,7 @@ part('price', [
     T(50, 318, 'two codes:', { s: 26, b: true }); T(50, 348, 'the place and the fruit', { s: 24 }); put(282, [fixed(a, 1), fixed(o, 1), fixed(e, 1), fixed(e / 1000, 4)], 'code');
     if (c > 1) { T(50, 418, 'one code for both:', { s: 26, b: true }); T(50, 448, 'only the place', { s: 24 }); put(382, [fixed(m, 1), fixed(m, 1), fixed(m, 1), fixed(m / 1000, 4)], 'code'); }
     if (c > 2) { T(50, 518, 'the label:', { s: 26, b: true }); T(50, 548, 'the fruit', { s: 24 }); put(482, ['0', '0', '0', '0'], 'tag'); }
-    if (c > 3) { arrow([[1206, 314], [1226, 314], [1226, 414], [1178, 414]], { w: 3, c: HOT }); note(50, 596, 1180, `${fixed((e - m) / 1000, 4)} less on every poster. That is little, but the training takes every gain. And the code halfway always costs less than the two codes on average, whatever they are.`, { s: 22 }); }
+    if (c > 3) { arrow([[1206, 314], [1226, 314], [1226, 414], [1178, 414]], { w: 3, c: HOT }); note(50, 596, 1180, `${fixed((e - m) / 1000, 4)} less for a poster with its fruit in this place. That is little, but the training takes every gain. And the code halfway always costs less than the two codes on average, whatever they are.`, { s: 22 }); }
   } },
   { title: 'The same posters through both', clicks: 3, draw(c) {
     say(['The eight posters that failed, flipped by the first network. Close up, so that the color of the fruit is large.', 'And by a second network, trained with the price of the code.', `${S.fails.filter(q => q.way.with > .5).length} of the eight work now.`][c - 1]);
@@ -1312,12 +1312,13 @@ part('age', [
     const X = [60, 400, 800], W = [330, 390, 440], h = 62, y0 = 168, R = [['the label @c says', 'which fruit it is', 'the age', 2], ['the code @z says', 'where it lies', 'who it is, the pose, the light', 3], ['keep @z, change @c', 'same place, other fruit', 'same person, other age', 4]];
     T(X[1] + 20, y0 - 16, 'a poster', { s: 24, b: true }); if (c > 1) T(X[2] + 20, y0 - 16, 'a photo of a face', { s: 24, b: true });
     R.forEach(([a, b, d, n], i) => { const y = y0 + (h + 8) * i, r = ['tag', 'code', null][i]; T(X[0], y + 40, a, { s: 26 }); box(X[1], y, W[1], h, { role: r, r: 6 }); T(X[1] + 20, y + 40, b, { s: 26 }); if (c >= n) { box(X[2], y, W[2], h, { role: r, r: 6, w: c === n ? 5 : 2 }); T(X[2] + 20, y + 40, d, { s: 26, b: c === n }); } });
-    if (c > 1) { const m = 530; face(60, m - 90, 180, 'star', 30, { who: 'data' }); to(246, 276, m); const p = cup(280, 390, m, 190, 96, { s: 34 }); years(p.cx, m + 112, 30); arrow([[p.cx, m + 110], [p.cx, m + 72]], { w: 3, c: role('tag').c });
+    if (c > 1) { const m = 518; face(60, m - 90, 180, 'star', 30, { who: 'data' }); to(246, 276, m); const p = cup(280, 390, m, 190, 96, { s: 34 }); years(p.cx, m + 112, 30); arrow([[p.cx, m + 110], [p.cx, m + 72]], { w: 3, c: role('tag').c });
       if (c > 2) { to(396, 426, m); box(432, m - 62, 190, 124, { role: 'code', r: 6 }); T(527, m - 22, '@z', { s: 34, a: 'middle', m: true }); T(527, m + 12, 'who, the pose,', { s: 21, a: 'middle' }); T(527, m + 40, 'the light', { s: 21, a: 'middle' }); }
-      if (c > 3) { to(628, 658, m); const q = cup(662, 772, m, 190, 96, { back: true, s: 34 }); years(q.cx, m + 112, 70, { on: true }); arrow([[q.cx, m + 110], [q.cx, m + 72]], { w: 3, c: role('tag').c }); to(778, 808, m); face(814, m - 90, 180, 'star', 70, { who: 'yhat' }); source(714); } }
+      if (c > 3) { to(628, 658, m); const q = cup(662, 772, m, 190, 96, { back: true, s: 34 }); years(q.cx, m + 112, 70, { on: true }); arrow([[q.cx, m + 110], [q.cx, m + 72]], { w: 3, c: role('tag').c }); to(778, 808, m); face(814, m - 90, 180, 'star', 70, { who: 'yhat' }); source(704); } }
   } },
-  { title: 'Which age do you want?', clicks: 2, play: { 2: [36, 70] }, draw(c, s, f) {
+  { title: 'Which age do you want?', clicks: 3, play: { 2: [36, 70] }, draw(c, s, f) {
     const a = Math.round(typed('age', 70)), L = [['star', 30], ['second', 41], ['third', 24]], t = soft(f, 36), w = 236, X = i => 420 + 276 * i;
+    if (c === 3) { say('And the studio has a photo for every scene.*'); face(60, 150, 260, 'star', 30, { who: 'data' }); T(190, 444, 'the photo, at 30', { s: 22, a: 'middle' }); to(334, 392, 280, { w: 5 }); T(410, 176, 'the scenes of the film', { s: 22, b: true }); AGES.slice(1).forEach((v, i) => { const x = 410 + 208 * i; face(x, 190, 190, 'star', v, { who: 'yhat' }); years(x + 95, 396, v); }); T(410, 500, 'One photo, one code, four labels.', { s: 26 }); source(700); return; }
     say(c === 1 ? 'Three photos. At which age do you want to see these people?*' : 'The label changes. Who it is, the pose, the light, and even the glasses stay.*');
     T(60, 250, 'the photos', { s: 26, b: true }); L.forEach(([p, v], i) => { face(X(i), 126, w, p, v, { who: 'data' }); years(X(i) + 50, 374, v, { w: 100, h: 38 }); to(X(i) + 106, X(i) + 130, 393, { h: 12 }); });
     field({ id: 'age', x: 60, y: 480, w: 120, value: 70, label: 'the age that you want', unit: 'years', min: 18, max: 90, hint: 'An age from 18 to 90', go: c === 1, now: c === 1, role: 'tag' });
@@ -1336,7 +1337,7 @@ part('age', [
     { const m = y(0) + 46; cup(66, 126, m, 84, 44, { s: 22 }); box(136, m - 16, 62, 32, { role: 'code', r: 3 }); T(167, m + 9, '@z', { s: 24, a: 'middle', m: true }); cup(208, 268, m, 84, 44, { back: true, s: 22 }); box(290, m - 18, 86, 36, { role: 'tag', r: 18 }); T(333, m + 9, '@c', { s: 26, a: 'middle', m: true }); t(0, '@phi and @phi^{-1} both get the label @c. So the code need not say it.'); }
     if (c > 1) { near_(66, y(1), 92, APPLE, S.place, { who: 'data' }); to(168, 220, y(1) + 46, { w: 4 }); near_(230, y(1), 92, decode('cvae', v.z[0], 1), S.place, { who: 'yhat' }); t(1, 'Keep the code, change the label: the same place, another fruit.'); }
     if (c > 2) { near_(66, y(2), 92, decode('without', S.z.without[0], 1), S.place, { who: 'yhat' }); T(180, y(2) + 64, String(failed('without')), { s: 54, b: true }); t(2, `It fails when the code says the fruit as well: ${failed('without')} of 5,000 posters.`); }
-    if (c > 3) { F(66, y(3) + 58, '@L_i = error + price', { s: 30, a: 'start' }); t(3, `Every number in the code has a price, the label is free. Posters that fail: ${failed('without')} without the price, ${failed('with')} with it, ${failed('cvae')} in the conditional variational autoencoder.`); }
+    if (c > 3) { F(66, y(3) + 58, '@L_i = error + price', { s: 30, a: 'start' }); t(3, `The code has a price, the label is free: now ${failed('with')} posters fail, and in the conditional variational autoencoder ${failed('cvae') || 'none'}.`); }
     if (c > 4) { [30, 50, 70].forEach((a, i) => face(66 + 104 * i, y(4), 92, 'star', a, { who: i ? 'yhat' : 'data' })); t(4, 'Every label will do that all pictures have: the fruit, the age.'); link(66, 690, 'Run it yourself: the notebook Apples and oranges', COLAB, { s: 24 }); }
   } },
 ]);
