@@ -1616,8 +1616,8 @@ function book(o = {}) {
   leaf(x, w, heads[0], s, h); leaf(y, w, heads[1], s, h);
   (o.list || FOUR).forEach((q, k) => {
     const Y = RY(k), px = lerp(x + 20, x + 17, u), str = `@t = ${num(q.t)}`;
-    if (k < (o.x == null ? 4 : o.x)) { out.x[k] = pic(px, Y, RA, q.x); fade(Math.abs(1 - 2 * u), () => u < .5 ? T(px + RA + 14, Y + RA / 2 + 8, str, { s: 20 }) : T(px + RA / 2, Y + RA + 23, str, { s: 20, a: 'middle' })); }
-    if (k < (o.y == null ? 4 : o.y)) { out.y[k] = pic(y + w / 2 - RA / 2, Y, RA, q.e, { role: 'noise' }); if (u > .5) fade(2 * u - 1, () => T(y + w / 2, Y + RA + 22, '@noise' + all(num(q.t)), { s: 20, a: 'middle', m: true })); }
+    if (k < (o.x == null ? 4 : o.x)) { out.x[k] = pic(px, Y, RA, q.x); if (u < .25) fade(1 - 4 * u, () => T(px + RA + 14, Y + RA / 2 + 8, str, { s: 20 })); if (u > .75) fade(4 * u - 3, () => T(px + RA / 2, Y + RA + 23, str, { s: 20, a: 'middle' })); }
+    if (k < (o.y == null ? 4 : o.y)) { out.y[k] = pic(y + w / 2 - RA / 2, Y, RA, q.e, { role: 'noise' }); if (u > .75) fade(4 * u - 3, () => T(y + w / 2, Y + RA + 22, '@noise' + all(num(q.t)), { s: 20, a: 'middle', m: true })); }
   });
   return out;
 }
@@ -1735,9 +1735,9 @@ part('training', [
     if (c > 3) { T(595, 520, num(LEARN.updates * LEARN.batch), { s: 44, a: 'middle', b: true }); T(595, 552, 'examples', { s: 22, a: 'middle' }); T(595, 582, 'in our training', { s: 22, a: 'middle' }); }
   } },
 
-  { title: 'X and Y', clicks: 3, play: { 3: [18, 70] }, draw(c, s, f) {
+  { title: 'X and Y', clicks: 3, play: { 3: [24, 60] }, draw(c, s, f) {
     say(['The left page is the input @X: the noisy pictures, each with its @t.', 'The right page is the right answer @Y: the noise.', 'Between the two pages there is a place for the UNet: from @X it has to get to @Y.'][c - 1]);
-    const u = c > 2 ? soft(f, 18) : 0; if (u < 1) fade(1 - u, () => roads(1000, { names: true, bare: true })); clean(u);
+    const gone = c > 2 ? soft(Math.min(f, 8), 8) : 0, u = c > 2 ? soft(Math.max(1, f - 7), 17) : 0; if (gone < 1) fade(1 - gone, () => roads(1000, { names: true, bare: true })); clean(u);      // first the chain goes, then the pages part
     book({ open: u, heads: ['@X', c > 1 ? '@Y' : ''] });
   } },
 
@@ -1775,7 +1775,7 @@ part('training', [
   { title: 'What it can do now', clicks: 4, draw(c) {
     const n = c < 4 ? 3 : 4, list = TEST.slice(0, n), hat = list.map(q => guess(q.x, q.t)), out = list.map((q, k) => invert(q.x, q.t, hat[k])), right = list.map((q, k) => q.x0.filter((v, i) => v * out[k][i] > 0).length);
     say([`A ${TOY.one} that is not in our data. We add noise, once ${TEST[0].t} steps, once ${TEST[1].t} and once ${TEST[2].t}.`, 'The UNet gets the noisy pictures and @t. Under @Yhat stands what it predicts, under @Y the noise that we have added.', 'We take the predicted noise out. The less noise there was, the more of the picture comes back.',
-      `After ${TEST[3].t} steps ${right[3]} of ${CELLS} pixels are right, no more than with a coin. So we do not jump, we walk back in small steps.`][c - 1]);
+      `After ${TEST[3].t} steps ${right[3] <= Math.ceil(CELLS / 2) ? `${right[3]} of ${CELLS} pixels are right, no more than with a coin` : `only ${right[3]} of ${CELLS} pixels are right`}. So we do not jump, we walk back in small steps.`][c - 1]);
     bench({ list, hat: c > 1 ? n : 0, say: hat, y: c > 1 ? n : 0, u: { lev: film(END) } });
     if (c > 2) { T(1016, 164, 'noise taken out', { s: 20, a: 'middle', b: true }); T(1186, 164, 'original', { s: 20, a: 'middle', b: true }); list.forEach((q, k) => { pic(972, RY(k), RA, out[k]); T(1016, RY(k) + RA + 24, `${right[k]} of ${CELLS} right`, { s: 20, a: 'middle' }); pic(1142, RY(k), RA, q.x0); }); if (c < 4) T(966, RY(3) + 24, 'right: dark where there was ink, light where there was paper', { s: 19, w: 270, c: GREY }); }
   } },
@@ -2118,7 +2118,7 @@ part('why', [
     say(['The way down makes the picture small. There a filter of 3 x 3 sees nearly the whole of it.'.replace(' x ', ' ' + TIMES + ' '), 'The way up makes it large again, as large as at the start.', `The copy keeps what stands where. Out comes one number for every pixel, from ${num(SIZE)} parameters in all.`][c - 1]);
     const v = pass(WHY.x, WHY.t), y = 190, x0 = pic(40, y, 150, WHY.x, { name: `@x_{${WHY.t}}` }), a = sheets(276, y, 4, 42, v.a, v.m), b = sheets(446, 560, 12, 29, v.h, v.m / 2), my = a.cy, run = (q, str, x, h, o) => { arrow(q, AM); T(x, h, str, Object.assign({}, amber, o)); };
     run([[x0.right + 12, my], [a.x - 12, my]], 'filters', (x0.right + a.x) / 2, my - 16); run([[a.cx, a.bottom + 12], [a.cx, b.cy], [b.x - 12, b.cy]], 'max pooling and filters', a.cx - 14, 470, { a: 'end' }); if (c < 2) return;
-    const u = sheets(842, y, 4, 42, v.u, v.m), out = pic(1090, y, 150, v.y, { role: 'yhat', name: '@guess' + all(WHY.t) });
+    const u = sheets(822, y, 4, 42, v.u, v.m), out = pic(1090, y, 150, v.y, { role: 'yhat', name: '@guess' + all(WHY.t) });
     run([[b.right + 12, b.cy], [u.cx, b.cy], [u.cx, u.bottom + 12]], 'deconvolution', u.cx + 14, 470, { a: 'start' }); run([[u.right + 10, my], [out.x - 12, my]], 'filters', (u.right + out.x) / 2, my - 16);
     if (c > 2) { run([[a.right + 12, my], [u.x - 12, my]], 'copy', (a.right + u.x) / 2, my - 16); T(640, 690, 'The number of parameters does not depend on the size of the picture: the same filters work in every place.', { s: 22, a: 'middle' }); }
   } },
