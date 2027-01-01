@@ -563,7 +563,19 @@ export const weekends: Weekend[] = [
           },
         ],
       },
-      { time: '10:15', title: 'Conditional VAEs and age progression', type: 'lecture' },
+      {
+        time: '10:15',
+        title: 'Conditional VAEs and age progression',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Conditional VAEs',
+            url: viz(4, 'cvae'),
+            description:
+              'On 5,000 posters every apple has to become an orange, in the same place. Flip the label, see where it fails and why, and then change the age of a face.',
+          },
+        ],
+      },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
       { time: '11:00', title: 'Stable diffusion', type: 'lecture' },
       { time: '12:00', title: 'Lab session', type: 'lab' },
