@@ -467,24 +467,21 @@ function ask(cx, cy, s) {
   function P(a, b) { return n(cx + a * s) + "," + n(cy + b * s); }
   return path("M" + P(-0.4, -0.3) + " Q" + P(-0.4, -0.38) + " " + P(-0.32, -0.38) + " L" + P(0.32, -0.38) + " Q" + P(0.4, -0.38) + " " + P(0.4, -0.3) + " L" + P(0.4, 0.12) + " Q" + P(0.4, 0.2) + " " + P(0.32, 0.2) + " L" + P(0.02, 0.2) + " L" + P(-0.16, 0.4) + " L" + P(-0.14, 0.2) + " L" + P(-0.32, 0.2) + " Q" + P(-0.4, 0.2) + " " + P(-0.4, 0.12) + " Z", WHITE, w) + text(cx, cy + 0.08 * s, "?", 0.46 * s, { w: 900, a: "middle", col: "#1F5FC0" });
 }
-/* the robot opened: the brain in its head, the narrator in its chest; (cx, y): the middle of its feet, s: the width of its body; o: lift (0 to 1) the hat, k (0 to 1) how far the two windows are open */
+/* the robot opened: the brain in its head, the narrator in its chest; (cx, y): the middle of its feet, s: the width of its body; o: lift (0 to 1) the hat, k (0 to 1) how far the two windows are open; head, chest: one of them alone */
 function opened(cx, y, s, o) {
   o = o || {};
-  var w = 0.026 * s, lift = 0.16 * s * (o.lift == null ? 1 : o.lift), k = o.k == null ? 1 : o.k, z = "", hy = y - 1.86 * s - lift;
+  var w = 0.026 * s, lift = 0.16 * s * (o.lift == null ? 1 : o.lift), k = o.k == null ? 1 : o.k, kh = o.head == null ? k : o.head, kc = o.chest == null ? k : o.chest, z = "", hy = y - 1.86 * s - lift;
   function arm(q) { return "M" + n(cx + q * 0.5 * s) + "," + n(y - 0.72 * s) + " C" + n(cx + q * 0.72 * s) + "," + n(y - 0.7 * s) + " " + n(cx + q * 0.72 * s) + "," + n(y - 0.4 * s) + " " + n(cx + q * 0.62 * s) + "," + n(y - 0.3 * s); }
   function P(a, b) { return n(cx + a * s) + "," + n(hy + b * s); }
   z += rect(cx - 0.34 * s, y - 0.14 * s, 0.24 * s, 0.14 * s, NAVY, w, 0.03 * s) + rect(cx + 0.1 * s, y - 0.14 * s, 0.24 * s, 0.14 * s, NAVY, w, 0.03 * s) + rect(cx - 0.5 * s, y - 0.86 * s, s, 0.74 * s, "#B9C7D4", w, 0.1 * s);
   z += [-1, 1].map(function (q) { return path(arm(q), "none", 0.13 * s) + path(arm(q), "none", 0.08 * s, "#B9C7D4"); }).join("") + rect(cx - 0.22 * s, y - 0.93 * s, 0.44 * s, 0.08 * s, "#8FA3B5", w, 0.02 * s);
   z += [-1, 1].map(function (q) { return rect(cx + q * 0.62 * s - 0.06 * s, y - 1.4 * s, 0.12 * s, 0.26 * s, "#B9C7D4", w, 0.03 * s); }).join("") + rect(cx - 0.6 * s, y - 1.86 * s, 1.2 * s, 0.94 * s, "#DCE5ED", w, 0.2 * s);
-  if (k > 0) {
-    z += rect(cx - 0.4 * s, y - 0.77 * s, 0.8 * s, 0.56 * s, "#E3EEF8", w, 0.06 * s) + '<svg x="' + n(cx - 0.39 * s) + '" y="' + n(y - 0.76 * s) + '" width="' + n(0.78 * s) + '" height="' + n(0.54 * s) + '" viewBox="' + [cx - 0.39 * s, y - 0.76 * s, 0.78 * s, 0.54 * s].map(n).join(" ") + '">' + narrator(cx, y - 0.2 * s, 0.45 * s, { pad: 1, look: o.look, open: o.open }) + "</svg>";
-    z += rect(cx - 0.5 * s, y - 1.77 * s, s, 0.76 * s, "#FBE9F0", w, 0.14 * s) + brain(cx, y - 1.39 * s, 0.72 * s);
-  }
-  if (k < 1) {     /* the two shutters slide to the sides */
-    z += '<svg x="' + n(cx - 0.4 * s) + '" y="' + n(y - 0.77 * s) + '" width="' + n(0.8 * s) + '" height="' + n(0.56 * s) + '" viewBox="' + [cx - 0.4 * s, y - 0.77 * s, 0.8 * s, 0.56 * s].map(n).join(" ") + '">' + rect(cx - 0.42 * s - 0.42 * k * s, y - 0.8 * s, 0.42 * s, 0.62 * s, "#B9C7D4", w) + rect(cx + 0.42 * k * s, y - 0.8 * s, 0.42 * s, 0.62 * s, "#B9C7D4", w) + "</svg>";
-    z += '<svg x="' + n(cx - 0.5 * s) + '" y="' + n(y - 1.77 * s) + '" width="' + n(s) + '" height="' + n(0.76 * s) + '" viewBox="' + [cx - 0.5 * s, y - 1.77 * s, s, 0.76 * s].map(n).join(" ") + '"><g transform="translate(0 ' + n(-0.8 * s * k) + ')">' + rect(cx - 0.5 * s, y - 1.8 * s, s, 0.82 * s, "#DCE5ED", 0) + rect(cx - 0.4 * s, y - 1.66 * s, 0.8 * s, 0.31 * s, NAVY, w * 0.7, 0.12 * s) +
+  if (kc > 0) z += rect(cx - 0.4 * s, y - 0.77 * s, 0.8 * s, 0.56 * s, "#E3EEF8", w, 0.06 * s) + '<svg x="' + n(cx - 0.39 * s) + '" y="' + n(y - 0.76 * s) + '" width="' + n(0.78 * s) + '" height="' + n(0.54 * s) + '" viewBox="' + [cx - 0.39 * s, y - 0.76 * s, 0.78 * s, 0.54 * s].map(n).join(" ") + '">' + narrator(cx, y - 0.2 * s, 0.45 * s, { pad: 1, look: o.look, open: o.open }) + "</svg>";
+  if (kh > 0) z += rect(cx - 0.5 * s, y - 1.77 * s, s, 0.76 * s, "#FBE9F0", w, 0.14 * s) + brain(cx, y - 1.39 * s, 0.72 * s);
+  /* the two shutters of the chest slide to the sides, the face goes up */
+  if (kc < 1) z += '<svg x="' + n(cx - 0.4 * s) + '" y="' + n(y - 0.77 * s) + '" width="' + n(0.8 * s) + '" height="' + n(0.56 * s) + '" viewBox="' + [cx - 0.4 * s, y - 0.77 * s, 0.8 * s, 0.56 * s].map(n).join(" ") + '">' + rect(cx - 0.42 * s - 0.42 * kc * s, y - 0.8 * s, 0.42 * s, 0.62 * s, "#B9C7D4", w) + rect(cx + 0.42 * kc * s, y - 0.8 * s, 0.42 * s, 0.62 * s, "#B9C7D4", w) + "</svg>";
+  if (kh < 1) z += '<svg x="' + n(cx - 0.5 * s) + '" y="' + n(y - 1.77 * s) + '" width="' + n(s) + '" height="' + n(0.76 * s) + '" viewBox="' + [cx - 0.5 * s, y - 1.77 * s, s, 0.76 * s].map(n).join(" ") + '"><g transform="translate(0 ' + n(-0.8 * s * kh) + ')">' + rect(cx - 0.5 * s, y - 1.8 * s, s, 0.82 * s, "#DCE5ED", 0) + rect(cx - 0.4 * s, y - 1.66 * s, 0.8 * s, 0.31 * s, NAVY, w * 0.7, 0.12 * s) +
       [-1, 1].map(function (q) { return circ(cx + q * 0.19 * s, y - 1.505 * s, 0.092 * s, WHITE, 0) + circ(cx + q * 0.19 * s, y - 1.505 * s, 0.046 * s, "#1D6FD1", 0); }).join("") + path("M" + n(cx - 0.16 * s) + "," + n(y - 1.215 * s) + " Q" + n(cx) + "," + n(y - 1.13 * s) + " " + n(cx + 0.16 * s) + "," + n(y - 1.215 * s), "none", 1.3 * w) + "</g></svg>";
-  }
   return z + path("M" + P(-0.42, 0.02) + " L" + P(-0.35, -0.36) + " Q" + P(-0.14, -0.45) + " " + P(0, -0.36) + " Q" + P(0.14, -0.45) + " " + P(0.35, -0.36) + " L" + P(0.42, 0.02) + " Z", NAVY, w) + rect(cx - 0.41 * s, hy - 0.12 * s, 0.82 * s, 0.1 * s, AMBER, w * 0.7) + '<ellipse cx="' + n(cx) + '" cy="' + n(hy + 0.03 * s) + '" rx="' + n(0.76 * s) + '" ry="' + n(0.085 * s) + '" fill="' + NAVY + '" stroke="' + INK + '" stroke-width="' + n(w) + '"/>';
 }
 
@@ -911,7 +908,7 @@ if (typeof module !== "undefined") module.exports = root.DRAW;
     $("#ask").textContent = W.night.question; $("#ask").hidden = g.step < 3 || g.hotel.over; $("#ask").classList.toggle("on", !!g.thinking);
     box.scrollTop = box.scrollHeight;
   }
-  /* the last picture: the robot, opened. Its chest holds the narrator, its head the brain */
+  /* the last picture: the robot, opened. Its chest holds the narrator, its head the brain; large the proper names (Carlos, 2 January 2027), small the words of the game */
   function agent(g) {
     const box = $("#agent");
     box.hidden = !(S.at === "play" && S.round === 2 && g.agent);
@@ -921,8 +918,8 @@ if (typeof module !== "undefined") module.exports = root.DRAW;
     const up = innerWidth < innerHeight, P = up ? { box: "0 0 900 1250", robot: [450, 600], eq: [450, 812], n: 230, plus: [450, 990], b: 665, y: 1170, small: 32 } : { box: "0 0 1500 760", robot: [270, 612], eq: [545, 330], n: 770, plus: [1000, 330], b: 1240, y: 510, small: 34 };
     const t = D.text, RX = P.robot[0], RY = P.robot[1], BLUE = "#1F5FC0", PINK = "#B0315F", sign = (at, s) => t(at[0], at[1], s, 110, { w: 900, a: "middle" });
     box.innerHTML = '<svg viewBox="' + P.box + '" role="img" aria-label="An agent is a harness and a language model">' + '<g id="robot"></g>' + sign(P.eq, "=") + D.narrator(P.n, P.y - 80, 250, { pad: 1 }) + sign(P.plus, "+") + D.brain(P.b, P.y - 220, 270) +
-      t(RX, RY + 44, "the robot", 44, { w: 900, a: "middle" }) + t(P.n, P.y, "the narrator", 44, { w: 900, a: "middle", col: BLUE }) + t(P.b, P.y, "the brain", 44, { w: 900, a: "middle", col: PINK }) +
-      t(RX, RY + 100, "an agent", 38, { w: 700, a: "middle", col: D.GREY }) + t(P.n, P.y + 56, "a program: the harness", P.small, { w: 700, a: "middle", col: BLUE }) + t(P.b, P.y + 56, "a language model: the LLM", P.small, { w: 700, a: "middle", col: PINK }) + "</svg>";
+      t(RX, RY + 44, "an AI agent", 44, { w: 900, a: "middle" }) + t(P.n, P.y, "the harness", 44, { w: 900, a: "middle", col: BLUE }) + t(P.b, P.y, "the LLM", 44, { w: 900, a: "middle", col: PINK }) +
+      t(RX, RY + 100, "the robot", P.small, { w: 700, a: "middle", col: D.GREY }) + t(P.n, P.y + 56, "the narrator: a program", P.small, { w: 700, a: "middle", col: D.GREY }) + t(P.b, P.y + 56, "the brain: a language model", P.small, { w: 700, a: "middle", col: D.GREY }) + "</svg>";
     box.append(make("button", "Back to the hotel", { onclick: () => { g.agent = false; draw(); } }));
     const robot = $("#robot"), t0 = performance.now();
     (function step(now) { const e = quiet ? 1 : Math.min(1, Math.max(0, (now - t0 - 500) / 1300)), k = e < 0.5 ? 4 * e * e * e : 1 - Math.pow(2 - 2 * e, 3) / 2; if (!robot.isConnected) return; robot.innerHTML = D.opened(RX, RY, 228, { k: k, lift: k }); if (e < 1) requestAnimationFrame(step); })(t0);
