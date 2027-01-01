@@ -513,7 +513,19 @@ export const weekends: Weekend[] = [
       // 1 January 2027). The spreadsheet still has three.
       { time: '08:15', title: 'Manifolds', type: 'lecture' },
       { time: '08:45', title: 'Predicting from a photo', type: 'exercise' },
-      { time: '09:15', title: 'Manifold games', type: 'exercise' },
+      {
+        time: '09:15',
+        title: 'Manifold games',
+        type: 'exercise',
+        links: [
+          {
+            label: 'Manifold Explorer',
+            url: exercise(4, 'manifold-games/manifold-explorer/index.html'),
+            description:
+              'Walk on a cylinder, a torus, a Klein bottle and three more surfaces through their charts, and fold four of the charts into their surfaces.',
+          },
+        ],
+      },
       {
         time: '09:45',
         title: 'Variational autoencoders',
@@ -560,6 +572,19 @@ export const weekends: Weekend[] = [
     exercises: [
       // Linked, not copied, from w4-cx-public. A solution lies beside its exercise, listed in
       // that repository's SOLUTIONS.md, and is never linked here.
+      {
+        day: 'friday',
+        time: '08:45',
+        title: 'Sunrise time of day estimator',
+        summary: 'Five tasks: build a small CNN that reads the time of the day off a picture of a sunrise.',
+        url: colab('w4-cx-public', 'sunrise-cnn/sunrise_time_regression.ipynb'),
+        level: 'easy',
+        rank: 2,
+        reference: {
+          label: 'Sunrise season classifier',
+          url: colab('w4-cx-public', 'sunrise-cnn/sunrise_season_classifier.ipynb'),
+        },
+      },
       {
         day: 'friday',
         time: '09:45',

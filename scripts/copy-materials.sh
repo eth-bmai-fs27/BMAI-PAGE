@@ -48,11 +48,16 @@ w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-c
 w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 w3-lecture-material  diffusion/index.html                                   BMAI-PAGE     public/viz/we3/diffusion/index.html
 w3-lecture-material  unet/index.html                                        BMAI-PAGE     public/viz/we3/unet/index.html
+w4-cx-private        manifold-games/manifold-explorer                       BMAI-PAGE     public/exercises/we4/manifold-games/manifold-explorer
 w4-cx-private        manifold-games/sunrise-machine                         BMAI-PAGE     public/exercises/we4/manifold-games/sunrise-machine
 w4-cx-private        pufferfish-autoencoder/pufferfish_autoencoder.ipynb    w4-cx-public  pufferfish-autoencoder/pufferfish_autoencoder.ipynb
 w4-cx-private        pufferfish-autoencoder/pufferfish_autoencoder_solutions.ipynb w4-cx-public  pufferfish-autoencoder/pufferfish_autoencoder_solutions.ipynb
 w4-cx-private        pufferfish-autoencoder/pytorch_example.ipynb           w4-cx-public  pufferfish-autoencoder/pytorch_example.ipynb
 w4-cx-private        pufferfish-vae/pufferfish_vae.ipynb                    w4-cx-public  pufferfish-vae/pufferfish_vae.ipynb
+w4-cx-private        sunrise-cnn/sunrise_season_classifier.ipynb            w4-cx-public  sunrise-cnn/sunrise_season_classifier.ipynb
+w4-cx-private        sunrise-cnn/sunrise_time_regression.ipynb              w4-cx-public  sunrise-cnn/sunrise_time_regression.ipynb
+w4-cx-private        sunrise-cnn/sunrise_time_regression_solutions.ipynb    w4-cx-public  sunrise-cnn/sunrise_time_regression_solutions.ipynb
+w4-lecture-material  manifolds/index.html                                   BMAI-PAGE     public/viz/we4/manifolds/index.html
 w4-lecture-material  vae/yogurt-cups                                        BMAI-PAGE     public/viz/we4/yogurt-cups
 '
 
