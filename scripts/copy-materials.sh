@@ -60,6 +60,7 @@ w4-cx-private        sunrise-cnn/sunrise_time_regression.ipynb              w4-c
 w4-cx-private        sunrise-cnn/sunrise_time_regression_solutions.ipynb    w4-cx-public  sunrise-cnn/sunrise_time_regression_solutions.ipynb
 w4-lecture-material  manifolds/index.html                                   BMAI-PAGE     public/viz/we4/manifolds/index.html
 w4-lecture-material  vae/yogurt-cups                                        BMAI-PAGE     public/viz/we4/yogurt-cups
+w4-lecture-material  vae/index.html                                         BMAI-PAGE     public/viz/we4/vae/index.html
 '
 
 cd "$(dirname "$0")/../.."
