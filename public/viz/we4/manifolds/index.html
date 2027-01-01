@@ -960,10 +960,10 @@ part('faces', [
     const p = chartOfFaces(), t = c < 4 ? 0 : soft(f, 60), z = c === 5 ? MOOD : [t, t]; fade(.34, () => MOODS.forEach(m => face(p.X(m[0]), p.Y(m[1]), 24, ...m)));
     face(140, 210, 76, 0, 0); T(140, 316, 'the photo', { s: 21, a: 'middle' });
     if (c < 5) { box(40, 372, 230, 58, { f: WHITE, r: 26, w: 2.5 }); T(155, 410, ORDERS[0][0], { s: 25, a: 'middle', b: true }); }
-    else ORDERS.forEach(([str], k) => { const x = 40 + 208 * (k % 2), y = 342 + 62 * Math.floor(k / 2); box(x, y, 196, 50, { f: k === SAID ? LIT : WHITE, r: 24, w: 2.5 }); T(x + 98, y + 33, str, { s: 22, a: 'middle', b: true }); tap(x, y, 196, 50, () => { const a = MOOD, b = ORDERS[k].slice(1); SAID = k; stroll(q => { MOOD = a.map((v, j) => v + (b[j] - v) * q); }, 34); }); });
+    else ORDERS.forEach(([str], k) => { const x = 40 + 208 * (k % 2), y = 342 + 62 * Math.floor(k / 2); box(x, y, 196, 50, { f: k === SAID ? LIT : WHITE, r: 24, w: 2.5 }); T(x + 98, y + 33, str, { s: 22, a: 'middle', b: true }); tap(x, y, 196, 50, () => { const b = ORDERS[k].slice(1); SAID = k; stroll(q => { MOOD = b.map(v => v * q); }, 40); }); });
     if (c > 1) { there(236, 664, 210); }
-    if (c > 2) { const x0 = c === 5 ? 466 : 290; arrow([[x0, 401], [664, 401]], { w: 4 }); T((x0 + 664) / 2, 387, '@psi', { s: 34, a: 'middle' }); if (c < 5) T((x0 + 664) / 2, 430, 'from words to a way on the chart', { s: 20, a: 'middle' }); }
-    if (c > 2 && c < 5) { const q = [p.X(0) + 14, p.Y(0) - 14], r = [p.X(1) - 8, p.Y(1) + 8]; arrow([q, r], { c: WHITE, w: 10 }); arrow([q, r], { c: HOT, w: 5 }); }
+    if (c > 2) { const x0 = c === 5 ? 466 : 290; arrow([[x0, 401], [664, 401]], { w: 4 }); T((x0 + 664) / 2, 387, '@psi', { s: 34, a: 'middle' }); if (c < 5) ['a transformer turns the words', 'into a way on the chart'].forEach((str, k) => T((x0 + 664) / 2, 430 + 25 * k, str, { s: 20, a: 'middle' })); }
+    if (c > 2) { const [, e, m] = ORDERS[c === 5 ? SAID : 0], q = [p.X(0) + 14 * e, p.Y(0) - 14 * m], r = [p.X(e) - 8 * e, p.Y(m) + 8 * m]; arrow([q, r], { c: WHITE, w: 10 }); arrow([q, r], { c: HOT, w: 5 }); }
     if (c > 1) { here(p.X(z[0]), p.Y(z[1]), 12); if (c < 4) { box(p.X(0) - 76, p.Y(0) + 24, 152, 36, { f: LIT, c: LIT, r: 5 }); T(p.X(0), p.Y(0) + 49, 'You are here', { s: 22, a: 'middle', b: true }); } }
     if (c > 3) { back_(236, 664, 590); face(140, 590, 76, ...z); T(140, 696, 'the new photo', { s: 21, a: 'middle' }); }
   } },
