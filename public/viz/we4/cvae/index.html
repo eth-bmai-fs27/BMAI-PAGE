@@ -629,7 +629,7 @@ part('posters', [
   } },
   { title: 'A picture is three numbers', clicks: 5, draw(c) {
     const own = c > 3, v = own ? OWN : { x: POSTER[0], y: POSTER[1], c: 0 }, s = 390, y0 = 158;
-    say(['@x says how far to the right the fruit lies.', '@y says how high it lies.', '@c says which fruit it is: 0 is an apple, 1 is an orange. We call it the **label**.', 'Your own poster: click where the fruit shall lie, and choose the fruit.', 'The wish in numbers: keep @x and @y, change @c.'][c - 1]);
+    say(['@x says how far to the right the fruit lies.', '@y says how high it lies.', '@c says which fruit it is: 0 is an apple, 1 is an orange. We call it the **label**.', 'Your own poster: click where the fruit should lie, and choose the fruit.', 'The wish in numbers: keep @x and @y, change @c.'][c - 1]);
     const f = pic(112, y0, s, fruit(v.x, v.y, v.c)); rulers(f, { y: c > 1 }); eye(f, v.x, v.y, { y: c > 1 });
     if (c < 5) {
       const at_ = 700; T(at_, 220, `@x = ${fixed(v.x)}`, { s: 40, m: true }); if (c > 1) T(at_, 290, `@y = ${fixed(v.y)}`, { s: 40, m: true });
@@ -964,7 +964,7 @@ part('price', [
     if (c > 3) { arrow([[1206, 314], [1226, 314], [1226, 414], [1178, 414]], { w: 3, c: HOT }); note(50, 596, 1180, `${fixed((e - m) / 1000, 4)} less for a poster with its fruit in this place. That is little, but the training takes every gain. And the code halfway always costs less than the two codes on average, whatever they are.`, { s: 22 }); }
   } },
   { title: 'The same posters through both', clicks: 3, draw(c) {
-    say(['The eight posters that failed, flipped by the first network. Close up, so that the colour of the fruit is large.', 'And by a second network, trained with the price of the code.', `${S.fails.filter(q => q.way.with > .5).length} of the eight work now.`][c - 1]);
+    say(['The eight posters that failed, flipped by the first network and seen from close up.', 'And by a second network, trained with the price of the code.', `${S.fails.filter(q => q.way.with > .5).length} of the eight work now.`][c - 1]);
     const a = 116, X = k => 236 + 126 * k, put = (y, kind, on) => S.fails.forEach((q, k) => { const t = q.way[kind]; near_(X(k), y, a, decode(kind, q.z[kind], 1 - q.c), q.at, { who: 'yhat' }); if (on) T(X(k) + a / 2, y + a + 25, `${pct(t)} ${verdict(t)}`, { s: 20, a: 'middle', b: t > .5, c: t > .5 ? INK : GREY }); });
     S.fails.forEach((q, k) => near_(X(k), 130, a, fruit(...q.at, q.c), q.at, { who: 'data' })); T(40, 180, 'before', { s: 24, b: true });
     T(40, 348, 'flipped,', { s: 24, b: true }); T(40, 378, 'without the price', { s: 22 }); put(300, 'without', true); if (c > 1) { T(40, 540, 'flipped,', { s: 24, b: true }); T(40, 570, 'with the price', { s: 22 }); put(490, 'with', c > 2); }
@@ -980,7 +980,7 @@ part('price', [
     T(40, 672, `* Both trainings stop at the same error, 0.003: after ${st.without.steps} steps without the price, after ${st.with.steps} with it. The longer training alone helps as well: after ${st.with.steps} steps without the price, ${N.longer.without[1]} posters fail.`, { s: 17, c: GREY, w: 1190 });
   } },
   { title: 'Your poster through both', clicks: 1, draw() {
-    say('Click where the fruit shall lie, and choose the fruit. Both networks get the other label.');
+    say('Click where the fruit should lie, and choose the fruit. Both networks get the other label.');
     const v = MINE, f = pic(60, 140, 380, fruit(v.x, v.y, v.c), { who: 'data' }); triple(250, 560, [v.x, v.y, v.c], { s: 36, a: 'middle' }); choose(87, 590, v.c, k => { MINE.c = k; });
     tap(f.x, f.y, f.s, f.s, (x, y) => { const g = q => clamp(Math.round(q * 50) / 50, .26, .74); MINE.x = g(((x - f.x) / f.s * 32 - .5) / 31); MINE.y = g(((f.bottom - y) / f.s * 32 - .5) / 31); });
     [['without', 'without the price'], ['with', 'with the price']].forEach(([kind, str], k) => { const X = 530 + 370 * k, p = decode(kind, codeOf(kind, v.x, v.y, v.c), 1 - v.c), t = wayOf(p, v.x, v.y, v.c); T(X + 160, 128, str, { s: 24, a: 'middle', b: true }); pic(X, 140, 320, p, { who: 'yhat' }); scale(X + 34, 540, 252, v.c, t); T(X + 160, 498, `${pct(t)}: ${t > .5 ? 'works' : 'failed'}`, { s: 26, a: 'middle', b: true }); });
@@ -1308,7 +1308,7 @@ part('age', [
     source(700);
   } },
   { title: 'The label is the age', clicks: 4, draw(c) {
-    say(['With the posters the label said which fruit, and the code where it lies.', 'With a face the label says the age.', 'And the code keeps the rest: who it is, the pose, the light.', 'Keep the code, change the age: the same person, older.*'][c - 1]);
+    say(['With the posters the label said which fruit it is, and the code where it lies.', 'With a face the label says the age.', 'And the code keeps the rest: who it is, the pose, the light.', 'Keep the code, change the age: the same person, older.*'][c - 1]);
     const X = [60, 400, 800], W = [330, 390, 440], h = 62, y0 = 168, R = [['the label @c says', 'which fruit it is', 'the age', 2], ['the code @z says', 'where it lies', 'who it is, the pose, the light', 3], ['keep @z, change @c', 'same place, other fruit', 'same person, other age', 4]];
     T(X[1] + 20, y0 - 16, 'a poster', { s: 24, b: true }); if (c > 1) T(X[2] + 20, y0 - 16, 'a photo of a face', { s: 24, b: true });
     R.forEach(([a, b, d, n], i) => { const y = y0 + (h + 8) * i, r = ['tag', 'code', null][i]; T(X[0], y + 40, a, { s: 26 }); box(X[1], y, W[1], h, { role: r, r: 6 }); T(X[1] + 20, y + 40, b, { s: 26 }); if (c >= n) { box(X[2], y, W[2], h, { role: r, r: 6, w: c === n ? 5 : 2 }); T(X[2] + 20, y + 40, d, { s: 26, b: c === n }); } });
@@ -1338,7 +1338,7 @@ part('age', [
     if (c > 1) { near_(66, y(1), 92, APPLE, S.place, { who: 'data' }); to(168, 220, y(1) + 46, { w: 4 }); near_(230, y(1), 92, decode('cvae', v.z[0], 1), S.place, { who: 'yhat' }); t(1, 'Keep the code, change the label: the same place, another fruit.'); }
     if (c > 2) { near_(66, y(2), 92, decode('without', S.z.without[0], 1), S.place, { who: 'yhat' }); T(180, y(2) + 64, String(failed('without')), { s: 54, b: true }); t(2, `It fails when the code says the fruit as well: ${failed('without')} of 5,000 posters.`); }
     if (c > 3) { F(66, y(3) + 58, '@L_i = error + price', { s: 30, a: 'start' }); t(3, `The code has a price, the label is free: now ${failed('with')} posters fail, and in the conditional variational autoencoder ${failed('cvae') || 'none'}.`); }
-    if (c > 4) { [30, 50, 70].forEach((a, i) => face(66 + 104 * i, y(4), 92, 'star', a, { who: i ? 'yhat' : 'data' })); t(4, 'Every label will do that all pictures have: the fruit, the age.'); link(66, 672, 'Run it yourself: the notebook Apples and oranges', COLAB, { s: 24 }); T(66, 702, 'On Google Colab it counts 612 and 106 posters that fail: another computer rounds its numbers differently.', { s: 17, c: GREY }); }
+    if (c > 4) { [30, 50, 70].forEach((a, i) => face(66 + 104 * i, y(4), 92, 'star', a, { who: i ? 'yhat' : 'data' })); t(4, 'Any label will do, as long as every picture has it: the fruit, the age.'); link(66, 672, 'Run it yourself: the notebook Apples and oranges', COLAB, { s: 24 }); T(66, 702, 'On Google Colab it counts 612 and 106 posters that fail: another computer rounds its numbers differently.', { s: 17, c: GREY }); }
   } },
 ]);
 
