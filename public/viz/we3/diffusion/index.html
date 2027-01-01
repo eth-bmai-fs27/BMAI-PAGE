@@ -1626,7 +1626,11 @@ function clean(u, list = FOUR) {
 }
 
 const levels = s => { const q = new Uint8Array(s.length / 2 * 3); for (let i = 0; 2 * i < s.length; i++) { const v = CODE[s[2 * i]] * 64 + CODE[s[2 * i + 1]]; q[3 * i] = v >> 8; q[3 * i + 1] = v >> 4 & 15; q[3 * i + 2] = v & 15; } return q; };
-const FILMED = {}, film = m => FILMED[m] || (FILMED[m] = levels(LEARN.p[m])), SLOPE = levels(LEARN.nabla);
+const FILMED = {}, SLOPE = levels(LEARN.nabla), TENSORS = Object.values(N.model.net).map(([, w]) => w.length);
+function film(m, turn = 0) {
+  const q = FILMED[m] || (FILMED[m] = levels(LEARN.p[m])); if (!turn) return q;
+  const r = q.slice(); let a = 0; TENSORS.forEach(n => { for (let i = 0; i < n; i++) r[a + i] = q[a + (i + turn) % n]; a += n; }); return r;
+}
 const netOf = v => { let i = 0; return Object.fromEntries(Object.entries(N.model.net).map(([k, [s, w]]) => [k, [s, v.slice(i, i += w.length)]])); }, START = netOf(exact(LEARN.start, LEARN.range.start)), COUNT = Object.values(N.model.net).reduce((a, [, w]) => a + w.length, 0);
 const CH = N.model.net['down.weight'][0][0], UP = 2 * Math.ceil(2 * CH / 3), HALF = Math.ceil(CH / 2), ARM = 3.5 * CH - .5, WIDE = 13 * CH - .5;
 const LAYERS = [['layer 1', ARM, 7], ['layer 2', ARM, 6 * CH + 3], ['layer 3', WIDE, 3 * CH + 1], ['deconvolution', 6.5 * HALF - .5, 2 * UP + 3], ['layer 4', ARM, 6 * CH + 1], ['last layer', 3.2 * (CH + 1) - .5, 2.7]];
@@ -1740,13 +1744,13 @@ part('training', [
   { title: 'The UNet makes its prediction', clicks: 4, play: { 2: [10, 140], 3: [9, 600] }, draw(c, s, f) {
     say([`This is our UNet, layer by layer. Every small square is one of its ${num(COUNT)} parameters.`, 'They begin as random numbers: we roll dice.', 'The noisy pictures go through, each with its @t. For each of them a picture of noise comes out.', 'This is the prediction, so it gets a hat. It is poor, because the parameters are still random.'][c - 1]);
     const roll = c === 2 && f < 10, k = c < 3 ? -1 : c < 4 ? Math.max(0, f - 6) : 3, at_ = c === 3 ? Math.min(f, 6) : 6, run = c === 3 && f < 9;
-    bench({ hat: c < 3 ? 0 : c < 4 ? (f < 6 ? 0 : k + 1) : 4, u: { names: c < 3, lev: c < 2 ? null : roll ? WHERE.map((_, i) => Math.floor(Math.abs(Math.sin(f * 7.77 + i * 12.9898) * 43758.5453) % 1 * 7)) : film(0), dice: c < 2 ? 0 : roll ? f : 5, see: k >= 0 ? pass(FOUR[k].x, FOUR[k].t, START) : null, upto: at_, lit: run ? n => f > 6 || n === at_ - 1 : null } });
+    bench({ hat: c < 3 ? 0 : c < 4 ? (f < 6 ? 0 : k + 1) : 4, u: { names: c < 3, lev: c < 2 ? null : film(0, roll ? 37 * f : 0), dice: c < 2 ? 0 : roll ? f : 5, see: k >= 0 ? pass(FOUR[k].x, FOUR[k].t, START) : null, upto: at_, lit: run ? n => f > 6 || n === at_ - 1 : null } });
     if (run) ring(PX[1] + 17, RY(k), RA, RA);
   } },
 
   { title: 'How wrong is it?', clicks: 5, play: { 5: [9, 480] }, draw(c, s, f) {
     const p = r2(said(0)[0][PIX]), e = ONE.e[PIX], g = r2(e - p), m = c > 4 && f > 7 ? 1 : 0, back = c > 4 && f > 1 && f < 8;
-    say([`One pixel. The noise was ${num(e)}, the UNet says ${num(p)}. We square the gap, as always.`, `The same for all ${CELLS} pixels. The average of the squares is the loss of this example.`, 'Every example has a loss of its own.', 'Their average is the loss @L: one number for how wrong the UNet is.',
+    say([`One pixel. The noise was ${num(e)}, the UNet says ${num(p)}. We square the gap, as always.`, `The same for all ${CELLS} pixels. The average of the squares, the mean squared error, is the loss of this example.`, 'Every example has a loss of its own.', 'Their average is the loss @L: one number for how wrong the UNet is.',
       'Back to the parameters: each one gets its @nabla and takes a small step against it. That is one update.'][c - 1]);
     bench({ hat: 4, say: said(m), lit: c < 3 ? PIX : null, u: { lev: film(m), dark: back ? n => n >= 7 - f : null } });
     if (c < 2) { const t = { s: 18, c: GREY }; T(LX + 6, 208, 'the gap', t); F(LX + 6, 236, `${num(e)} - ${sig(p)} = ${num(g)}`, { s: 27 }); T(LX + 6, 268, 'squared', t); F(LX + 6, 296, `${sig(g)}^2 = ${num(r2(g * g))}`, { s: 27, c: ROLES.loss.t }); return; }
@@ -1759,7 +1763,7 @@ part('training', [
     const m = c < 2 ? 0 : c < 3 ? 1 : c < 4 ? f : END, n = LEARN.at[m], z = LEARN.zoom, w = z.v[0][0], d = z.nabla[0], w1 = z.v[1][0];
     say([`For every update the three lines make ${LEARN.batch} new examples. These are the first ones, and their loss is ${num(LEARN.L[0])}.`, 'One update, seen from close by: one filter of layer 1, and the first of its nine parameters.', `Again and again, ${num(LEARN.updates)} updates: new examples, the loss, the nablas, a small step for every parameter.`,
       `After ${num(LEARN.updates)} updates and ${LEARN.seconds} seconds on a laptop, what the UNet says looks like the noise.`][c - 1]);
-    const q = wall(44, 176, 8, 24, batch(c < 3 ? 0 : m), { gap: 5 }); T(44, 158, `${LEARN.batch} new examples`, { s: 20, b: true });
+    let q; fade(c === 3 && f < END ? .45 : 1, () => { q = wall(44, 176, 8, 24, batch(c < 3 ? 0 : m), { gap: 5 }); }); T(44, 158, `${LEARN.batch} new examples`, { s: 20, b: true });
     const u = bench({ left: false, hat: 4, say: said(m), u: { lev: film(m) } }); arrow([[q.right + 6, u.in[1]], [u.in[0], u.in[1]]], { c: GREY, w: 3 }); if (c > 1) lens(u, m, { ring: c < 3 });
     T(LX + 2, 192, '@L', { s: 50, m: true }); T(LX + 46, 192, `= ${num(c < 2 ? LEARN.L[0] : lossAt(n))}`, { s: 56, b: true, c: ROLES.loss.t }); T(LX + 2, 226, n ? `after ${num(n)} ${n === 1 ? 'update' : 'updates'}` : 'before the first update', { s: 22 }); if (c > 3) T(LX + 2, 255, `at the start: ${num(LEARN.L[0])}`, { s: 22 }); T((HX + PY[1] + PW[1]) / 2, 118, 'the four examples from before', { s: 18, a: 'middle', c: GREY }); if (c > 3) ring(HX - 1, 136, PY[1] + PW[1] - HX - 4, 562);
     if (c === 2) {
@@ -2094,7 +2098,7 @@ part('why', [
     const a = pic(40, 190, 170, WHY.x, { name: `@x_{${WHY.t}}` }), m = a.cy; arrow([[a.right + 14, m], [a.right + 54, m]], GO);
     [[292, 118, 3], [442, 74, 4], [556, 40, 5]].forEach(([x, s, n]) => range(n).forEach(i => box(x + 8 * i, m - s / 2 + 4 * (n - 1) - 8 * i, s, s, { f: SOFT, c: GREY, r: 1 }))); box(646, m - 60, 44, 120, { role: 'theta', w: 2.5 }); T(668, m + 9, '@W', { s: 26, a: 'middle', m: true });
     arrow([[700, m], [734, m]], GO); T(478, m + 128, 'CNN', { s: 28, a: 'middle', b: true }); range(3).forEach(i => cell(746, m - 66 + 46 * i, 76, 40, '', { role: 'yhat' })); T(784, m + 128, '3 numbers', { s: 22, a: 'middle', b: true });
-    if (c > 1) { line(894, 130, 894, 430, { c: HAIR }); const e = pic(960, 190, 210, WHY.e, { role: 'noise', nums: true, dp: 1, name: '@noise' + all(WHY.t) }); T(e.cx, m + 158, `${CELLS} numbers`, { s: 22, a: 'middle', b: true }); }
+    if (c > 1) { line(894, 130, 894, 430, { c: HAIR }); const e = pic(960, 190, 210, WHY.e, { role: 'noise', nums: SIDE < 6, dp: 1, name: '@noise' + all(WHY.t) }); T(e.cx, m + 158, `${CELLS} numbers`, { s: 22, a: 'middle', b: true }); }
     if (c > 2) { const w = 200, h = w * PHOTO[1] / PHOTO[0], x = 965, y = 500; box(x, y, w, h, { f: '#dbe7f2', r: 2, w: 3 }); path([[x + 4, y + h - 3], [x + 62, y + 62], [x + 96, y + 104], [x + 132, y + 50], [x + w - 4, y + h - 3]], { f: '#9aa8b5', c: 'none', w: 0, z: true }); dot(x + 166, y + 32, { r: 12, f: '#f6c453', c: 'none' });
       T(x - 30, y + 62, 'a photo from a phone:', { s: 24, a: 'end' }); T(x - 30, y + 110, `${num(PHOTO[0])} ${TIMES} ${num(PHOTO[1])} = ${whole(PIXELS)} numbers`, { s: 36, a: 'end', b: true }); }
   } },
