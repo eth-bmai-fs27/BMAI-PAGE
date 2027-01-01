@@ -1338,7 +1338,7 @@ part('age', [
     if (c > 1) { near_(66, y(1), 92, APPLE, S.place, { who: 'data' }); to(168, 220, y(1) + 46, { w: 4 }); near_(230, y(1), 92, decode('cvae', v.z[0], 1), S.place, { who: 'yhat' }); t(1, 'Keep the code, change the label: the same place, another fruit.'); }
     if (c > 2) { near_(66, y(2), 92, decode('without', S.z.without[0], 1), S.place, { who: 'yhat' }); T(180, y(2) + 64, String(failed('without')), { s: 54, b: true }); t(2, `It fails when the code says the fruit as well: ${failed('without')} of 5,000 posters.`); }
     if (c > 3) { F(66, y(3) + 58, '@L_i = error + price', { s: 30, a: 'start' }); t(3, `The code has a price, the label is free: now ${failed('with')} posters fail, and in the conditional variational autoencoder ${failed('cvae') || 'none'}.`); }
-    if (c > 4) { [30, 50, 70].forEach((a, i) => face(66 + 104 * i, y(4), 92, 'star', a, { who: i ? 'yhat' : 'data' })); t(4, 'Every label will do that all pictures have: the fruit, the age.'); link(66, 690, 'Run it yourself: the notebook Apples and oranges', COLAB, { s: 24 }); }
+    if (c > 4) { [30, 50, 70].forEach((a, i) => face(66 + 104 * i, y(4), 92, 'star', a, { who: i ? 'yhat' : 'data' })); t(4, 'Every label will do that all pictures have: the fruit, the age.'); link(66, 672, 'Run it yourself: the notebook Apples and oranges', COLAB, { s: 24 }); T(66, 702, 'On Google Colab it counts 612 and 106 posters that fail: another computer rounds its numbers differently.', { s: 17, c: GREY }); }
   } },
 ]);
 
