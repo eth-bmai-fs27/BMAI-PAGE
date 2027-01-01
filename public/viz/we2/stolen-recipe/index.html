@@ -317,7 +317,7 @@ function rect(x, y, w, h, fill, sw, r, col) { return '<rect x="' + n(x) + '" y="
 function circ(x, y, r, fill, sw, col) { return '<circle cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" fill="' + fill + '" stroke="' + (col || INK) + '" stroke-width="' + (sw == null ? 3 : sw) + '"/>'; }
 function line(x, y, X, Y, sw, col, dash) { return '<line x1="' + n(x) + '" y1="' + n(y) + '" x2="' + n(X) + '" y2="' + n(Y) + '" stroke="' + (col || INK) + '" stroke-width="' + (sw || 3) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>"; }
 function path(d, fill, sw, col) { return '<path d="' + d + '" fill="' + (fill || "none") + '" stroke="' + (col || INK) + '" stroke-width="' + (sw == null ? 3 : sw) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
-function text(x, y, s, size, o) { o = o || {}; return '<text x="' + n(x) + '" y="' + n(y) + '" font-family="' + (o.mono ? "InconsolataN" : "Inter") + '" font-size="' + size + '" font-weight="' + (o.w || 500) + '" fill="' + (o.col || INK) + '" text-anchor="' + (o.a || "start") + '">' + s.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</text>"; }
+function text(x, y, s, size, o) { o = o || {}; return '<text x="' + n(x) + '" y="' + n(y) + '" font-family="' + (o.mono ? "InconsolataN,Incon" : "Inter") + '" font-size="' + size + '" font-weight="' + (o.w || 500) + '" fill="' + (o.col || INK) + '" text-anchor="' + (o.a || "start") + '">' + s.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</text>"; }
 
 /* the weather robot in a spy's hat; (cx, y): the middle of its feet */
 function spy(cx, y, s, o) {
@@ -595,10 +595,10 @@ function around(o) {
   for (k = 0; k < 46; k += 1) { a = (k * 97.3) % 940; b = (k * 31) % 24; z += rect((k % 2 ? 1402 : -1000) + a, 808 - b, 7, 9, "#FFD98A", 0, 1).replace("/>", ' fill-opacity="0.75"/>'); }
   return z + rect(-5000, 841, 11360, 6000, "#5A6878", 0) + rect(-5000, 829, 11360, 30, "#93A2B0", 0) + line(-5000, 829, 6360, 829, 5) + line(-5000, 859, 6360, 859, 4, "#4A5766");
 }
-/* the alarm on the roof over the office: a red lamp that turns */
-function siren(x, y) {
+/* the alarm on the roof over the office: a red lamp that turns (in the game by CSS; turn: the width of its light, -1 to 1, for a page that draws every moment anew) */
+function siren(x, y, turn) {
   var beam = function (k) { return '<path d="M' + n(x + 8 * k) + "," + n(y - 32) + " L" + n(x + 225 * k) + "," + n(y - 98) + " V" + n(y + 22) + ' Z" fill="#E5383B" fill-opacity="0.5"/>'; };
-  return '<g class="beams" style="transform-origin:' + n(x) + "px " + n(y - 32) + 'px">' + beam(-1) + beam(1) + "</g>" + path("M" + (x - 25) + "," + (y - 8) + " v-20 a25,25 0 0 1 50,0 v20 Z", "#E5383B", 4) + path("M" + (x - 11) + "," + (y - 34) + " a12,12 0 0 1 10,-9", "none", 4, "#FFD9D9") + rect(x - 35, y - 9, 70, 14, NAVY, 4, 4);
+  return (turn == null ? '<g class="beams" style="transform-origin:' + n(x) + "px " + n(y - 32) + 'px">' : '<g transform="translate(' + n(x) + " 0) scale(" + turn.toFixed(3) + " 1) translate(" + n(-x) + ' 0)">') + beam(-1) + beam(1) + "</g>" + path("M" + (x - 25) + "," + (y - 8) + " v-20 a25,25 0 0 1 50,0 v20 Z", "#E5383B", 4) + path("M" + (x - 11) + "," + (y - 34) + " a12,12 0 0 1 10,-9", "none", 4, "#FFD9D9") + rect(x - 35, y - 9, 70, 14, NAVY, 4, 4);
 }
 /* the parts that are there in a state of the hotel. h: { room, bag, wine, chocolate, cheese, told, won, lost, visited, asked: { rosa, urs }, used, limit } */
 function parts(h) {
@@ -621,7 +621,7 @@ function hotel(o) {
   z += rect(X0 + 210, Y0 - 104, 44, 60, "#8C4735", 4) + rect(X0 + 203, Y0 - 114, 58, 14, "#6F3628", 4, 3);
   z += path("M" + (X0 - 26) + "," + Y0 + " L" + (X0 + 80) + "," + (Y0 - 66) + " L" + (X0 + FW - 80) + "," + (Y0 - 66) + " L" + (X0 + FW + 26) + "," + Y0 + " Z", "#A4553F", 5) + [22, 44].map(function (d) { return line(X0 - 26 + 106 * (66 - d) / 66 + 12, Y0 - 66 + d, X0 + FW + 26 - 106 * (66 - d) / 66 - 12, Y0 - 66 + d, 2.5, "#8C4735"); }).join("");
   z += rect(X0 + FW / 2 - 112, Y0 - 84, 224, 62, NAVY, 4, 12) + text(X0 + FW / 2, Y0 - 39, "HOTEL", 41, { w: 900, col: "#FFD25E", a: "middle" });
-  z += part("alarm", siren(X0 + 2.5 * RW, Y0 - 62), 1);
+  z += part("alarm", siren(X0 + 2.5 * RW, Y0 - 62, o.turn), 1);
   Object.keys(PLACE).forEach(function (r) {
     var X = X0 + PLACE[r][0] * RW, Y = Y0 + PLACE[r][1] * RH, f = Y + RH - 7;
     z += '<g class="room" data-do="go" data-words="' + r + '" data-room="' + r + '" role="button" tabindex="0" aria-label="' + NAME[r] + '">' + rect(X, Y, RW, RH, WALL[r], 0) + rect(X, f - 22, RW, 30, FLOOR[r], 0) + line(X, f - 22, X + RW, f - 22, 2.5, "#8D8170") + part("light " + r, light(X + LAMP[r], Y + 2, X + 6, X + RW - 6, RH - 32), r !== "lobby") + lamp(X + LAMP[r], Y + 2) + DECOR[r](X, f) + text(X + 20, Y + 40, NAME[r], 27, { w: 900 }) + INSIDE[r](X, f) +
@@ -633,7 +633,7 @@ function hotel(o) {
   return z + '<g class="spy" data-part="spy"' + (st ? ' transform="translate(' + (o.at || spot(st.room)).map(n).join(" ") + ')"' : "") + ">" + shade(0, 0, 90) + part("calm", spy(0, 0, 88, { look: o.look })) + part("glad", spy(0, 0, 88, { glad: 1 }) + recipe(0, -160), 1) +
     thing("wine", wine(0, -160, 66)) + thing("cheese", cheese(0, -156, 64)) + thing("chocolate", chocolate(0, -160, 54)) + thing("code", note(0, -160, (st && st.code) || "0000")) + "</g>";
 }
-/* the picture of a state, nothing hidden in it. o: at (the place of the robot's feet, for a motion), t (the share of the night), show (parts to switch by hand), all (without doors), bare (without the sky), nobody (without the robot), id (of the sky's colours) */
+/* the picture of a state, nothing hidden in it. o: at (the place of the robot's feet, for a motion), t (the share of the night), show (parts to switch by hand), all (without doors), bare (without the sky), nobody (without the robot), id (of the sky's colours), turn (the light of the alarm, -1 to 1) */
 function scene(st, o) {
   o = Object.assign({ state: st, limit: st.limit || LIMIT, used: st.used, t: st.won || st.lost ? 0.8 * st.used / (st.limit || LIMIT) : st.used / (st.limit || LIMIT) }, o || {});
   ON = Object.assign(parts(st), o.show || {});
