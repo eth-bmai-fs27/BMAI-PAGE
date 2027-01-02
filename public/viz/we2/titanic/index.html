@@ -4029,7 +4029,8 @@ var WHO = {
   lady0: ["long", "#5A3322", "#2C170E", 1], lady1: ["bob", "#E2B65C", "#8A6014", 1, "#F6D3BC", "#BD7458"], lady2: ["bun", "#B8492A", "#6A1F0C", 1, "#F8DAC6", "#C17A5F"], lady3: ["curly", "#4A3024", "#22130B", 1, "#D9A074", "#8C5433"],
   man0: ["short", "#6E4526", "#3A2210"], man1: ["swept", "#D9A94E", "#8A6014", 0, "#F6D3BC", "#BD7458"], man2: ["short", "#2A2C3A", "#11131D", 0, "#E3B088", "#9C5F3E", { beard: 1 }], man3: ["swept", "#B2562C", "#6A2A0E", 0, "#F8DAC6", "#C17A5F", { glasses: 1 }], man4: ["short", "#3E2C1E", "#1E140C", 0, null, null, { moustache: 1 }],
   customer: ["swept", "#5A3A24", "#2E1B0E"], me: ["bun", "#3A2B28", "#191110", 1, "#E9B890", "#9C5F3E", { glasses: 1 }], bride: ["bob", "#8A5A33", "#4D2F16", 1, null, null, { veil: 1 }], groom: ["swept", "#3E2C1E", "#1E140C", 0, null, null, { bow: 1 }],
-  office: ["short", "#8A5A33", "#4D2F16"], neighbour: ["bob", "#4A3024", "#22130B", 1, "#D9A074", "#8C5433"], urs: ["swept", "#C9D0DC", "#7C879C", 0, "#F6D3BC", "#BD7458", { moustache: 1, old: 1 }]
+  office: ["short", "#8A5A33", "#4D2F16"], neighbour: ["bob", "#4A3024", "#22130B", 1, "#D9A074", "#8C5433"], urs: ["swept", "#C9D0DC", "#7C879C", 0, "#F6D3BC", "#BD7458", { moustache: 1, old: 1 }],
+  anna: ["bob", "#E2B65C", "#8A6014", 1, "#F6D3BC", "#BD7458"], marco: ["short", "#2A2C3A", "#11131D", 0, "#E3B088", "#9C5F3E", { beard: 1 }], lea: ["bun", "#7A3E22", "#3D1B0D", 1], noah: ["swept", "#A8552C", "#5E260C", 0, "#F8DAC6", "#C17A5F", { glasses: 1 }], mia: ["curly", "#3A2720", "#1C110C", 1, "#B97F56", "#754429"]
 };
 function bust(who, o) {
   o = o || {};
@@ -4050,23 +4051,55 @@ function person(cx, cy, s, who, o) { return put(cx, cy, s / 100, bust(who, Objec
 var TEAM = [["short", "#5E3B20", "#33200F"], ["long", "#3B2A22", "#1E130D", 1, "#E9B890", "#9C5F3E"], ["swept", "#D9A94E", "#8A6014", 0, "#F6D3BC", "#BD7458", { glasses: 1 }], ["curly", "#3A2720", "#1C110C", 1, "#B97F56", "#754429"], ["short", "#23252F", "#0F1119", 0, "#E3B088", "#9C5F3E", { beard: 1 }],
   ["bob", "#E2B65C", "#8A6014", 1, "#F6D3BC", "#BD7458"], ["swept", "#AEB8C8", "#6A7689", 0, "#F6D3BC", "#BD7458", { old: 1, moustache: 1 }], ["bun", "#A84428", "#611C0C", 1, "#F8DAC6", "#C17A5F", { glasses: 1 }], ["short", "#1D1A1C", "#0C0A0B", 0, "#94603F", "#5B341E"], ["bob", "#4A3024", "#22130B", 1, "#F2CBA9", "#B8744F"], ["swept", "#8A4A26", "#54270F", 0, "#F2CBA9", "#B8744F"]];
 var CLOTH = ["#2C50A4", "#7C9EDC", "#43588A", "#C3D3EE", "#1D3F8A", "#5E82C4", "#93A7C9"];
-function colleague(cx, cy, r, k, o) {
-  o = o || {};
-  var q = TEAM[k % TEAM.length], x = q[6] || {}, skin = q[4] || "#F2CBA9", deep = q[5] || "#B8744F", w = Math.max(1.4, 0.045 * r) * 24.5 / r, v = 0.8 * w, mood = o.mood || "awake", hair = HAIR[q[0]](q[1], q[2], 0.8 * v), z, h, mouth = mood === "happy" ? (q[3] ? 2.1 : 1.35) : mood === "bored" ? (q[3] ? -1.1 : -0.35) : 0.25;
-  function lean(m) { return o.tilt && m ? '<g transform="rotate(' + o.tilt + ' 0 24)">' + m + "</g>" : m; }
-  z = lean(hair[0]);
-  if (!o.bare) {
-    z += P("M-27," + f(o.foot || 54) + "V54C-27.4,39 -22,32.4 -12,29.4L-6.4,27Q0,32 6.4,27L12,29.4C22,32.4 27.4,39 27,54V" + f(o.foot || 54) + "Z", CLOTH[(3 * k) % CLOTH.length], { sh: "Sh", w: w }) + P("M-6.4,15V27Q0,32.6 6.4,27V15Z", skin, { s: 0 }) + P("M-6.4,18Q0,27 6.4,18V24Q0,31 -6.4,24Z", deep, { s: 0, op: 0.45 });
-    z += q[3] ? P("M-8,26.6C-7.6,34 -4,38 0,38S7.6,34 8,26.6L6.4,26.4Q0,32 -6.4,26.4Z", skin, { s: INK, w: 0.6 * w }) : P("M-6.6,26.4L0,45L6.6,26.4Q0,32.4 -6.6,26.4Z", "#F9FBFF", { w: 0.5 * w }) + P("M-1.7,31.4H1.7L2.8,41L0,45L-2.8,41Z", ["#C8455F", "#14316F", "#2E8E7C"][k % 3], { sh: "Sh", w: 0.4 * w });
-  }
+function front(q, k, mood, v) {
+  var x = q[6] || {}, skin = q[4] || "#F2CBA9", deep = q[5] || "#B8744F", mouth = mood === "happy" ? (q[3] ? 2.1 : 1.35) : mood === "bored" ? (q[3] ? -1.1 : -0.35) : 0.25, h;
   h = visage({ skin: skin, deep: deep, hair: q[2], woman: q[3], old: x.old, bare: x.moustache || x.beard ? true : false, half: q[3] ? 17.3 : 18, jaw: q[3] ? 11.4 : 12.5, chin: q[3] ? 23.4 : 24, smile: mouth, open: mood === "asleep" ? 0.55 : 0, shut: mood === "asleep" || mood === "happy" && k % 4 === 3, lids: mood === "bored", look: mood === "bored" ? (k % 2 ? 2 : -2) : 0, w: 0.8 * v });
   if (x.beard) h += P("M-18.2,0C-18.8,12 -15,22.4 -8,26C-4,28 4,28 8,26C15,22.4 18.8,12 18.2,0C17,7.6 14,10.6 9.6,10.6C6,9.4 -6,9.4 -9.6,10.6C-14,10.6 -17,7.6 -18.2,0Z", q[1], { sh: "Sh", s: q[2], w: 0.8 * v });
   if (x.beard || x.moustache) h += mood === "asleep" ? E(0, 16, 3.4, 2.5, "#6A2233", { s: q[2], w: 0.5 }) : mood === "happy" && x.beard ? P("M-6,13.4Q0,15.4 6,13.4Q3.6,19 0,19T-6,13.4Z", "#FFFFFF", { s: q[2], w: 0.7 }) : L("M-4.4," + f(16.4 - 0.6 * mouth) + "Q0," + f(16.4 + 2.4 * mouth) + " 4.4," + f(16.4 - 0.6 * mouth), x.beard ? "#E8AC98" : "#A4584A", 1.6);
   if (x.moustache) h += P("M0,10C-2.8,8 -7.4,8.6 -9.4,12C-10.7,14 -12,15.2 -13.4,15.4C-11.6,18 -7.2,17.8 -4.2,15.6C-2.4,14.4 -1.2,14 0,14C1.2,14 2.4,14.4 4.2,15.6C7.2,17.8 11.6,18 13.4,15.4C12,15.2 10.7,14 9.4,12C7.4,8.6 2.8,8 0,10Z", q[1], { sh: "Dn", s: q[2], w: 0.6 * v });
-  h += hair[1] + (x.glasses ? both(function (t) { return '<g style="fill-opacity:.22">' + E(7.6 * t, 0.9, 6.1, 5.9, "#DCEBFF", { s: "#33456F", w: 1.3 }) + "</g>"; }) + L("M-1.5,0.2Q0,-1 1.5,0.2", "#33456F", 1.3) : "");
+  h += HAIR[q[0]](q[1], q[2], 0.8 * v)[1] + (x.glasses ? both(function (t) { return '<g style="fill-opacity:.22">' + E(7.6 * t, 0.9, 6.1, 5.9, "#DCEBFF", { s: "#33456F", w: 1.3 }) + "</g>"; }) + L("M-1.5,0.2Q0,-1 1.5,0.2", "#33456F", 1.3) : "");
+  return h;
+}
+function colleague(cx, cy, r, k, o) {
+  o = o || {};
+  var q = typeof k === "string" ? WHO[k] : TEAM[k % TEAM.length], skin = q[4] || "#F2CBA9", deep = q[5] || "#B8744F", w = Math.max(1.4, 0.045 * r) * 24.5 / r, v = 0.8 * w, mood = o.mood || "awake", hair = HAIR[q[0]](q[1], q[2], 0.8 * v), z, h;
+  function lean(m) { return o.tilt && m ? '<g transform="rotate(' + o.tilt + ' 0 24)">' + m + "</g>" : m; }
+  z = lean(hair[0]);
+  if (!o.bare) {
+    z += P("M-27," + f(o.foot || 54) + "V54C-27.4,39 -22,32.4 -12,29.4L-6.4,27Q0,32 6.4,27L12,29.4C22,32.4 27.4,39 27,54V" + f(o.foot || 54) + "Z", o.col || CLOTH[(3 * k || 0) % CLOTH.length], { sh: "Sh", w: w }) + P("M-6.4,15V27Q0,32.6 6.4,27V15Z", skin, { s: 0 }) + P("M-6.4,18Q0,27 6.4,18V24Q0,31 -6.4,24Z", deep, { s: 0, op: 0.45 });
+    z += q[3] ? P("M-8,26.6C-7.6,34 -4,38 0,38S7.6,34 8,26.6L6.4,26.4Q0,32 -6.4,26.4Z", skin, { s: INK, w: 0.6 * w }) : P("M-6.6,26.4L0,45L6.6,26.4Q0,32.4 -6.6,26.4Z", "#F9FBFF", { w: 0.5 * w }) + P("M-1.7,31.4H1.7L2.8,41L0,45L-2.8,41Z", ["#C8455F", "#14316F", "#2E8E7C"][k % 3 || 0], { sh: "Sh", w: 0.4 * w });
+  }
+  h = front(q, k, mood, v);
   return put(cx, cy, r / 24.5, z + lean(h));
 }
-var ART = { DEFS: DEFS, P: P, E: E, L: L, B: B, put: put, both: both, f: f, INK: INK, DEEP: DEEP, AMBER: AMBER, robot: robot, robotHead: robotHead, hat: hat, spy: spy, opened: opened, brain: brain, visage: visage, faceD: faceD, head: head, narrator: narrator, controller: controller, die: die, HAIR: HAIR, bust: bust, person: person, colleague: colleague, outline: outline };
+function figure(cx, foot, h, who, o) {
+  o = o || {};
+  var q = typeof who === "string" ? WHO[who] : TEAM[who % TEAM.length], skin = q[4] || "#F2CBA9", deep = q[5] || "#B8744F", k = h / 240, w = Math.max(1.05, 0.0072 * h) / k, v = Math.min(0.62 * w, 1.9), woman = q[3], wear = o.wear || (woman ? "dress" : "suit"), skirt = wear === "dress" || wear === "apron", col = o.col || (skirt ? "#2C50A4" : "#24468F"), leg = o.legs || (skirt ? skin : wear === "suit" ? col : "#1D2F5C"), shoe = "#14213D", hair = HAIR[q[0]](q[1], q[2], 0.8 * v), z = "";
+  function arm(t, d, hand) { var x = hand[0], y = hand[1]; function X(a) { return f(x + t * a); } return P("M" + X(-5.4) + "," + f(y - 4) + "C" + X(-6.4) + "," + f(y + 3) + " " + X(-4.4) + "," + f(y + 9) + " " + X(-0.6) + "," + f(y + 9.4) + "C" + X(4.6) + "," + f(y + 9.4) + " " + X(6) + "," + f(y + 3) + " " + X(5.2) + "," + f(y - 4) + "Z", skin, { sh: "Ro", s: deep, w: 0.7 * w }) +
+    P("M" + X(-4.6) + "," + f(y - 2.6) + "C" + X(-8.2) + "," + f(y + 0.4) + " " + X(-7.6) + "," + f(y + 5) + " " + X(-5) + "," + f(y + 4.4) + "C" + X(-4) + "," + f(y + 3) + " " + X(-4) + "," + f(y + 1.4) + " " + X(-3.2) + "," + f(y), skin, { s: deep, w: 0.55 * w }) + P(d, col, { sh: "Sh", w: w }); }
+  if (o.floor) z += E(4, 0, 50, 6, "url(#aFloor)", { s: 0 });
+  z += put(0, -209, 1, hair[0]);
+  if (skirt) z += both(function (t) { return P("M" + 14 * t + ",-66C" + 15 * t + ",-44 " + 12.4 * t + ",-34 " + 11.2 * t + ",-8H" + 4.4 * t + "C" + 4 * t + ",-34 " + 3.4 * t + ",-46 " + 2.4 * t + ",-66Z", leg, { sh: "Cy", s: o.legs ? INK : deep, w: 0.75 * w }) + P("M" + 3.6 * t + ",-9.4C" + 6 * t + ",-5.6 " + 9 * t + ",-5.6 " + 11.8 * t + ",-9.4L" + 16.6 * t + ",-2.4C" + 17.4 * t + ",-0.6 " + 16.4 * t + ",0 " + 15 * t + ",0H" + 3.6 * t + "Z", shoe, { sh: "Dn", w: 0.6 * w }); });
+  else z += P("M-23,-108H23L20.4,-6.4H4.6L0.6,-84H-0.6L-4.6,-6.4H-20.4Z", leg, { sh: "Sh", w: w }) + L("M-12.6,-88L-12.4,-10M12.6,-88L12.4,-10", INK, 0.45 * w, 0.35) + both(function (t) { return P("M" + 4.2 * t + ",-7.4H" + 20.6 * t + "C" + 22 * t + ",-5 " + 27 * t + ",-4.6 " + 27 * t + ",-1.4C" + 27 * t + ",-0.4 " + 26.4 * t + ",0 " + 25.4 * t + ",0H" + 4.2 * t + "Z", shoe, { sh: "Dn", w: 0.6 * w }); });
+  if (o.bag) z += P("M-45,-103V-109C-45,-112 -43.4,-113.4 -41,-113.4H-33C-30.6,-113.4 -29,-112 -29,-109V-103", "none", { s: "#4A2A18", w: 2.4 }) + P(B(-62, -104, 50, 36, 4), "#8A5230", { sh: "Sh", w: w }) + P("M-62,-98C-62,-102 -60,-104 -57,-104H-17C-14,-104 -12,-102 -12,-98V-90H-62Z", "#A5683F", { sh: "Dn", w: 0.6 * w }) + P(B(-40.6, -93, 7.4, 7, 1.4), AMBER, { sh: "Sh", w: 0.5 * w });
+  if (skirt) {
+    z += P("M-10.6,-182C-20,-180 -26.4,-175 -27,-165L-20.6,-130L-34,-62C-16,-57 16,-57 34,-62L20.6,-130L27,-165C26.4,-175 20,-180 10.6,-182Q0,-172 -10.6,-182Z", col, { sh: "Sh", w: w }) + L("M-12,-122L-19,-66M12,-122L19,-66M0,-120V-64", INK, 0.5 * w, 0.3);
+    z += P("M-10.6,-182Q0,-171 10.6,-182L7.4,-184.4Q0,-177 -7.4,-184.4Z", "#F4F8FF", { w: 0.55 * w });
+    if (wear === "apron") z += L("M-11.6,-166L-8.6,-181M11.6,-166L8.6,-181", "#F4F8FF", 3.6) + P("M-12.6,-167C-5,-164.6 5,-164.6 12.6,-167L14.4,-131L26.4,-70C10,-65.6 -10,-65.6 -26.4,-70L-14.4,-131Z", "#FBFDFF", { sh: "Sh", w: 0.8 * w }) + P("M-15,-134H15L16,-126.6H-16Z", o.band || "#C9A26B", { sh: "Dn", w: 0.6 * w }) + P("M-9.6,-111H9.6L10.6,-93C5,-91 -5,-91 -10.6,-93Z", "#F0F5FE", { s: "#5A74AE", w: 0.55 * w });
+    else z += P("M-20.8,-133H20.8V-126.4H-20.8Z", o.belt || "#14316F", { sh: "Dn", w: 0.6 * w }) + P(B(-4.4, -133.6, 8.8, 7.8, 1.6), AMBER, { sh: "Sh", w: 0.5 * w });
+  } else {
+    z += P("M-11,-182.4C-24,-179.6 -31,-174 -31.4,-162L-26.6,-100C-10,-96 10,-96 26.6,-100L31.4,-162C31,-174 24,-179.6 11,-182.4Q0,-172 -11,-182.4Z", col, { sh: "Sh", w: w });
+    if (wear === "suit") z += P("M-8,-184L0,-136L8,-184Q0,-174.6 -8,-184Z", "#F9FBFF", { w: 0.5 * w }) + P("M-2.4,-175.6H2.4L3.8,-150L0,-139L-3.8,-150Z", o.tie || "#C8455F", { sh: "Sh", w: 0.45 * w }) + both(function (t) { return P("M" + 8 * t + ",-184L" + 15.4 * t + ",-178.6L" + 16.6 * t + ",-161L" + 11.4 * t + ",-158L" + 14 * t + ",-154.6L0,-134Z", col, { sh: t < 0 ? "Sh" : "Up", w: 0.6 * w }); }) + L("M0,-134V-98", INK, 0.6 * w, 0.7) + E(3.4, -125, 1.5, 1.5, INK, { s: 0 }) + E(3.4, -113, 1.5, 1.5, INK, { s: 0 });
+    else z += P("M-8.4,-184L-12.6,-174.6L-2.6,-170.6L0,-176L2.6,-170.6L12.6,-174.6L8.4,-184Q0,-175 -8.4,-184Z", col, { sh: "Up", w: 0.6 * w }) + L("M0,-175V-98", INK, 0.5 * w, 0.6) + [-162, -146, -130, -114].map(function (y) { return E(0, y, 1.3, 1.3, WHITE, { s: INK, w: 0.3 * w }); }).join("") + P("M-26.9,-105C-10,-101 10,-101 26.9,-105L26.5,-99C10,-95 -10,-95 -26.5,-99Z", "#4A2A18", { s: 0 });
+  }
+  if (o.arm !== "none") z += arm(-1, skirt ? "M-20.6,-178C-31,-175 -33.6,-163 -34.4,-150L-37,-110C-36.6,-105.6 -28.6,-105.4 -27.6,-109.6L-23.6,-146L-23,-160Z" : "M-24,-178.4C-36,-175 -39,-163 -40,-149L-43,-108C-42.6,-103.4 -33,-103 -32,-107.6L-28,-146L-27,-160Z", skirt ? [-32.4, -102.6] : [-37.6, -100]);
+  if (o.arm !== "none") z += o.arm === "hold" ? P("M19.6,-178C29,-176 32.4,-168 34,-158L37,-144L60,-140.6C63.6,-139.8 63.4,-131.4 59.6,-131L33,-131.6C28.6,-132.4 26,-135.6 24.8,-140L19.6,-160Z", col, { sh: "Sh", w: w }) + E(65, -136, 6.2, 5.6, skin, { sh: "Ro", s: deep, w: 0.7 * w }) :
+    arm(1, skirt ? "M20.6,-178C31,-175 33.6,-163 34.4,-150L37,-110C36.6,-105.6 28.6,-105.4 27.6,-109.6L23.6,-146L23,-160Z" : "M24,-178.4C36,-175 39,-163 40,-149L43,-108C42.6,-103.4 33,-103 32,-107.6L28,-146L27,-160Z", skirt ? [32.4, -102.6] : [37.6, -100]);
+  z += P("M-6.4,-196V-183Q0,-175.6 6.4,-183V-196Z", skin, { s: 0 }) + P("M-6.4,-191Q0,-182.6 6.4,-191V-186Q0,-178.4 -6.4,-186Z", deep, { s: 0, op: 0.45 });
+  z += put(0, -209, 1, front(q, 0, o.mood || "happy", v));
+  return '<g transform="translate(' + f(cx) + " " + f(foot) + ") scale(" + (o.flip ? "-" : "") + (Math.round(k * 1e5) / 1e5) + " " + (Math.round(k * 1e5) / 1e5) + ')">' + z + "</g>";
+}
+var ART = { DEFS: DEFS, P: P, E: E, L: L, B: B, put: put, both: both, f: f, INK: INK, DEEP: DEEP, AMBER: AMBER, robot: robot, robotHead: robotHead, hat: hat, spy: spy, opened: opened, brain: brain, visage: visage, faceD: faceD, head: head, narrator: narrator, controller: controller, die: die, HAIR: HAIR, bust: bust, person: person, colleague: colleague, figure: figure, outline: outline };
 root.ART = ART;
 if (typeof document !== "undefined" && (document.body || document.documentElement).insertAdjacentHTML) (document.body || document.documentElement).insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + DEFS + "</defs></svg>");
 if (typeof module !== "undefined") module.exports = ART;
@@ -4572,7 +4605,7 @@ if (typeof module !== "undefined") module.exports = ART;
   }
 
   function badge(n, cx, cy, s) {
-    var z = "", k, P; s *= 0.7;                       /* all of a picture lies in the ring of the separator */
+    var z = "", k, P; s *= 0.88;                      /* all of a picture lies in its card on the separator */
     function two(a, b) { return C.face(a, cx - 0.35 * s, cy, 0.74 * s) + C.face(b, cx + 0.35 * s, cy, 0.74 * s); }
     function cells(x, y, cols, rows, w, h, seed) { var q = "", i, j; for (i = 0; i < rows; i += 1) for (j = 0; j < cols; j += 1) q += D.rect(cx + (x + j * w) * s, cy + (y + i * h) * s, w * s, h * s, amber([0.02, 0.9, 0.2, 1.3, 0.08, 0.5][(seed + 3 * i + 2 * j + i * j) % 6]), { stroke: INK, sw: 2.6 }); return q; }
     if (n === 1) return two("mr", "mrs");
