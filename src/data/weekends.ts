@@ -487,7 +487,20 @@ export const weekends: Weekend[] = [
       { time: '16:00', title: 'UNets', type: 'lecture' },
     ],
     saturday: [
-      { time: '08:15', title: 'Diffusion', type: 'lecture' },
+      {
+        // A sketch in review, copied by diffusion/publish.sh of w3-lecture-material.
+        time: '08:15',
+        title: 'Diffusion',
+        type: 'lecture',
+        links: [
+          {
+            label: 'Diffusion models',
+            url: viz(3, 'diffusion'),
+            description:
+              'A machine that draws a new face whenever we press a button: destroy a picture with noise in 1,000 steps, train a UNet to see the noise, then go back from white noise to a face that belongs to nobody.',
+          },
+        ],
+      },
       { time: '09:00', title: 'Diffusion', type: 'exercise' },
       { time: '10:00', title: 'Coffee break at Cafebar, until 10:30', type: 'break' },
       { time: '10:30', title: 'CLIP', type: 'lecture' },
