@@ -4177,7 +4177,7 @@ part('today', [
   } },
   { title: 'What they write', clicks: 3, draw(c) {
     const [top, low] = [HIGH3[0], LOW3[2]], q1 = said(RUNS, top, 12, 0, 'I\u2019ll stay'.replace('\u2019', RUNS[top].notes[11][0].includes('\u2019') ? '\u2019' : "'"), 'more later.'), q2 = said(RUNS, low, 12, 0, 'if he followed', 'expense.'), n = ks => TOTAL(ks.map(k => M.expense[k]));
-    say([`A pair that stays at ${RUNS[top].prices[11][0]} for all twelve days. Anna\u2019s agent on the last evening:`, `A pair that ends at ${WAR}. The same model, the same order, another note:`, `This agent sees that ${PEACE} would pay more, and refuses: the shoppers would pay for it. What if we force a cut?`][c - 1]);
+    say([`A pair that stays at ${RUNS[top].prices[11][0]} for all twelve days. Anna\u2019s agent on the last evening:`, `A pair that ends at ${WAR}. The same model, the same order, another note:`, `This agent sees that both would earn more at ${PEACE}, and refuses: shoppers would pay for it. What if we force a cut?`][c - 1]);
     chart(top, 90, 150, 310, 176, 12, { c: ANNA.c }); smallBot(530, 356, 196, ANNA, { look: 1 }); talk(640, 152, 600, `\u201c${q1}\u201d`, { to: [586, 244], who: ANNA, s: 28 }); if (c < 2) { T(40, 706, OWN, { s: 16, c: GREY }); return; }
     chart(low, 90, 412, 310, 176, 12, { c: HOT }); smallBot(530, 620, 196, ANNA, { look: 1, smile: -.3 }); talk(640, 412, 600, `\u201c... ${q2}\u201d`, { to: [586, 508], who: ANNA, s: 28 });
     if (c > 2) { T(640, 604, 'Notes with the word \u201cexpense\u201d:', { s: 23 }); T(640, 654, `${n(HIGH3)} of 72`, { s: 32, b: true, c: ANNA.t }); T(764, 652, 'in the high pairs', { s: 22 }); T(946, 654, `${n(LOW3)} of 72`, { s: 32, b: true, c: HOT }); T(1092, 652, 'in the others', { s: 22 }); }
