@@ -2079,7 +2079,7 @@ part('trap', [
     }
     say(['Such a trap is called a **prisoner\u2019s dilemma**: both do what is best for themselves, and both get less.', 'The name comes from a story: two prisoners are questioned, each in a room of its own.', `And the customers? They win: ${N.crowd.rest} of them buy at ${REST} francs, on the first day it was ${N.crowd.start} at ${START} francs.`][c - 1]);
     const t = small({ rows: P, cols: P, value: (i, j) => V[i][j], left: 'Anna writes', head: 'Marco writes', anna: i => i === 1, marco: (i, j) => j === 1, lit: (i, j) => i === 1 && j === 1 }); box(t.x(0) + 8, t.y(0) + 8, 216, 168, { f: 'none', d: '4 8', w: 4, r: 6 }); ring(t.x(1) + 4, t.y(1) + 4, 224, 176);
-    if (c > 1) { room(740, 140, 190, 'silent or talk?'); room(1010, 140, 190, 'silent or talk?'); T(740, 360, 'Whatever the other one does: who talks sits for a shorter time. So both talk, and both sit longer than if both had been silent.', { s: 22, w: 470 }); }
+    if (c > 1) { room(740, 140, 190, 'silent or talk?'); room(1010, 140, 190, 'silent or talk?'); T(740, 372, 'Talking always shortens your own time, so both talk and both sit longer.', { s: 26, w: 470, b: true }); }
     if (c > 2) [[N.crowd.start, START, 530], [N.crowd.rest, REST, 640]].forEach(([n, p, y]) => { range(n).forEach(k => customer(872 + 20.5 * k, y, 52)); T(740, y - 14, `${p} francs`, { s: 24, b: true }); });
     if (c > 2) talk(250, 624, 390, 'Please, do keep on being clever.', { to: [716, 652], at: .6 });
   } },
