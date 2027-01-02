@@ -1214,6 +1214,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1229,19 +1237,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1517,13 +1525,12 @@ part('task', [
     if (c > 2) { ring(p.x(3) + 4, p.y(3) + 4, 142, 96); T(40, 540, `The best for both: ${PEACE} and ${PEACE}`, { s: 24, b: true }); T(40, 574, `${PEACE_DAY} francs a day for each`, { s: 22 }); arrow([[p.x(3) + 13, p.at(3, 3, ANNA)[1]], [p.x(3) + 13, p.at(1, 3, ANNA)[1]]], { c: ANNA.c, w: 6 }); }
     T(40, 704, MADE, { s: 18, c: GREY });
   } },
-  { title: 'Your forecast', clicks: 3, play: { 3: [40, 110] }, draw(c, s, f) {
-    say(['The two agents now play against each other, for 500,000 days. Each only wants to earn as much as it can.', 'Which price will they ask at the end? Type a number from 9 to 12.', f < 40 ? 'Let us run it, right now.' : `${END.rest[0]} and ${END.rest[1]}. Nobody told them to stop there.`][c - 1]);
-    const u = c < 3 ? 0 : clamp(f / 40, 0, 1), still = c > 2 && u >= .8, now = k => c < 3 ? '?' : still ? END.rest[k] : PRICES[(Math.floor(f / 2) * (k ? 3 : 1) + k) % 4];
-    duo({ anna: { price: now(0) }, marco: { price: now(1) } }); T(640, 240, c < 3 ? count(N.total) : `day ${count(Math.max(1, Math.round(Math.pow(N.total, u))))}`, { s: c < 3 ? 64 : 52, a: 'middle', b: true }); if (c < 3) T(640, 282, 'days', { s: 26, a: 'middle' });
+  { title: 'Your forecast', clicks: 3, play: { 3: [30, 70] }, draw(c, s, f) {
+    say(['The two agents now play against each other, for 500,000 days. Each only wants to earn as much as it can.', 'Which price will they ask at the end? Type a number from 9 to 12.', 'Your bet is pinned. The answer goes into an envelope until day 500,000.'][c - 1]);
+    duo({ anna: { price: '?' }, marco: { price: '?' } }); if (c < 3) { T(640, 240, count(N.total), { s: 64, a: 'middle', b: true }); T(640, 282, 'days', { s: 26, a: 'middle' }); }
     const X = guesses(340, 600, 588, { s: 26 }); [[WAR, 'the price war', WAR_DAY], [PEACE, 'the best for both', PEACE_DAY]].forEach(([p, str, v]) => { T(X(p), 656, str, { s: 22, a: 'middle', b: true }); T(X(p), 684, `${v} francs a day for each`, { s: 20, a: 'middle', c: GREY }); });
     if (c === 2) field({ id: 'forecast', x: 590, y: 340, w: 100, value: '?', min: FIRST, max: LAST, hint: 'Type a price from 9 to 12.', now: true });
-    if (still) { arrow([[X(END.rest[0]), 380], [X(END.rest[0]), 548]], { c: HOT, w: 7 }); pop('the end', X(END.rest[0]), 346, () => { box(-100, -34, 200, 60, { f: LIT, c: INK, r: 10 }); T(0, 8, `${END.rest[0]} and ${END.rest[1]}`, { s: 36, a: 'middle', b: true }); }); }
+    if (c > 2) { const u = ease(late(f, 1, 24)), y = mix(190, 420, u); icon('envelope', 640, y, 170); box(538, y + 14, 204, 48, { f: LIT, c: INK, r: 10 }); T(640, y + 47, `day ${count(N.total)}`, { s: 28, a: 'middle', b: true }); }
   } },
 ]);
 both('task', () => {
@@ -1568,6 +1575,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1583,19 +1598,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1868,20 +1883,15 @@ part('notebook', [
     note(620, 400, 560, `At the start, all 64 numbers were 0. Here stands the notebook of Anna\u2019s agent after ${AFTER} days.`, { s: 24 }); T(620, 546, 'Marco\u2019s agent has a notebook of its own.', { s: 24, c: MARCO.t, b: true });
     T(620, 640, 'The method is called Q-learning:', { s: 20, c: GREY }); link(620, 668, 'Watkins and Dayan, Machine Learning, 1992', Q_LINK, { s: 20 });
   } },
-  { title: 'From today on', clicks: 3, play: { 2: [30, 60], 3: [20, 60] }, draw(c, s, f) {
+  { title: 'From today on', clicks: 2, play: { 2: [30, 60] }, draw(c, s, f) {
     const u = 10, n = 26, bw = 24, base = 620, X = k => 92 + k * (bw + 5), v = k => WAR_DAY * Math.pow(N.tomorrow, k);
-    say([`Both at ${WAR}: ${WAR_DAY} francs today, and ${WAR_DAY} tomorrow. But a franc of tomorrow counts a little less: ${N.tomorrow}.`, 'So every next day counts a little less than the day before. All of them together have a sum.', 'After enough days, the numbers should lie between these two sums. And how does the agent use them?'][c - 1]);
-    if (c < 3) {
+    say([`Both at ${WAR}: ${WAR_DAY} francs today, and ${WAR_DAY} tomorrow. But a franc of tomorrow counts a little less: ${N.tomorrow}.`, 'Every next day counts a little less, and together they have a sum. How does the agent use such numbers?'][c - 1]);
+    {
       const upto = c < 2 ? 2 : 2 + (n - 2) * late(f, 1, 24); line(74, base, 74 + n * (bw + 5) + 24, base); range(n).forEach(k => { if (k < upto) box(X(k), base - v(k) * u, bw, v(k) * u, { f: ANNA.f, c: ANNA.c, w: 2, r: 0 }); }); if (upto > 2) T(X(n) + 4, base - 10, '...', { s: 30, b: true });
       T(X(0) + bw / 2, base + 28, 'today', { s: 20, a: 'middle' }); note(170, 236, 330, `tomorrow: ${N.tomorrow} \u00d7 ${WAR_DAY} = ${num(v(1), 1)}`, { to: [X(1) + bw / 2, base - v(1) * u + 6], s: 24 }); T(X(0) - 2, base - v(0) * u - 12, String(WAR_DAY), { s: 24, b: true, c: ANNA.t, a: 'middle' });
       if (c > 1) T(X(n / 2), base + 28, 'the days to come', { s: 20, a: 'middle' });
       if (c > 1 && f > 24) { box(900, 250, 320, 190, { f: LIT, r: 8 }); T(1060, 292, `${WAR_DAY} a day, for ever`, { s: 25, a: 'middle' }); T(1060, 330, `${WAR_DAY} + ${num(v(1), 1)} + ${num(v(2), 1)} + ... =`, { s: 25, a: 'middle' }); T(1060, 404, String(N.worth[WAR_DAY]), { s: 62, a: 'middle', b: true }); }
-      return;
     }
-    const top = 176, foot = 680, Y = q => foot - q / 760 * (foot - top), x = 430, [lo, hi] = [Math.min(...NOW_BOOK.flat()), Math.max(...NOW_BOOK.flat())], t = ease(late(f, 1, 14)); arrow([[x, foot], [x, top - 14]], { w: 3 }); T(x, top - 24, 'francs, from today on', { s: 20, a: 'middle' });
-    [[N.worth[WAR_DAY], `**${N.worth[WAR_DAY]}**`, `both at ${WAR}, for ever: ${WAR_DAY} a day`], [N.worth[PEACE_DAY], `**${N.worth[PEACE_DAY]}**`, `both at ${PEACE}, for ever: ${PEACE_DAY} a day`]].forEach(([q, str, what]) => { line(x - 14, Y(q), x + 60, Y(q), { w: 4, c: ANNA.c }); T(x - 26, Y(q) + 10, str, { s: 28, a: 'end' }); T(x + 76, Y(q) + 8, what, { s: 24 }); });
-    line(x - 14, Y(0), x + 14, Y(0), { w: 4 }); T(x - 26, Y(0) + 8, '0', { s: 28, a: 'end', b: true }); T(x + 76, Y(0) + 4, 'the start: an empty notebook', { s: 24 });
-    box(x - 34, Y(hi * t), 68, Math.max(3, Y(lo * t) - Y(hi * t)), { f: LIT, w: 2.5, r: 3 }); if (f > 15) { T(x + 76, Y((lo + hi) / 2) + 8, `now, after ${AFTER} days: all 64 numbers lie here`, { s: 24, b: true }); arrow([[x, Y(hi) - 8], [x, Y(hi) - 58]], { c: HOT, w: 6 }); T(x + 76, Y(hi) - 26, 'and they are still climbing', { s: 24, c: HOT }); }
   } },
   { title: 'How it chooses', clicks: 3, play: { 2: [30, 90] }, draw(c, s, f) {
     say(['Yesterday both asked 12. So the agent opens this row.', 'It looks for the largest number of the row.', `So today, Anna\u2019s board says ${PRICES[TOP0]} francs. But does it always take the largest?`][c - 1]);
@@ -1943,6 +1953,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1958,19 +1976,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2264,15 +2282,12 @@ part('learning', [
     T(620, 250, 'The rule of learning', { s: 26, b: true }); ['new number  =  number', '+  0.1 \u00d7 (target \u2212 number)'].forEach((str, k) => T(k ? 790 : 620, 306 + 48 * k, str, { s: 30 })); line(620, 384, 1200, 384, { c: PALE });
     T(620, 434, `number: ${one(D0.old)}`, { s: 26 }); T(620, 474, `target: ${D0.profit[0]} + ${N.tomorrow} \u00d7 ${one(D0.ahead)} = ${one(D0.target)}`, { s: 26 }); T(620, 524, `new number: ${one(D0.new)}`, { s: 30, b: true, c: ANNA.t }); T(620, 620, 'Marco\u2019s agent does the same in its own notebook.', { s: 24, c: MARCO.t, b: true });
   } },
-  { title: 'The next days', clicks: 4, play: { 2: [48, 90], 3: [40, 70], 4: [40, 50] }, draw(c, s, f) {
-    const k = c - 1, d = DAYS[Math.max(1, k)], F = s.play[c] ? s.play[c][0] : 1, step = c < 2 ? 0 : f >= F ? 5 : 1 + Math.floor((f - 1) / (F / 4)), t = (f - 1) % (F / 4) / (F / 4 - 1), over = step === 5;
-    say(['Every day has the same four steps.', `Day ${DAY(DAYS[1])}.`, `Day ${DAY(DAYS[2])}. This time the die decides for Anna\u2019s agent, too.`, `Day ${DAY(DAYS[3])}. Another row, another number. And after ${count(N.total)} days?`][c - 1]);
-    notebook({ book: bookBefore(c < 2 ? 1 : over ? k + 1 : k), lit: i => c > 1 && i === d.row, hot: step > 1 && step !== 4 ? [d.row, d.col] : null, swell: step === 4 ? { i: d.row, j: d.col, v: mix(d.old, d.new, ease(t)), t } : null });
-    method({ x: 600, y: 132, w: 620, h: 50, gap: 20, s: 23, lit: over ? null : step, loop: false, steps: ['Look up the row of yesterday.', 'Choose: the largest number, or the die.', 'Earn: the profit of the day.', 'Correct the number a little.'] });
-    if (c < 2) return; const y = 480, tags = [[668, 'yesterday'], [846, 'today'], [1010, 'her profit'], [1160, 'her number']]; line(600, 424, 1220, 424, { c: PALE }); tags.forEach(([x, str], j) => { if (step > j) T(x, 458, str, { s: 21, a: 'middle', c: GREY }); });
-    const two = (x, [a, m]) => { plate(x - 31, y + 30, 56, ANNA, a); plate(x + 31, y + 30, 56, MARCO, m); }; two(tags[0][0], d.yesterday); if (step > 1) { two(tags[1][0], d.price); d.dice.forEach((on, j) => { const x = tags[1][0] + (j ? 31 : -31); if (on) { cube(x, y + 96, 36, d.price[j]); } else sheet(x - 15, y + 76, 30, 38); }); T(tags[1][0], y + 142, 'notebook or die', { s: 18, a: 'middle', c: GREY }); }
-    if (step > 2) T(tags[2][0], y + 44, String(d.profit[0]), { s: 42, a: 'middle', b: true, c: ANNA.t }); if (step > 3) { T(tags[3][0], y + 24, one(d.old), { s: 24, a: 'middle', c: GREY }); arrow([[tags[3][0], y + 34], [tags[3][0], y + 58]], { w: 3 }); T(tags[3][0], y + 88, one(d.new), { s: 32, a: 'middle', b: true, c: ANNA.t }); }
-    if (over) T(600, 690, `target: ${d.profit[0]} + ${N.tomorrow} \u00d7 ${one(d.ahead)} = ${one(d.target)}, a gap of ${one(d.gap)}, so + ${one(d.tenth)}`, { s: 22 });
+  { title: 'The next days', clicks: 2, play: { 2: [48, 130] }, steps: [2], draw(c, s, f) {
+    const over = c > 1 && f >= 48, k = c < 2 ? 1 : over ? 3 : 1 + Math.floor((f - 1) / 16), d = DAYS[k], step = c < 2 ? 0 : over ? 5 : 1 + Math.floor(((f - 1) % 16) / 4), t = ((f - 1) % 4) / 3;
+    say(['Every day has the same four steps.', `Day after day, one number of the notebook changes. And after ${count(N.total)} days?`][c - 1]);
+    notebook({ book: bookBefore(c < 2 ? 1 : over ? 4 : k), lit: i => c > 1 && i === d.row, hot: step > 1 && step !== 4 ? [d.row, d.col] : null, swell: step === 4 ? { i: d.row, j: d.col, v: mix(d.old, d.new, ease(t)), t } : null });
+    method({ x: 600, y: 132, w: 620, h: 62, gap: 24, s: 25, lit: over ? null : step, loop: false, steps: ['Look up the row of yesterday.', 'Choose: the largest number, or the die.', 'Earn: the profit of the day.', 'Correct the number a little.'] });
+    if (c > 1) T(910, 610, `day ${count(d.day)}`, { s: 84, a: 'middle', b: true });
   } },
 ]);
 both('learning', () => {
@@ -2317,6 +2332,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2332,19 +2355,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2608,20 +2631,19 @@ part('run', [
     say(c < 2 ? 'We start once more, on day 1. All 64 numbers are 0, and the die always decides.' : over ? `${count(N.total)} days, in a hundredth of a second on a laptop. Where did these two end up?` : 'The darker a cell, the larger its number. Anna is the full line, Marco the broken one.');
     notebook({ ...b, book: k ? FILM.book[k - 1] : range(16).map(() => [0, 0, 0, 0]), tint: TINT, tops: k ? FILM.best[k - 1] : null, best: k > 0, dp: 0 });
     T(620, 172, `day ${count(k ? k * FILM.every : 1)}`, { s: 44, b: true }); const q = k ? 100 * FILM.chance[k - 1] : 100; T(960, 150, 'the die decides', { s: 20 }); box(960, 160, 250, 20, { f: WHITE, c: INK, w: 2, r: 3 }); if (q > .4) box(960, 160, 2.5 * q, 20, { f: HOT, c: INK, w: 2, r: 3 }); T(1210, 150, `${q < 1 && q > 0 ? 'under 1' : Math.round(q)} in 100`, { s: 20, a: 'end', b: true });
-    wave(670, 236, 550, 380, k); T(1216, 226, 'the average of 5,000 days', { s: 18, a: 'end', c: GREY });
+    const W = wave(670, 236, 550, 380, k); if (c > 1) { const x = W.x(14), w = W.x(STEPS) - x + 14; box(x, 234, w, 384, { f: '#9FB6E8', c: INK, w: 2.5, r: 4 }); range(5).forEach(i => line(x + (i + .5) * w / 5, 246, x + (i + .5) * w / 5, 608, { c: '#7C98D6', w: 7, cap: 'round' })); box(x + 12, 396, w - 24, 44, { f: LIT, c: INK, r: 8 }); T(x + w / 2, 425, 'sealed', { s: 24, a: 'middle', b: true }); } T(1216, 226, 'the average of 5,000 days', { s: 18, a: 'end', c: GREY });
   } },
-  { title: 'Where they end', clicks: 3, play: { 2: [24, 60], 3: [36, 60] }, draw(c, s, f) {
-    const [a, m] = END.rest, v = typed('forecast');
-    say(['Your forecasts again. Now you know how the agents got there.', `After ${count(FILM.settled)} days nothing moves any more. Every day, both ask ${a} francs.`, `The price war pays ${WAR_DAY} a day, the best for both ${PEACE_DAY}. They earn ${END.profit} each, and nobody arranged it.`][c - 1]);
-    if (c < 2) { guesses(260, 760, 470); return; }
-    const go = c < 3 ? 0 : ease(late(f, 1, 12)), flip = c > 2 ? 1 : f / 24;
+  { title: 'Where they end', clicks: 2, play: { 1: [36, 60], 2: [36, 60] }, draw(c, s, f) {
+    const [a, m] = END.rest, bets = tried('forecast');
+    say([`The envelope: after ${count(FILM.settled)} days nothing moves any more. Every day, both ask ${a} francs.`, `The price war pays ${WAR_DAY} a day, the best for both ${PEACE_DAY}. They earn ${END.profit} each, and nobody arranged it.`][c - 1]);
+    const go = c < 2 ? 0 : ease(late(f, 1, 12)), flip = c > 1 ? 1 : late(f, 14, 14);
+    if (c < 2) { const u = ease(late(f, 1, 12)); sheet(576, 292 - 130 * u, 128, 96, { f: WHITE }); T(640, 336 - 130 * u, 'day', { s: 20, a: 'middle' }); T(640, 364 - 130 * u, count(N.total), { s: 24, a: 'middle', b: true }); icon('envelope', 640, 392, 150); }
     [[ANNA, a, 390, 206], [MARCO, m, 890, 1074]].forEach(([who, p, from, to]) => {
       const x = mix(from, to, go), y = mix(560, 640, go), h = mix(300, 228, go), sx = Math.max(.04, Math.abs(Math.cos(Math.PI * flip)));
       group({ transform: `translate(${x},0) scale(${sx},1) translate(${-x},0)` }, () => board(x, y, h, who, flip < .5 ? '?' : p));
       smallBot(x, y - h, mix(104, 84, go), who);
     });
-    if (typeof v === 'number') T(640, c < 3 ? 190 : 690, `your guess: ${num(v)}`, { s: 26, a: 'middle', b: true, c: GREY });
-    if (c < 3) { if (f > 22) { face('anna', 108, 694, 132, 'awake'); talk(180, 602, 310, 'Ten? I would have asked twelve.', { to: [146, 640], who: ANNA, s: 23 }); } return; }
+    if (c < 2) { if (bets.length) { const X = guesses(600, 480, 640); T(566, 648, 'your bets', { s: 22, a: 'end', c: GREY }); if (f > 28) ring(X(a) - 26, 652, 52, 44); } if (f > 30) { face('anna', 108, 694, 132, 'awake'); talk(180, 602, 260, 'Ten? I would have asked twelve.', { to: [146, 640], who: ANNA, s: 23 }); } return; }
     const Y = q => 640 - (q - WAR_DAY) * 46, p = mix(WAR_DAY, END.profit, ease(late(f, 14, 20))), x = 560, w = 170;
     range(PEACE_DAY - WAR_DAY + 1).forEach(k => line(x - 16, Y(WAR_DAY + k), x, Y(WAR_DAY + k), { w: 2.5 }));
     line(x - 16, Y(WAR_DAY), x + w + 30, Y(WAR_DAY), { w: 4 }); line(x - 16, Y(PEACE_DAY), x + w + 30, Y(PEACE_DAY), { w: 4, d: '10 7', c: GREY });
@@ -2638,7 +2660,7 @@ part('run', [
     ORDER.slice(0, seen).forEach(([k, n], i) => { const x = mid(k) + (n % per - (per - 1) / 2) * u, y = base - u / 2 - 1 - Math.floor(n / per) * u; dot(x, y, { r: 8, f: c > 2 && k === 0 ? HOT : i ? ANNA.c : LIT, c: INK, w: 1.5 }); });
     if (c < 2) { const [k] = ORDER[0]; arrow([[mid(k) - 52, 470], [mid(k) - 52, base - 30]], { c: HOT, w: 5 }); T(mid(k) - 52, 456, 'pair 1', { s: 24, a: 'middle', b: true }); }
     if (c > 2) { box(x0 + 8, 196, cw - 16, 40, { f: WHITE, c: HOT, r: 6 }); T(mid(0), 224, 'price war', { s: 22, a: 'middle', b: true, c: HOT }); arrow([[mid(0), 244], [mid(0), top(0) - 46]], { c: HOT, w: 4 }); span(x0 + cw + 6, x0 + 7 * cw - 6, 190, `${PAIRS.above} pairs above the war`, { above: true }); }
-    if (c > 3) T(x0 + 3.5 * cw, 708, `${PAIRS.swing} pairs do not stand still, they go up and down: here counts their average.`, { s: 18, a: 'middle', c: GREY });
+    if (c > 3) { T(x0 + 3.5 * cw + 60, 122, `Economists, with 15 prices: 70 to 90 percent of this gain. Our pairs: ${PAIRS.share}.`, { s: 22, a: 'middle' }); link(x0 + 3.5 * cw - 190, 146, 'Calvano and others, American Economic Review, 2020', 'https://doi.org/10.1257/aer.20190623', { s: 18 }); } if (c > 3) T(x0 + 3.5 * cw, 708, `${PAIRS.swing} pairs do not stand still, they go up and down: here counts their average.`, { s: 18, a: 'middle', c: GREY });
   } },
 ]);
 both('run', () => {
@@ -2681,6 +2703,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2696,19 +2726,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -3050,6 +3080,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -3065,19 +3103,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -3360,11 +3398,11 @@ part('today', [
     T(40, 706, OWN, { s: 16, c: GREY });
   } },
   { title: 'The forced cut, once more', clicks: 4, play: { 3: [25, 90] }, draw(c, s, f) {
-    const k = HIGH3[0], g = M.cut[k], from = M.cutDay - 2, all = range(g.prices.length - from + 1).map(i => [`day ${from + i}`, g.prices[from + i - 1]]), n = c < 2 ? 3 : c < 3 ? 4 : c > 3 || f > 24 ? all.length : Math.max(4, 4 + Math.floor(f / 5));
+    const k = HIGH3[0], g = M.cut[k], from = M.cutDay - 2, all = range(M.cutDay + 2 - from + 1).map(i => [`day ${from + i}`, g.prices[from + i - 1]]), n = c < 2 ? 3 : c < 3 ? 4 : c > 3 || f > 24 ? all.length : Math.max(4, 4 + Math.floor(f / 5));
     say([`The pair that stays at ${g.prices[0][0]}. On day ${M.cutDay}, somebody writes ${WAR} on Marco\u2019s board.`, `The next evening, Anna\u2019s agent answers with ${g.prices[M.cutDay][0]}. Here is why:`, f < 25 ? 'And then?' : `One day later, both are back at ${g.prices[M.cutDay + 1][0]}.`, `In all four pairs that stood above ${WAR}, the answer is ${WAR}, and three go up again. What if there is no tomorrow?`][c - 1]);
-    dayRow(104, 226, 133, all, { pw: 54, upto: n, hot: 2, ring: n > 3 ? 3 : null }); T(104 + 2 * 133, 286, 'forced', { s: 21, a: 'middle', b: true, c: HOT });
+    dayRow(190, 226, 225, all, { pw: 70, upto: n, hot: 2, ring: n > 3 ? 3 : null }); T(190 + 2 * 225, 300, 'forced', { s: 21, a: 'middle', b: true, c: HOT });
     if (c > 1 && c < 4) { smallBot(150, 520, 120, ANNA); note(250, 372, 900, `\u201c${g.notes[M.cutDay][0]}\u201d`, { s: 25, f: ANNA.f }); }
-    if (c > 3) { const rows = [[`day ${M.cutDay}, the cut`, M.cutDay - 1], [`day ${M.cutDay + 1}`, M.cutDay], [`day ${g.prices.length}`, g.prices.length - 1]]; T(60, 372, 'The price of Anna\u2019s agent', { s: 23, b: true }); rows.forEach(([str, d], r) => { const y = 430 + r * 84; T(60, y + 8, str, { s: 23 }); M.real.forEach((q, i) => plate(360 + i * 190, y, 74, ANNA, M.cut[q].prices[d][0], { hot: r === 1 })); }); }
+    if (c > 3) { const rows = [[`day ${M.cutDay}, the cut`, M.cutDay - 1], [`day ${M.cutDay + 1}`, M.cutDay], [`day ${g.prices.length}`, g.prices.length - 1]]; T(60, 338, 'Anna\u2019s agent,', { s: 23, b: true }); T(60, 368, 'pair by pair', { s: 23, b: true }); M.real.forEach((q, i) => { const x = 360 + i * 190, P = M.cut[q].prices, was = P[M.cutDay - 2][0], down = P[P.length - 1][0] < was; path(P.slice(from - 1).map((p, j, l) => [x - 60 + j * 120 / (l.length - 1), 386 - (p[0] - 9) * 20]), { c: down ? HOT : ANNA.c, w: 5 }); T(x, 312, `from ${was}`, { s: 22, a: 'middle', b: true, c: down ? HOT : INK }); if (down) T(x, 690, 'stays down', { s: 24, a: 'middle', b: true, c: HOT }); }); rows.forEach(([str, d], r) => { const y = 440 + r * 84; T(60, y + 8, str, { s: 23 }); M.real.forEach((q, i) => plate(360 + i * 190, y, 74, ANNA, M.cut[q].prices[d][0], { hot: r === 1 })); }); }
     T(40, 706, OWN, { s: 16, c: GREY });
   } },
   { title: 'One single day', clicks: 3, play: { 2: [31, 70] }, draw(c, s, f) {
@@ -3420,6 +3458,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -3435,19 +3481,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -3706,13 +3752,12 @@ const AER = ['Calvano and others, American Economic Review, 2020', 'https://doi.
 const GREYBOT = { f: '#e9edf0', c: '#4a545e' };
 
 part('use', [
-  { title: 'From the laboratory to the petrol station', clicks: 3, draw(c) {
-    say(['Economists have let such pairs play on a larger square, with 15 prices.', 'In 2017, pricing software became widely available to petrol stations in Germany. Did their margins rise?', 'With two or three stations in a place, the margin rises only when **all** have the software. Who forbids it?'][c - 1]);
-    const x = 60, w = 460, y = 330, X = v => x + w * v / 100; T(40, 158, 'In the laboratory', { s: 27, b: true }); T(x, 222, 'How much of the gain of an agreement?', { s: 23 }); box(x, y, w, 46, { f: WHITE, w: 2.5, r: 0 }); box(X(70), y, X(90) - X(70), 46, { f: ANNA.f, c: ANNA.c, w: 2.5, r: 0 }); T(X(80), y - 16, '70 to 90 percent', { s: 26, a: 'middle', b: true, c: ANNA.t });
-    line(X(PAIRS.share), y - 6, X(PAIRS.share), y + 84, { c: HOT, w: 5 }); T(X(PAIRS.share), y + 110, `our ${PAIRS.n} pairs: ${PAIRS.share}`, { s: 22, a: 'middle', c: HOT, b: true }); T(X(0), y + 78, 'the war', { s: 22 }); T(X(100), y + 78, 'agreement', { s: 22, a: 'end' });
-    T(x, 500, '1,000 runs of every experiment.', { s: 23 }); T(x, 534, 'A forced cut is answered there, too.', { s: 23 }); link(x, 660, ...AER, { s: 20 }); if (c < 2) return;
-    line(590, 140, 590, 680, { c: PALE }); T(630, 158, 'At the petrol stations', { s: 27, b: true }); const rows = [['no rival nearby', [1], false], ['one of two has it', [1, 0], false], ['both have it', [1, 1], true]]; T(1130, 196, 'the margin', { s: 22, a: 'middle', c: GREY });
-    rows.forEach(([str, pumps, up], k) => { const yy = 322 + k * 138; pumps.forEach((b, i) => pump(690 + i * 110, yy, 76, { bot: b })); T(900, yy - 26, str, { s: 24 }); if (c > 2) { if (up) arrow([[1130, yy], [1130, yy - 74]], { c: HOT, w: 9 }); else line(1096, yy - 34, 1164, yy - 34, { w: 6, c: GREY }); } else T(1130, yy - 18, '?', { s: 44, a: 'middle', b: true, c: HOT }); }); link(630, 660, ...JPE, { s: 20 });
+  { title: 'Outside the laboratory: petrol stations', clicks: 2, draw(c) {
+    say(['In 2017, pricing software became widely available to petrol stations in Germany. Did their margins rise?', 'With two or three stations in a place, the margin rises only when **all** have the software. Who forbids it?'][c - 1]);
+    [['no rival nearby', [1], false], ['one of two has it', [1, 0], false], ['both have it', [1, 1], true]].forEach(([str, pumps, up], k) => {
+      const x = 240 + 400 * k, y = 570; pumps.forEach((b, i) => pump(x + (i - (pumps.length - 1) / 2) * 150, y, 180, { bot: b })); T(x, y + 44, str, { s: 26, a: 'middle', b: true }); if (k) line(x - 200, 150, x - 200, 620, { c: PALE });
+      if (c < 2) T(x, 270, '?', { s: 100, a: 'middle', b: true, c: HOT }); else if (up) arrow([[x, 300], [x, 160]], { c: HOT, w: 22 }); else line(x - 70, 240, x + 70, 240, { w: 16, c: GREY }); });
+    if (c > 1) T(240, 300, 'the margin', { s: 22, a: 'middle', c: GREY }); link(60, 690, ...JPE, { s: 20 });
   } },
   { title: 'What the new rules speak about', clicks: 3, draw(c) {
     say(['Here every seller has its own agent, as on our square. The agents never speak to each other.', 'And here many owners of houses use one and the same program.', 'The new rules speak about the right side, not about the left. So what should you ask a vendor?'][c - 1]);
@@ -3742,7 +3787,7 @@ part('use', [
     }
     const d = EARLY.days[0], X = 150, cw_ = 74; heads(X, 270, cw_, 44, { s: 17 }); line_(X, 270, cw_, 56, d.row, EARLY.book[d.row], { pw: 44, s: 21, hot: d.col, lit: true }); arrow([[X + (d.col + .5) * cw_, 338], [X + (d.col + .5) * cw_, 400]], { c: HOT, w: 6 }); T(X + (d.col + .5) * cw_, 446, d.new.toFixed(1), { s: 38, a: 'middle', b: true, c: ANNA.t }); T(230, 580, 'a little, every day', { s: 24, a: 'middle', b: true });
     if (c > 1) { const x0 = 500, cw = 52, base = 520; line(x0 - 8, base, x0 + 7 * cw + 8, base); SPOTS.forEach((q, k) => { box(x0 + k * cw + 4, base - q.n * 3, cw - 8, q.n * 3, { f: k ? ANNA.c : HOT, c: INK, w: 2, r: 0 }); T(x0 + (k + .5) * cw, base - q.n * 3 - 10, String(q.n), { s: 20, a: 'middle', b: true }); if (!(k % 2)) T(x0 + (k + .5) * cw, base + 26, q.name, { s: 21, a: 'middle' }); }); T(x0 + 3.5 * cw, 184, `${PAIRS.above} of ${PAIRS.n} pairs`, { s: 24, a: 'middle' }); T(x0 + 3.5 * cw, 580, 'above the war', { s: 24, a: 'middle', b: true }); }
-    if (c > 2) { [['before', END.rest], ['cut', END.cut[0]], ['answer', END.cut[1]], ['back', END.cut[2]]].forEach(([name, q], k) => { const x = 936 + k * 88; T(x, 250, name, { s: 21, a: 'middle' }); plate(x, 304, 72, ANNA, q[0]); plate(x, 376, 72, MARCO, q[1], { hot: k === 1 }); }); T(1068, 580, 'the answer to a cut', { s: 24, a: 'middle', b: true }); box(120, 612, 1040, 78, { f: LIT, r: 10 }); T(640, 661, 'Ask for its order, its data, and its answer to a cut.', { s: 30, a: 'middle', b: true }); }
+    if (c > 2) { [['before', END.rest], ['cut', END.cut[0]], ['answer', END.cut[1]], ['back', END.cut[2]]].forEach(([name, q], k) => { const x = 936 + k * 88; T(x, 250, name, { s: 21, a: 'middle' }); plate(x, 304, 72, ANNA, q[0]); plate(x, 376, 72, MARCO, q[1], { hot: k === 1 }); }); T(1068, 580, 'the answer to a cut', { s: 24, a: 'middle', b: true }); box(120, 612, 1040, 78, { f: LIT, r: 10 }); T(640, 661, 'Ask for its order, its data, its answer to a cut, and who can stop it.', { s: 28, a: 'middle', b: true }); }
   } },
 ]);
 both('use', () => {
