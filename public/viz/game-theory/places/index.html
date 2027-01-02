@@ -2318,7 +2318,7 @@ part('who', [
       four.forEach(i => { const x = x0 + 132 * i, y = Yr(from[side][i] + (to[side][i] - from[side][i]) * t); [-36, 36].forEach(d => line(x + d, 184, x + d, 620, { c: PALE, w: 4 })); [1, 2, 3, 4].forEach(r => line(x - 36, Yr(r), x + 36, Yr(r), { c: PALE, w: 5 }));
         if (side === 'trainees') { trainee(i, x, y, 96); T(x, 648, TEAM[i].name, { s: 22, a: 'middle', b: true, c: TEAM[i].t }); } else { front(i, x, y, 80); T(x, 648, DEPTS[i], { s: 20, a: 'middle', b: true }); } });
     });
-    T(640, 300, ['the', 'the', '', 'the'][c - 1] || 'in', { s: 26, a: 'middle' }); T(640, 338, ['trainees', 'departments', 'between', 'trainees'][c - 1], { s: 26, a: 'middle', b: true }); if (c !== 3) T(640, 376, 'ask', { s: 26, a: 'middle' });
+    T(640, 160, ['the', 'the', '', 'the'][c - 1] || 'in', { s: 22, a: 'middle' }); T(640, 190, ['trainees', 'departments', 'between', 'trainees'][c - 1], { s: 22, a: 'middle', b: true }); if (c !== 3) T(640, 220, 'ask', { s: 22, a: 'middle' });
     if (c > 3) { T(60, 692, 'Shown for any lists by', { s: 18, c: GREY }); link(66 + width('Shown for any lists by', 18), 692, 'Gale and Shapley, American Mathematical Monthly 1962', 'https://doi.org/10.1080/00029890.1962.11989827', { s: 18 }); }
   } },
   { title: 'Does it pay to lie?', clicks: 5, play: { 2: [25, 90], 5: [44, 90] }, steps: [2], draw(c, s, f) {
@@ -2690,7 +2690,7 @@ part('use', [
     }
     if (c === 3) {
       [[170, 250], [1110, 250], [640, 200]].forEach(([x, h], k) => { hospital(x, 600, h); const u = k === 0 ? x + 150 : k === 1 ? x - 150 : x + 190, v = k === 2 ? 470 : 400; box(u - 34, v - 44, 68, 88, { f: '#fffdf7', c: INK, w: 2.5, r: 3 }); [0, 1, 2].forEach(i => line(u - 22, v - 24 + 16 * i, u + 22, v - 24 + 16 * i, { c: PALE, w: 4 })); line(u - 20, v + 28, u + 18, v + 28, { w: 2 }); line(k === 1 ? x - 78 : x + (k ? 62 : 78), v + 30, u + (k === 1 ? 34 : -34), v + 10, { w: 5 }); });
-      trainee(6, 430, 660, 230, { mood: 'flat' }); talk(690, 616 - 400, 270, 'Sign today! You graduate in two years.', { to: [660, 392], s: 25 }); link(56, 690, 'Roth and Peranson, American Economic Review 1999', AER99, { s: 18 }); T(430, 690, 'a student', { s: 20, a: 'middle', c: GREY }); return;
+      trainee(6, 430, 624, 230, { mood: 'flat' }); talk(690, 616 - 400, 270, 'Sign today! You graduate in two years.', { to: [660, 392], s: 25 }); link(56, 690, 'Roth and Peranson, American Economic Review 1999', AER99, { s: 18 }); T(430, 654, 'a student', { s: 20, a: 'middle', c: GREY }); return;
     }
     const rows = [['1940s', 'Hospitals sign students two years ahead.'], ['1951', 'All lists go to one office. The hospitals ask.'], ['1998', 'A new rule: the young doctors ask.'], ['2012', 'Alvin E. Roth and Lloyd S. Shapley, "for the theory of stable allocations and the practice of market design"']];
     line(190, 196, 190, c > 4 ? 580 : 444, { c: PALE, w: 4 }); rows.slice(0, c > 4 ? 4 : 3).forEach(([year, str], k) => { const y = 196 + 124 * k; dot(190, y, { r: 11, f: k === 2 && c === 4 || k === 3 ? HOT : INK, c: WHITE, w: 3 }); T(166, y + 11, year, { s: 31, b: true, a: 'end' }); T(222, y + 8 - (layout(str, 26, { w: 900 }).length - 1) * 12, str, { s: 26, w: 900 }); });
