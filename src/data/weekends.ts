@@ -464,7 +464,21 @@ export const weekends: Weekend[] = [
       { time: '09:00', title: 'Tetris games', type: 'exercise' },
       { time: '10:00', title: 'Convolutional neural networks', type: 'lecture' },
       { time: '10:30', title: 'Coffee break at Polysnack, until 11:00', type: 'break' },
-      { time: '11:00', title: 'CNNs in PyTorch', type: 'exercise' },
+      {
+        // A sketch in review, copied by ships/publish.sh of w3-lecture-material; its notebook is
+        // an entry of `exercises`.
+        time: '11:00',
+        title: 'CNNs in PyTorch',
+        type: 'exercise',
+        links: [
+          {
+            label: 'Ships from space',
+            url: viz(3, 'ships'),
+            description:
+              'Some ships switch off their radio, but a satellite photo shows them all. A small convolutional network is written in PyTorch line by line, trained on 3,000 photos, and counts the ships of San Francisco Bay.',
+          },
+        ],
+      },
       { time: '12:00', title: 'Lab session', type: 'lab' },
       { time: '13:00', title: 'Lunch break at Dozentenfoyer, until 14:00', type: 'break' },
       {
@@ -508,7 +522,20 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: 'Project intro: Fashion magazine editor', type: 'project' },
     ],
     resources: [],
-    exercises: [],
+    exercises: [
+      // Linked, not copied, from w3-cx-public. The complete notebook lies beside it, listed in
+      // that repository's SOLUTIONS.md, and is never linked here.
+      {
+        day: 'friday',
+        time: '11:00',
+        title: 'Ships from space',
+        summary:
+          'Write and train the convolutional network of the lecture, three tasks: fill in the sizes of the layers, fill in the prediction and the loss, then find all nine ships of San Francisco Bay with as few parameters as possible. No graphics card is needed.',
+        url: colab('w3-cx-public', 'ships/ships.ipynb'),
+        level: 'easy',
+        rank: 1,
+      },
+    ],
   },
   {
     id: 'we4',
