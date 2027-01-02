@@ -2005,7 +2005,7 @@ part('ask', [
     T(40, 708, OWN_RUN, { s: 18, c: GREY });
   } },
   { title: 'One more sentence', clicks: 2, draw(c) {
-    say(['Anna may add one card to the page. Which card brings most customers? Type its number.', 'And how many of the thirty come to Anna with this card?'][c - 1]);
+    say(['Anna may add one card to the page: which one brings most customers? Type its number.', 'And how many of the thirty come to Anna with this card?'][c - 1]);
     const best = Math.round(typed('card', 0)); CARDS.forEach((q, k) => { if (c > 1 && best === k + 1) group({ transform: `translate(${152 + 244 * k},${274 + [34, 9, 0, 9, 34][k]}) rotate(${-8 + 4 * k})` }, () => box(-121, -145, 242, 290, { f: HOT, w: 0, r: 14 })); sentence(152 + 244 * k, 274 + [34, 9, 0, 9, 34][k], k, -8 + 4 * k); });
     icon('anna', 640, 712, 288);
     T(60, 524, 'The best card', { s: 34, b: true }); T(60, 562, 'number 1 to 5', { s: 24, c: GREY }); if (c < 2) field({ id: 'card', x: 60, y: 584, w: 150, value: '?', min: 1, max: 5, hint: 'Type a number from 1 to 5.', now: true, role: 'data' }); else { box(60, 584, 150, 62, { r: 4 }); T(78, 628, String(typed('card', '?')), { s: 38, b: true, c: ANNA.t }); }
@@ -3143,7 +3143,7 @@ part('use', [
   { title: 'Who checks?', clicks: 2, play: { 1: NEWS }, draw(c, st, f) {
     const a = 'facts, and stars at Marco', b = a + ', checked', t = c < 2 ? f / NEWS[0] : 1, done = t >= 1, u = ease(t / PINS);
     if (c < 2) {
-      say(done ? `Lea, who runs the assistant, adds one sentence: ${COUNT[b].A} walk back to Anna. ${COUNT[b].M} stay with Marco, none for the stars.` : 'Lea runs the assistant, and writes its instructions. One new sentence, and the thirty ask again.');
+      say(done ? `Lea, who runs the assistant, adds one sentence: ${COUNT[b].A} walk back to Anna. ${COUNT[b].M} stay with Marco, but not for the stars.` : 'Lea runs the assistant, and writes its instructions. One new sentence, and the thirty ask again.');
       road(); SHOPS.forEach((who, k) => front(STREET.x[k], who, [{ goods: true }, { goods: true, stars: STAR[1] }, {}][k])); bigBot(186, 696, 262, null, { look: 1 }); icon('lea', 62, 706, 300); rule(mix(-290, 12, u), 116);
       thirty({ names: RUNS[b], from: RUNS[a], t: clamp((t - PINS) / (1 - PINS), 0, 1), was: COUNT[a] }); if (!done) return;
       line(STREET.x[1] + 24, 370, STREET.x[1] + 284, 370, { c: HOT, w: 8 }); alone(1, 'My 4.9 does not count?!'); return;
