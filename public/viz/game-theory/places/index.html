@@ -2685,7 +2685,7 @@ part('use', [
     say([`In ${M.year}, ${num(M.people)} young doctors looked for a training post in the hospitals of the USA.`, c === 2 && f < 46 ? 'All lists go into one computer. It asks, keeps and sends away.' : `The rule fills ${num(M.filled)} of the ${num(M.posts)} posts, ${M.percent} percent.`, 'How did it come to this? In the 1940s, hospitals wanted a signature two years early.', 'One office, one rule, and later: the young doctors ask.', 'Shapley and Roth got the Nobel Prize for this theory and its use.'][c - 1]);
     if (c < 3) {
       T(56, 172, num(M.people), { s: 40, b: true }); T(70 + width(num(M.people), 40, { b: true }), 172, 'young doctors', { s: 25 }); T(716, 172, num(M.posts), { s: 40, b: true }); T(730 + width(num(M.posts), 40, { b: true }), 172, 'posts', { s: 25 });
-      range(posts).forEach(i => { const [x, y] = to(i); box(x - 17, y - 43, 34, 47, { c: PALE, w: 2, r: 4 }); }); range(people).forEach(i => { const t = c < 2 || i >= filled ? 0 : ease((f - i * .4) / 12), [x0, y0] = from(i), [x1, y1] = to(i); person(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 38, { c: t > 0 ? INK : '#8d99a3' }); });
+      range(posts).forEach(i => { const [x, y] = to(i); box(x - 17, y - 43, 34, 47, { c: PALE, w: 2, r: 4 }); }); range(people).forEach(i => { const t = c < 2 || i >= filled ? 0 : ease((f - i * .4) / 12), [x0, y0] = from(i), [x1, y1] = to(i); child(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, INK); });
       T(56, 690, `one figure: ${UNIT} people`, { s: 18, c: GREY }); link(716, 690, 'National Resident Matching Program, results of 2026', NRMP, { s: 18 }); return;
     }
     if (c === 3) {
