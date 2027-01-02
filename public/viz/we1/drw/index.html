@@ -71,7 +71,7 @@ body.sheet { height: auto; overflow: visible; background: #fff; }
 <div id="bar"><div id="mark">BMAI</div><div id="parts"></div><select id="jump" aria-label="Slide"></select><div id="where"><span id="pos"></span><span id="clicks"></span></div><button id="full">Full screen</button><button id="back">Back</button><button id="next">Next</button></div></div>
 <script>
 'use strict';
-const PAGE = {"title": "The DRW competition", "parts": [{"id": "problem", "name": "The competition", "short": "1 The competition", "what": "A trading firm publishes one minute of a crypto market per row. Where does the price move next?", "first": 1}, {"id": "method", "name": "The method", "short": "2 The method", "what": "A neural network with three layers, its loss, its gradients, its step.", "first": 10}, {"id": "code", "name": "The method in PyTorch", "short": "3 PyTorch", "what": "The same method in Python, line by line, as in the notebook.", "first": 14}, {"id": "kaggle", "name": "The submission", "short": "4 Kaggle", "what": "What Kaggle does with the predictions, and what a score means.", "first": 27}], "only": false, "apart": true};
+const PAGE = {"title": "The DRW competition", "parts": [{"id": "problem", "name": "The competition", "short": "1 The competition", "what": "A trading firm publishes one minute of a crypto market per row. Where does the price move next?", "first": 1}, {"id": "method", "name": "The method", "short": "2 The method", "what": "A neural network with three layers, its loss, its gradients, its step.", "first": 10}, {"id": "code", "name": "The method in PyTorch", "short": "3 PyTorch", "what": "The same method in Python, line by line, as in the notebook.", "first": 14}, {"id": "kaggle", "name": "The submission", "short": "4 Kaggle", "what": "What Kaggle does with the predictions, and what a score means.", "first": 27}], "only": false, "apart": true, "story": [2]};
 const N = {"walk": [99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101], "minute": 26, "public": [12.5, 8.1, 6.4, 3.9, 10.3], "secret": 780, "features": 785, "y": -0.31, "prediction": -0.25, "minutes": 525886, "train": 420708, "valid": 105178, "test": 538150, "layers": [785, 256, 64, 1], "parameters": 217729, "lr": 0.001, "batch": 4096, "batches": 103, "epochs": 4, "submission": [0.12, -0.18, 0.22, -0.28], "batch_yhat": [0.1, -0.2, 0.3, 0.1, 0.2], "batch_y": [0.3, -0.1, -0.2, 0.2, 0.4], "pearson": {"yhat": [0.12, -0.18, 0.22, -0.28, 0.12, 0.12], "y": [0.31, -0.09, 0.31, -0.59, 0.41, -0.29], "yhat_mean": 0.02, "y_mean": 0.01, "ours": {"name": "ours", "steps": [1.0, -2.0, 2.0, -3.0, 1.0, 1.0], "products": [3.0, 2.0, 6.0, 18.0, 4.0, -3.0], "sum": 30.0, "score": 0.75}, "moves": [3.0, -1.0, 3.0, -6.0, 4.0, -3.0], "largest": 40.0, "best": {"name": "exact", "steps": [1.5, -0.5, 1.5, -3.0, 2.0, -1.5], "products": [4.5, 0.5, 4.5, 18.0, 8.0, 4.5], "sum": 40.0, "score": 1.0}, "none": {"name": "no link", "steps": [2, 1, -3, 1, 1, -2], "products": [6.0, -1.0, -9.0, -6.0, 4.0, 6.0], "sum": 0.0, "score": 0.0}, "opposite": {"name": "opposite", "steps": [-1.5, 0.5, -1.5, 3.0, -2.0, 1.5], "products": [-4.5, -0.5, -4.5, -18.0, -8.0, -4.5], "sum": -40.0, "score": -1.0}}, "teams": 1091, "per_day": 5, "score_public": 0.03746, "score_private": 0.06073, "rank": 411, "board": [[1, 0.13959], [10, 0.10706], [100, 0.08705], [411, 0.06073], [500, 0.05494]], "batch_squares": [0.04, 0.01, 0.25, 0.01, 0.04]};
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
@@ -210,7 +210,7 @@ const box = (x, y, w, h, o = {}) => E('rect', { x: r2(x), y: r2(y), width: r2(Ma
 const area = (x, y, w, h, f) => box(x, y, w, h, { f, w: 0 });
 const line = (x1, y1, x2, y2, o = {}) => E('line', { x1: r2(x1), y1: r2(y1), x2: r2(x2), y2: r2(y2), stroke: o.c || INK, 'stroke-width': o.w || 2, 'stroke-dasharray': o.d, 'stroke-linecap': o.cap || 'butt' });
 const dash = (x1, y1, x2, y2, o = {}) => line(x1, y1, x2, y2, Object.assign({ d: '9 6' }, o));
-const axis = (x1, y1, x2, y2, o = {}) => line(x1, y1, x2, y2, Object.assign({ d: '20 5 3 5', w: 1.6 }, o));     // dash and dot, as an axis of a building
+const axis = (x1, y1, x2, y2, o = {}) => line(x1, y1, x2, y2, Object.assign({ c: GREY }, o, { d: '6 6', w: 1.5 }));     // a thin dashed line that reads a value off
 const points = p => 'M' + p.map(q => r2(q[0]) + ',' + r2(q[1])).join(' L');
 const path = (d, o = {}) => E('path', { d: typeof d === 'string' ? d : points(d) + (o.z ? ' Z' : ''), fill: o.f || 'none', stroke: o.w === 0 ? 'none' : o.c || INK, 'stroke-width': o.w == null ? 2.5 : o.w, 'stroke-dasharray': o.d, 'stroke-linejoin': o.join || 'miter', 'stroke-linecap': o.cap || 'butt' });
 const dot = (x, y, o = {}) => E('circle', { cx: r2(x), cy: r2(y), r: o.r || 8, fill: o.f || (o.role ? role(o.role).f : INK), stroke: o.c || INK, 'stroke-width': o.w == null ? 2.2 : o.w });
@@ -241,13 +241,7 @@ function bubble(x, y, n, o = {}) {                                              
   const r = o.r || 16; E('circle', { cx: r2(x), cy: r2(y), r, fill: o.on ? INK : WHITE, stroke: o.pale ? GREY : INK, 'stroke-width': 2.4 });
   T(x, y + r * .43, String(n), { s: r * 1.2, a: 'middle', b: true, c: o.on ? WHITE : o.pale ? GREY : INK });
 }
-const peg = (x, y) => { E('rect', { x: r2(x - 6), y: r2(y - 6), width: 12, height: 12, fill: WHITE, stroke: INK, 'stroke-width': 2.4 }); E('circle', { cx: r2(x), cy: r2(y), r: 1.8, fill: INK }); };   // a boundary stone
 function goal(x, y, r = 12) { E('circle', { cx: r2(x), cy: r2(y), r, fill: WHITE, stroke: INK, 'stroke-width': 2.4 }); path(`M${r2(x)},${r2(y)} V${r2(y - r)} A${r},${r} 0 0 1 ${r2(x + r)},${r2(y)} Z M${r2(x)},${r2(y)} V${r2(y + r)} A${r},${r} 0 0 1 ${r2(x - r)},${r2(y)} Z`, { f: INK, w: 0 }); }
-function pole(x, y, h, o = {}) {
-  const w = o.w || 7, n = Math.max(3, Math.round(h / 24)), t = 9; group({ class: 'pole' }, () => {
-    path([[x - w / 2, y - t], [x + w / 2, y - t], [x, y]], { f: INK, w: 0, z: true });
-    range(n).forEach(i => area(x - w / 2, y - t - (i + 1) * (h - t) / n, w, (h - t) / n, i % 2 ? WHITE : MINUS)); box(x - w / 2, y - h, w, h - t, { f: 'none', w: 1.4 }); });
-}
 
 function plate(x, y, v, o = {}) {
   const s = o.s || 26, str = String(v), w = o.w || width(str, s, { m: o.m, b: o.b }) + s * .7, h = o.h || s * 1.45, r = role(o.role);
@@ -317,31 +311,21 @@ function listing(x, y, str, s, on) {
 
 function plan(o) {
   const { x, y, w, h } = o, t = o.t || 7, n = o.steps.length, up = o.upto == null ? n : o.upto, lit = o.lit || [], not = o.not || [], to = o.back || 2, one = (v, i, z) => Array.isArray(v) ? v[i] : v == null ? z : v;
-  const Y = i => y + (i - 1) * h, cy = i => Y(i) + h / 2, dw = o.dw || Math.min(42, h * .52), dx = x + w - (o.door || 16) - dw, bx = o.bx || 34, tx = o.tx || 66, hall = o.hall == null ? 52 : o.hall, hx = x + w + t / 2 + hall / 2, on = i => lit.includes(i), dead = i => not.includes(i);
-  const wall = (x1, y1, x2, y2, d) => line(x1, y1, x2, y2, d ? { w: 2.6, d: '9 6' } : { w: t, cap: 'square' });
-  const slab = (yy, open, d) => { if (!open) return wall(x, yy, x + w, yy, d); wall(x, yy, dx - 1, yy, d); wall(dx + dw + 1, yy, x + w, yy, d); };
+  const Y = i => y + (i - 1) * h, cy = i => Y(i) + h / 2, dw = o.dw || Math.min(42, h * .52), dx = x + w - (o.door || 16) - dw, bx = o.bx || 34, tx = o.tx || 66, hall = o.hall == null ? 52 : o.hall, R = x + w, hx = R + t / 2 + hall / 2, on = i => lit.includes(i), dead = i => not.includes(i);
+  const edge = (x1, y1, x2, y2, d, thin) => line(x1, y1, x2, y2, d ? { w: 2, d: '8 6' } : { w: thin ? 1.4 : 2.4, cap: thin ? 'butt' : 'square' });
   for (let i = 1; i <= up; i++) {
-    if (!dead(i)) { area(x, Y(i), w, h, WHITE); if (on(i)) area(x, Y(i), w, h, INK); }
-    const door = i > 1 || o.enter !== false, half = 2.6;
-    slab(Y(i), door, dead(i) && (i === 1 || dead(i - 1)));
-    if (i > 1 && on(i) && on(i - 1)) { line(x + t / 2, Y(i), dx - 1, Y(i), { c: WHITE, w: 1.8 }); line(dx + dw + 1, Y(i), x + w - t / 2, Y(i), { c: WHITE, w: 1.8 }); }
-    wall(x, Y(i), x, Y(i) + h, dead(i)); const gate = o.loop && hall && (i === to || i === n);
-    if (gate) { wall(x + w, Y(i), x + w, cy(i) - dw / 2, dead(i)); wall(x + w, cy(i) + dw / 2, x + w, Y(i) + h, dead(i)); } else wall(x + w, Y(i), x + w, Y(i) + h, dead(i));
-    if (i === up) slab(Y(i) + h, i < n, dead(i));
-    if (door && !dead(i)) group({}, () => { const c = on(i) ? WHITE : INK, d = path(`M${r2(dx)},${r2(Y(i) + half)} v${r2(dw - half)}`, { w: 3, c }); path(`M${r2(dx)},${r2(Y(i) + dw)} A${r2(dw)},${r2(dw)} 0 0 0 ${r2(dx + dw)},${r2(Y(i) + half)}`, { w: 1.4, c }); return d; });
+    if (!dead(i)) area(x, Y(i), w, h, on(i) ? INK : WHITE);
+    if (i > 1 && on(i) && on(i - 1)) line(x + 14, Y(i), R - 14, Y(i), { c: '#6F8CC6', w: 1.4 }); else edge(x, Y(i), R, Y(i), dead(i) && (i === 1 || dead(i - 1)), i > 1);
+    edge(x, Y(i), x, Y(i) + h, dead(i)); edge(R, Y(i), R, Y(i) + h, dead(i)); if (i === up) edge(x, Y(i) + h, R, Y(i) + h, dead(i));
     bubble(x + bx, cy(i), i, { r: Math.min(17, h * .27) });
-    const m = one(o.m, i - 1, false), s = one(o.s, i - 1, m ? 34 : 24), str = o.steps[i - 1], left = x + tx, room = (o.wide ? x + w - t / 2 - 5 : dx - 6) - left - (o.values && o.values[i - 1] != null ? width(o.values[i - 1], o.vs || 28, { m: true }) + 14 : 0), ls = layout(str, s, { m, w: room }), z = s;
+    const m = one(o.m, i - 1, false), s = one(o.s, i - 1, m ? 34 : 24), str = o.steps[i - 1], left = x + tx, room = (o.wide ? R - t / 2 - 5 : dx - 6) - left - (o.values && o.values[i - 1] != null ? width(o.values[i - 1], o.vs || 28, { m: true }) + 14 : 0), ls = layout(str, s, { m, w: room }), z = s;
     const lh = one(o.lh, i - 1, 1.24); T(left, cy(i) + z * .35 - (ls.length - 1) * z * lh / 2, str, { s: z, m, w: room, lh, on: on(i) });
     if (o.values && o.values[i - 1] != null) T(dx - 10, cy(i) + (o.vs || 28) * .35, o.values[i - 1], { s: o.vs || 28, m: true, a: 'end', on: on(i) });
   }
-  if (hall && up === n && o.hallway !== false) {
-    const d = !o.loop || dead(n), R = x + w + hall, a = Y(to), b = Y(n) + h; if (!d) area(x + w, a, hall, b - a, WHITE).remove(), G.insertBefore(area(x + w, a, hall, b - a, WHITE), G.firstChild);
-    wall(x + w, a, R, a, d); wall(R, a, R, b, d); wall(R, b, x + w, b, d);
-    if (o.walk) arrow([[x + w - 26, cy(n)], [hx, cy(n)], [hx, cy(to)], [x + w - 28, cy(to)]], { w: 4, h: 17 });
-  }
+  if (o.loop && hall && up === n && o.hallway !== false && !dead(n)) arrow([[R + 1, cy(n)], [hx, cy(n)], [hx, cy(to)], [R + 4, cy(to)]], { w: 3, h: 16 });
   const loop = [[dx + dw / 2, cy(to)], [dx + dw / 2, cy(n)], [hx, cy(n)], [hx, cy(to)], [dx + dw / 2, cy(to)]], legs = range(4).map(i => Math.hypot(loop[i + 1][0] - loop[i][0], loop[i + 1][1] - loop[i][1])), whole = legs.reduce((a, b) => a + b, 0);
   const round = u => { let d = (u - Math.floor(u)) * whole, i = 0; while (i < 3 && d > legs[i]) d -= legs[i++]; const q = d / legs[i]; return [mix(loop[i][0], loop[i + 1][0], q), mix(loop[i][1], loop[i + 1][1], q)]; };
-  return { round, round4: legs[0] / whole, cy, top: Y, left: x - t / 2, right: x + w + (hall && up === n ? hall : 0) + t / 2, bottom: Y(n) + h + t / 2, door: dx + dw / 2, value: dx - 10, hallx: hx, x, w, h };
+  return { round, round4: legs[0] / whole, cy, top: Y, left: x - t / 2, right: R + (hall && up === n ? hall : 0) + t / 2, bottom: Y(n) + h + t / 2, door: dx + dw / 2, value: dx - 10, hallx: hx, x, w, h };
 }
 
 const EASE = {
@@ -532,7 +516,7 @@ function sheetEnds(x, y, o = {}, fn = null) {
 
 const PAPERED = '<defs><pattern id="squares" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M16 0V80M32 0V80M48 0V80M64 0V80M0 16H80M0 32H80M0 48H80M0 64H80" stroke="' + GRID + '" stroke-width="1" fill="none"/><path d="M0 0V80M0 0H80" stroke="' + GRID5 + '" stroke-width="1.6" fill="none"/></pattern></defs><rect x="-1600" y="-1600" width="4480" height="4000" fill="url(#squares)"/>';
 let BACKRUN = null, BUILT = '';
-function backOf(s) { const p = PAGE.parts[s.part], b = BUILDINGS[p.id]; return b && s.kind !== 'sep' ? [b, clamp(b.upto(s), 0, b.steps.length)] : [null, 0]; }
+function backOf(s) { const p = PAGE.parts[s.part], b = BUILDINGS[p.id]; return b && s.kind === 'slide' && (PAGE.story || []).includes(s.no) ? [b, b.steps.length] : [null, 0]; }
 function drawBack(g, b, from, to) { const w = G, l = LAYER; G = g; range(to - from).forEach(i => group({ class: 'step' }, () => b.steps[from + i]())); G = w; LAYER = l; }
 function behind(s, move) {
   const [b, n] = backOf(s), g = $('built'), name = b ? b.name : '', key = name + '|' + n; if (key === BUILT) return;
@@ -710,10 +694,8 @@ function bend(a, m, b, o = {}) {
   return group({ class: 'leap' }, () => { path(d, { w: w + 3.6 }); path(d, { c: AMBER, w }); const [x, y] = b, v = i => `${r2(x - h * Math.cos(t + i * .42))},${r2(y - h * Math.sin(t + i * .42))}`; path(`M${r2(x)},${r2(y)} L${v(1)} L${v(-1)} Z`, { f: AMBER, w: 1.8, join: 'round' }); });
 }
 function staff(x, P, o = {}) {
-  const lo = o.lo || 0, step = o.step || 20, n = o.n || 5, u = step / 20, s = o.s || 21, a = v => r2(P.y(lo + v * u)), rect = (q, w, from, to) => `M${q},${a(to)} h${w} V${a(from)} h${-w} Z`, top = P.y(lo + n * step), high = P.y(lo) - top;
-  const bars = range(2 * n).flatMap(i => { const l = i % 2 ? x - 1 : x - 14, v = 10 * i; return [rect(i % 2 ? x + 8 : x - 14, 6, v, v + 10), rect(l, 15, v, v + 2), rect(l, 15, v + 4, v + 6), rect(l, 15, v + 8, v + 10)]; });
-  area(x - 14, top, 28, high, WHITE); path(bars.join(' '), { f: INK, w: 0 }); box(x - 14, top, 28, high, { f: 'none', w: 2.4 });
-  range(n + 1).forEach(i => T(x - 22, P.y(lo + i * step) + s / 3, (o.f || num)(lo + i * step), { s, a: 'end' }));
+  const lo = o.lo || 0, step = o.step || 20, n = o.n || 5, s = o.s || 21, a = x + 14; line(a, P.y(lo + n * step), a, P.y(lo), { w: 2.4 });
+  range(n + 1).forEach(i => { const y = P.y(lo + i * step); line(a - 8, y, a, y, { w: 2 }); T(a - 14, y + s / 3, (o.f || num)(lo + i * step), { s, a: 'end' }); });
 }
 function stations(name, n, secs, o, draw) {
   const g = own(name, () => group({}, () => {})), L = LAYER; let shown = 0, inside = null;
@@ -726,7 +708,7 @@ function stations(name, n, secs, o, draw) {
 
 const LAND = { L: t => 50 + 38.2 * Math.cos(Math.PI * t / 6), eps: .01, alpha: .05, low: 6, start: 3, ends: [-.8, 10.4], squeeze: 10 };
 const SQUEEZED = 'heights drawn ' + LAND.squeeze + ' times smaller';
-const EARTH = '#F9C6D5', MIST = '#F4F9FF', MISTY = '#CFE1F9';
+const EARTH = '#FBD3DF', MIST = '#F4F9FF', MISTY = '#E0ECFC';
 LAND.nabla = t => (LAND.L(t + LAND.eps) - LAND.L(t)) / LAND.eps;
 LAND.jump = t => t - LAND.alpha * LAND.nabla(t);
 
@@ -821,7 +803,6 @@ function lighthouse(x, y, h, o = {}) {
 const beamOf = (p, a, long, wide_) => { const q = b => [p[0] + long * Math.cos(b * Math.PI / 180), p[1] + long * Math.sin(b * Math.PI / 180)]; return points([p, q(a - wide_ / 2), q(a + wide_ / 2)]) + ' Z'; };
 const beam = (p, a, long, wide_ = 9, o = {}) => path(beamOf(p, a, long, wide_), { f: LAMP, w: 0 });
 
-const marks = (all, k = 1) => all.forEach(([x, y, a]) => { const c = Math.cos(a), s = Math.sin(a), q = (u, v) => [x + (u * c - v * s) * k, y + (u * s + v * c) * k]; path([0, 1, 2].map(i => points([q(i * 7 - 7 + 5, 8), q(i * 7 - 7 - 3, 18)])).join(' '), { w: 1.7, c: INK }); });
 function land(o) {
   const L = o.L || LAND.L, axes = o.axes !== false, names = o.names !== false, [e0, e1] = o.ends || LAND.ends;
   const P = plot({ x: o.x, y: o.y, w: o.w, h: o.h, xr: o.xr || LAND.ends, yr: o.yr || [0, 118], xt: o.xt || (axes ? range(11) : []), xf: o.xf, yt: axes ? [0, 20, 40, 60, 80, 100] : [], xl: axes && names ? '@theta: distance from the lighthouse, in m' : '', yl: axes && names ? '@L(@theta): altitude, in m' : '', f: 'none', s: o.s, bare: true });
@@ -830,7 +811,7 @@ function land(o) {
   const base = o.y + o.h, pts = range(241).map(i => P.on(e0 + i / 240 * (e1 - e0))), hopperSize = o.size || 44, line_ = clamp(o.h / 90, 2.6, 5.5);
   if (o.see) { P.clear = clearing(P, o.at, hopperSize, o); }
   else {
-    ground(pts, base + (o.deep || 0), line_, o.hatch !== false && o.h > 200 ? pts.filter((_, i) => i % 24 === 12).map(([x, y]) => { const t = P.t(x); return [x, y, P.tilt(t) * Math.PI / 180]; }) : []);
+    ground(pts, base + (o.deep || 0), line_);
     if (axes) { line(o.x, base, o.x + o.w, base, { w: 3 }); line(o.x, o.y, o.x, base, { w: 3 }); }
     if (o.house !== false) P.lamp = lighthouse(P.x(0), P.on(0)[1] + 1, o.house_h || o.h * .26, { lamp: o.lamp });
   }
@@ -841,10 +822,9 @@ function land(o) {
   if (o.at != null) P.hopper = P.stand(o.at);
   return P;
 }
-function ground(pts, base, w, strokes = []) {
+function ground(pts, base, w) {
   const a = pts[0], b = pts[pts.length - 1];
   path(points(pts) + ` L${r2(b[0])},${r2(base)} L${r2(a[0])},${r2(base)} Z`, { f: EARTH, w: 0 });
-  const e = path(pts.map(([x, y]) => [x, y + w * 1.05]), { c: ROSE, w: w * 1.5 }); e.how = 'trace'; marks(strokes);
   return path(pts, { w });
 }
 function clearing(P, t, size, o = {}) {
@@ -857,7 +837,7 @@ function clearing(P, t, size, o = {}) {
 function mist(x, y, w, h, hole) {
   const g = group({ class: 'mist' }, () => {
     area(x, y, w, h + (w > 1300 ? 900 : 0), MIST); if (w > 1300) range(9).forEach(i => area(x + w * (i + .5 * seed(i + 200)) / 9, y - [5, 12, 20][i % 3], w * (.05 + .09 * seed(i + 210)), [6, 5, 4][i % 3], MIST));
-    const n = Math.round(h / 23), rows = range(n).map(i => { const yy = y + (i + .5) * h / n, q = seed(i + 3), l = w * (.18 + .3 * q), v = (i % 2 ? 1 : -1) * (5 + 9 * seed(i + 40)), from = w * seed(i + 80); return { yy, l, v, from, thick: [2, 5, 9][Math.floor(3 * seed(i + 120))], e: null }; });
+    const n = Math.round(h / 64), rows = range(n).map(i => { const yy = y + (i + .5) * h / n, q = seed(i + 3), l = w * (.18 + .3 * q), v = (i % 2 ? 1 : -1) * (5 + 9 * seed(i + 40)), from = w * seed(i + 80); return { yy, l, v, from, thick: [2, 5, 9][Math.floor(3 * seed(i + 120))], e: null }; });
     rows.forEach(q => { q.e = E('path', { stroke: MISTY, 'stroke-width': q.thick, fill: 'none' }); });
     const put = t => rows.forEach(q => { const a = (((q.from + q.v * t) % (w + q.l)) + w + q.l) % (w + q.l) - q.l, x0 = Math.max(0, a), x1 = Math.min(w, a + q.l); q.e.setAttribute('d', x1 > x0 ? `M${r2(x + x0)},${r2(q.yy)} H${r2(x + x1)}` : 'M0,0'); });
     put(1.35); idle(put);
@@ -870,7 +850,7 @@ function closeup(o) {
   const k = o.k || 200, d = o.d == null ? LAND.nabla(o.t) / LAND.squeeze : o.d, X = q => o.x + q * k, Y = q => o.y - q * d * k, [fx, fy, fw, fh] = o.frame, id = uid('cut'), a = Math.atan(-d);
   const Q0 = (fx - o.x) / k - .2, Q1 = (fx + fw - o.x) / k + .2, w = o.w || 6, r = Math.min(fw, fh) / 2;
   E('clipPath', { id }).appendChild(document.createElementNS(NS, o.round ? 'circle' : 'rect')); const c = G.lastChild.firstChild; for (const [n, v] of Object.entries(o.round ? { cx: fx + fw / 2, cy: fy + fh / 2, r } : { x: fx, y: fy, width: fw, height: fh })) c.setAttribute(n, r2(v));
-  group({ 'clip-path': `url(#${id})` }, () => { if (o.f) area(fx, fy, fw, fh, o.f); ground([[X(Q0), Y(Q0)], [X(Q1), Y(Q1)]], fy + fh + 40, w, o.hatch === false ? [] : range(Math.floor((Q1 - Q0) * k / 96)).map(i => { const q = Q0 + (i + .75) * 96 / k; return [X(q), Y(q) + w * .8, a]; })); });
+  group({ 'clip-path': `url(#${id})` }, () => { if (o.f) area(fx, fy, fw, fh, o.f); ground([[X(Q0), Y(Q0)], [X(Q1), Y(Q1)]], fy + fh + 40, w); });
   if (o.round) E('circle', { cx: r2(fx + fw / 2), cy: r2(fy + fh / 2), r: r2(r), fill: 'none', stroke: INK, 'stroke-width': 3 });
   const g = o.size !== 0 ? hopper(X(0), Y(0) - w / 2, o.size || 60, { turn: a * 180 / Math.PI, left: o.left }) : null;
   return { x: X, y: Y, d, hopper: g };
@@ -944,8 +924,8 @@ function tipOver(values, look, a, b, o = {}) {
 }
 
 const TINTS = {
-  data: ['#A9CDFC', ROLES.data.f, '#5297F0'], theta: ['#FAD98F', AMBER, '#D4900F'], valid: ['#8F9618', '#7C8300', '#646A00'], test: ['#9466E2', '#7A45D6', '#6330BE'],
-  yhat: ['#8CF0E0', MINT, '#17BDA8'], loss: ['#F9A9B8', ROLES.loss.f, '#E2566F'],
+  data: ['#8DBEFB', ROLES.data.f, '#72ACF6'], theta: ['#F4BC55', AMBER, '#E6A126'], valid: ['#818815', '#7A8108', '#727900'], test: ['#8450DA', '#7A45D6', '#713CCE'],
+  yhat: ['#4BE5D0', MINT, '#22D3BC'], loss: ['#F6899B', ROLES.loss.f, '#F06D83'],
 };
 function dice(seed) { let s = seed * 7919 + 13; return () => { s = (s * 48271) % 2147483647; return s / 2147483647; }; }
 const throwTones = (rows, cols, seed) => { const q = dice(seed); return range(rows).map(() => range(cols).map(() => { const v = q(); return v < .3 ? 0 : v < .72 ? 1 : 2; })); };
@@ -1069,7 +1049,7 @@ function priceAt(q) { const i = clamp(Math.floor(q), 0, 39); return mix(N.walk[i
 
 const HOUSE = { l: 566, m: 632, r: 714, y: 172, h: 72, left: 92, right: 1106, p: 32, coin: 14.5, foot: 676 }, PRICES = [103, 102, 101, null, 100, 99, 98], QUEUE = [10, 6, N.public[1], 0, N.public[0], 7, 10];
 const LIFT = { at: 1.15, t: .85 }, topOf = i => HOUSE.y + i * HOUSE.h, floorOf = i => topOf(i + 1), sellersAt = i => i < 3, coinX = (i, k) => sellersAt(i) ? HOUSE.r + 9 + HOUSE.p * (k + .5) : HOUSE.l - 9 - HOUSE.p * (k + .5), coinY = i => floorOf(i) - 4 - HOUSE.coin;
-const slabs = (all, w = 8) => all.forEach(([x1, y, x2]) => line(x1, y, x2, y, { w }));
+const slabs = (all, w = 2.6) => all.forEach(([x1, y, x2]) => line(x1, y, x2, y, { w }));
 function queue(i, taken = 0) {
   const n = QUEUE[i], sell = sellersAt(i), d = sell ? 1 : -1, r = HOUSE.coin;
   range(Math.ceil(n)).forEach(k => {
@@ -1080,7 +1060,7 @@ function queue(i, taken = 0) {
   person(sell ? coinX(i, Math.ceil(n)) + 4 : coinX(i, Math.ceil(n)) - 4, floorOf(i) - 4, 54, { kind: i % 3 });
 }
 function hatch(name, i, wide, side) {
-  const y = side > 0 ? floorOf(i) : topOf(i), a = side > 0 ? HOUSE.r : HOUSE.l, b = side > 0 ? HOUSE.right : HOUSE.left, X = q => a + side * (q ? 7 + HOUSE.p * q : 0), old = was(name, wide), e = own(name, () => group({}, () => line(X(wide), y, b, y, { w: 8 })));
+  const y = side > 0 ? floorOf(i) : topOf(i), a = side > 0 ? HOUSE.r : HOUSE.l, b = side > 0 ? HOUSE.right : HOUSE.left, X = q => a + side * (q ? 7 + HOUSE.p * q : 0), old = was(name, wide), e = own(name, () => group({}, () => line(X(wide), y, b, y, { w: 2.6 })));
   if (wide) dash(X(0) + side * 3, y, X(wide), y, { w: 1.8, d: '6 5' });
   if (comes() && old !== wide) act({ at: .45, t: .4, e: 'io' }, u => e.firstChild.setAttribute('x1', r2(X(mix(old, wide, u)))));
 }
@@ -1092,14 +1072,14 @@ function pour(n, from, to, o = {}) {
   });
 }
 function lift(i) {
-  const { m, r } = HOUSE, x = m + 8, w = r - m - 16, top = q => topOf(q) + 12, old = was('lift', i), c = (m + r) / 2, y0 = HOUSE.y - 18;
-  const ropes = own('ropes', () => group({}, () => { [-9, 9].forEach(d => line(c + d, y0, c + d, top(i), { w: 1.6 })); })), e = own('cabin', () => group({}, () => { area(0, 0, w, HOUSE.h - 18, INK); area(0, HOUSE.h - 18, w, 4, INK); T(w / 2, 34, 'price', { s: 22, a: 'middle', on: true }); }));
-  const put = q => { e.setAttribute('transform', seat(x, top(q))); [...ropes.children].forEach(l => l.setAttribute('y2', r2(top(q)))); }; put(i);
+  const { m, r } = HOUSE, x = m + 8, w = r - m - 16, top = q => topOf(q) + 12, old = was('lift', i);
+  const e = own('cabin', () => group({}, () => { area(0, 0, w, HOUSE.h - 18, INK); area(0, HOUSE.h - 18, w, 4, INK); T(w / 2, 34, 'price', { s: 22, a: 'middle', on: true }); }));
+  const put = q => { e.setAttribute('transform', seat(x, top(q))); }; put(i);
   if (fresh('lift stands')) act({ at: .1, t: 1, e: 'io' }, u => put(mix(-.35, i, u))); else if (old !== i) act({ at: LIFT.at, t: LIFT.t, e: 'io' }, u => put(mix(old, i, u)));
 }
 function house(o = {}) {
   const { l, m, r, left, right, foot, y } = HOUSE, up = o.sellers !== false;
-  line(40, foot, 1240, foot, { w: 5 });
+  line(40, foot, 1240, foot, { w: 2.6 });
   unveil('core', [l - 8, y - 40, r - l + 16, foot - y + 42], { t: .75, from: 'bottom' }, () => {
     area(l, y - 26, r - l, foot - y + 26, TONE); area(m, y - 26, r - m, foot - y + 26, '#8FBBF3');
     range(7).forEach(i => { if (i < 6) slabs([[l, floorOf(i), m]], 2.4); if (PRICES[i]) T((l + m) / 2 + 2, floorOf(i) - 24, num(PRICES[i]), { s: 30, b: true, a: 'middle' }); });
@@ -1116,7 +1096,7 @@ function house(o = {}) {
     slabs([[r, topOf(0), right], [r, floorOf(0), right], [r, floorOf(1), right]]); hatch('floor', 2, o.bought || 0, 1); line(right, topOf(0) - 4, right, topOf(3) + 4, { w: 3 }); dash(right - 7, topOf(0), right - 7, topOf(3), { w: 1.4, d: '16 6' });
   });
   if (o.lift != null) { const Y = q => topOf(q) + HOUSE.h / 2, old = was('level', o.lift), e = after(.85, () => own('level', () => group({}, () => { axis(l - 66, 0, l, 0); axis(r, 0, right + 60, 0); level(l - 50, 0, { s: 7 }); level(right + 46, 0, { s: 7 }); }))), put = q => e.setAttribute('transform', `translate(0,${r2(Y(q))})`); put(o.lift); if (old !== o.lift) act({ at: LIFT.at, t: LIFT.t, e: 'io' }, u => put(mix(old, o.lift, u))); }
-  unveil('walls', [l - 8, y - 40, r - l + 16, foot - y + 42], { t: .75, from: 'bottom' }, () => { line(l, y - 30, l, foot, { w: 9 }); line(r, y - 30, r, foot, { w: 9 }); line(m, y - 26, m, foot, { w: 2.6 }); slabs([[l - 4, y - 28, r + 4]], 9); });
+  unveil('walls', [l - 8, y - 40, r - l + 16, foot - y + 42], { t: .75, from: 'bottom' }, () => { line(l, y - 30, l, foot, { w: 2.6 }); line(r, y - 30, r, foot, { w: 2.6 }); line(m, y - 26, m, foot, { w: 2.6 }); slabs([[l, y - 30, r]], 2.6); });
   const door = (x, i) => group({}, () => { area(x - 5, floorOf(i) - 52, 10, 48, i === 3 ? PAPER : WHITE); [floorOf(i) - 52, floorOf(i) - 4].forEach(q => line(x - 5, q, x + 5, q, { w: 1.6 })); });
   after(.7, () => { [3, 4, 5, 6].forEach(i => door(l, i)); if (up) [0, 1, 2].forEach(i => door(r, i)); });
   after(.9, () => { T(left, foot + 28, 'buyers', { s: 24, b: true }); if (up) T(right, topOf(0) - 16, 'sellers', { s: 24, b: true, a: 'end' }); });
@@ -1433,8 +1413,8 @@ function tipOver(values, look, a, b, o = {}) {
 }
 
 const TINTS = {
-  data: ['#A9CDFC', ROLES.data.f, '#5297F0'], theta: ['#FAD98F', AMBER, '#D4900F'], valid: ['#8F9618', '#7C8300', '#646A00'], test: ['#9466E2', '#7A45D6', '#6330BE'],
-  yhat: ['#8CF0E0', MINT, '#17BDA8'], loss: ['#F9A9B8', ROLES.loss.f, '#E2566F'],
+  data: ['#8DBEFB', ROLES.data.f, '#72ACF6'], theta: ['#F4BC55', AMBER, '#E6A126'], valid: ['#818815', '#7A8108', '#727900'], test: ['#8450DA', '#7A45D6', '#713CCE'],
+  yhat: ['#4BE5D0', MINT, '#22D3BC'], loss: ['#F6899B', ROLES.loss.f, '#F06D83'],
 };
 function dice(seed) { let s = seed * 7919 + 13; return () => { s = (s * 48271) % 2147483647; return s / 2147483647; }; }
 const throwTones = (rows, cols, seed) => { const q = dice(seed); return range(rows).map(() => range(cols).map(() => { const v = q(); return v < .3 ? 0 : v < .72 ? 1 : 2; })); };
@@ -1465,7 +1445,7 @@ const VALUE = (() => { const X = spread(FLOORS, 18, 3), W = [spread(18, 12, 11),
 const three = a => v => v < -a ? 0 : v > a ? 2 : 1;
 const LOOK = {
   data: { tints: TINTS.data, of: three(.4) }, theta: { tints: TINTS.theta, of: three(.4) }, yhat: { tints: TINTS.yhat, of: three(.3) }, loss: { tints: TINTS.loss, of: v => v < .2 ? 0 : v < .9 ? 1 : 2 },
-  sum: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > 1 ? 0 : v > 0 ? 1 : v < -1 ? 2 : 3 }, lamps: { tints: ['#23407E', '#FFF1B8'], of: v => v > 0 ? 1 : 0, joint: INK, line: 2.6 },
+  sum: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > 1 ? 0 : v > 0 ? 1 : v < -1 ? 2 : 3 }, lamps: { tints: [WHITE, '#A9BFE6'], of: v => v > 0 ? 1 : 0, joint: '#C9D8F0', line: 1.2 },
   valid: { tints: TINTS.valid, of: three(.4) }, test: { tints: TINTS.test, of: three(.4) }, zero: { tints: [WHITE], of: () => 0, joint: '#9DBDE9' }, nabla: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > .5 ? 0 : v > 0 ? 1 : v < -.5 ? 2 : 3 },
 };
 const panes = (x, y, w, h, V, look, o = {}) => { const L = LOOK[look]; return facade(x, y, w, h, Object.assign({ rows: V.length, cols: V[0].length, tints: L.tints, tone: (i, j) => L.of(V[i][j]), joint: L.joint, line: L.line || (Math.min(h / V.length, w / V[0].length) < 9 ? .9 : 1.3) }, o)); };
@@ -1545,10 +1525,10 @@ part('method', [
   { title: 'The prediction', clicks: 5, draw(c) {
     const g = BIG, now = comes(); standing({ ghost: c < 4 ? ['H2', 'yhat'] : c < 5 ? ['yhat'] : [] });
     if (c < 3) { sweep('H1 sums', g, 0, { at: 1.25, t: 1.1, now: now && c === 1 }, () => wing(g, 'H1', 'sum')); if (c === 1) meeting(); }
-    else { if (now && c === 3) passing({ at: 0, t: 1.1 }, () => wing(g, 'H1', 'sum')); unveil('H1 lamps', [g.H1[0] - 5, g.top - 4, g.H1[1] + 10, 148], { at: .1, t: .9, e: 'lin' }, () => wing(g, 'H1', 'lamps')); under(g, 'H1', '@H_1'); after(.8, () => note(436, 632, 176, '256 lamps for each minute')); }
+    else { if (now && c === 3) passing({ at: 0, t: 1.1 }, () => wing(g, 'H1', 'sum')); unveil('H1 lamps', [g.H1[0] - 5, g.top - 4, g.H1[1] + 10, 148], { at: .1, t: .9, e: 'lin' }, () => wing(g, 'H1', 'lamps')); under(g, 'H1', '@H_1'); after(.8, () => note(424, 632, 200, '256 numbers a minute', { s: 19 })); }
     layerFormulas(c); if (c >= 2 && c <= 4) reluPlot();
     if (c >= 4) { if (now && c === 4) { pulse(g, 1, g.X[0], g.H2[0], { t: .5 }); passing({ at: .3, t: 1.6 }, () => { const [x, w] = g.H2, id = uid('cut'), clip = E('clipPath', { id }), r = document.createElementNS(NS, 'rect'); clip.appendChild(r); for (const [k, v] of [['x', x - 5], ['y', g.top - 4], ['width', w + 10], ['height', 148]]) r.setAttribute(k, v); group({ 'clip-path': `url(#${id})` }, () => wing(g, 'H2', 'sum')); }, (u, e) => { e.querySelector('rect').setAttribute('width', r2(clamp(u * 1.6 / .7, 0, 1) * (g.H2[1] + 10))); }); }
-      sweep('H2 lamps', g, 1, { at: 1.1, t: .6, now: false }, () => wing(g, 'H2', 'lamps')); under(g, 'H2', '@H_2'); after(1.3, () => note(650, 632, 122, '64 lamps')); }
+      sweep('H2 lamps', g, 1, { at: 1.1, t: .6, now: false }, () => wing(g, 'H2', 'lamps')); under(g, 'H2', '@H_2'); after(1.3, () => note(650, 632, 122, '64 numbers', { s: 19 })); }
     if (c >= 5) { under(g, 'yhat', '@yhat'); own('yhat', () => wing(g, 'yhat', 'yhat')); if (now) allThrough(); after(now ? 1.35 : 0, () => note(906, 448, 280, 'one number per minute, the prediction', { to: [g.yhat[0] + 26, g.top + 1.5 * g.floor] })); }
   } },
 ]);
@@ -1667,8 +1647,8 @@ function tipOver(values, look, a, b, o = {}) {
 }
 
 const TINTS = {
-  data: ['#A9CDFC', ROLES.data.f, '#5297F0'], theta: ['#FAD98F', AMBER, '#D4900F'], valid: ['#8F9618', '#7C8300', '#646A00'], test: ['#9466E2', '#7A45D6', '#6330BE'],
-  yhat: ['#8CF0E0', MINT, '#17BDA8'], loss: ['#F9A9B8', ROLES.loss.f, '#E2566F'],
+  data: ['#8DBEFB', ROLES.data.f, '#72ACF6'], theta: ['#F4BC55', AMBER, '#E6A126'], valid: ['#818815', '#7A8108', '#727900'], test: ['#8450DA', '#7A45D6', '#713CCE'],
+  yhat: ['#4BE5D0', MINT, '#22D3BC'], loss: ['#F6899B', ROLES.loss.f, '#F06D83'],
 };
 function dice(seed) { let s = seed * 7919 + 13; return () => { s = (s * 48271) % 2147483647; return s / 2147483647; }; }
 const throwTones = (rows, cols, seed) => { const q = dice(seed); return range(rows).map(() => range(cols).map(() => { const v = q(); return v < .3 ? 0 : v < .72 ? 1 : 2; })); };
@@ -1714,7 +1694,7 @@ const VALUE = (() => { const X = spread(FLOORS, 18, 3), W = [spread(18, 12, 11),
 const three = a => v => v < -a ? 0 : v > a ? 2 : 1;
 const LOOK = {
   data: { tints: TINTS.data, of: three(.4) }, theta: { tints: TINTS.theta, of: three(.4) }, yhat: { tints: TINTS.yhat, of: three(.3) }, loss: { tints: TINTS.loss, of: v => v < .2 ? 0 : v < .9 ? 1 : 2 },
-  sum: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > 1 ? 0 : v > 0 ? 1 : v < -1 ? 2 : 3 }, lamps: { tints: ['#23407E', '#FFF1B8'], of: v => v > 0 ? 1 : 0, joint: INK, line: 2.6 },
+  sum: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > 1 ? 0 : v > 0 ? 1 : v < -1 ? 2 : 3 }, lamps: { tints: [WHITE, '#A9BFE6'], of: v => v > 0 ? 1 : 0, joint: '#C9D8F0', line: 1.2 },
   valid: { tints: TINTS.valid, of: three(.4) }, test: { tints: TINTS.test, of: three(.4) }, zero: { tints: [WHITE], of: () => 0, joint: '#9DBDE9' }, nabla: { tints: [PLUS, '#86B2F7', MINUS, '#F7A38C'], of: v => v > .5 ? 0 : v > 0 ? 1 : v < -.5 ? 2 : 3 },
 };
 const panes = (x, y, w, h, V, look, o = {}) => { const L = LOOK[look]; return facade(x, y, w, h, Object.assign({ rows: V.length, cols: V[0].length, tints: L.tints, tone: (i, j) => L.of(V[i][j]), joint: L.joint, line: L.line || (Math.min(h / V.length, w / V[0].length) < 9 ? .9 : 1.3) }, o)); };
@@ -1802,11 +1782,11 @@ loss_function = nn.MSELoss()  # mean squared error`;
 const FRONTS = { foot: 632, high: 284, w: 340, yw: 34, x: [60, 500, 660, 1100], s: 24 };
 const alongLine = (pts, u) => { const d = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let r = u * d.reduce((a, b) => a + b, 0), i = 0; while (i < d.length - 1 && r > d[i]) r -= d[i++]; const q = d[i] ? Math.min(1, r / d[i]) : 0; return [mix(pts[i][0], pts[i + 1][0], q), mix(pts[i][1], pts[i + 1][1], q)]; };
 function fourFronts(c) {
-  const { foot, high, w, yw, x, s } = FRONTS, L = code(40, 140, 780, DATA_CODE, { lit: [3, 3], s }), now = c === 1 && comes(), size = num(N.features), q = high / N.train; line(40, foot + 3, 1240, foot + 3, { w: 6 });
+  const { foot, high, w, yw, x, s } = FRONTS, L = code(40, 140, 780, DATA_CODE, { lit: [3, 3], s }), now = c === 1 && comes(), size = num(N.features), q = high / N.train; line(40, foot + 1, 1240, foot + 1, { w: 2.6 });
   const all = [['X_train', 3.5, w, 0, N.train, 'data', `${num(N.train)} x ${size}`], ['y_train', 12.5, yw, 0, N.train, 'data', num(N.train), 318], ['X_valid', 21.5, w, N.train, N.minutes, 'valid', `${num(N.valid)} x ${size}`, 302], ['y_valid', 30.5, yw, N.train, N.minutes, 'valid', num(N.valid), 286]];
   all.forEach(([name, n, b, from, to, look, str, level], k) => {
     const a = x[k], h = q * (to - from), top = foot - h, x0 = 86 + n * .602 * s, m = a + b / 2, P = level ? [[x0, L.bottom], [x0, level], [m, level], [m, top]] : [[x0, L.bottom], [x0, top]], t0 = now ? .25 + .16 * k : 0, long = .35 + .15 * k;
-    const wire = own('wire' + k, () => group({}, () => { path(P, { w: 7.6, join: 'round' }); path(P, { c: ROLES[look].f, w: 4, join: 'round' }); })); if (now) { wire.there = true; const all_ = P.slice(1).reduce((d, p, i) => d + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0); act({ at: t0, t: long, e: 'lin' }, u => [...wire.children].forEach(e => { if (u >= 1) { e.removeAttribute('stroke-dasharray'); e.removeAttribute('visibility'); } else { e.setAttribute('stroke-dasharray', `${r2(all_ * u)} 9999`); e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); } })); passing({ at: t0, t: long, e: 'lin' }, () => E('circle', { r: 9, fill: '#FFFDF2', stroke: INK, 'stroke-width': 2.4 }), (u, e) => { const [px, py] = alongLine(P, u); e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); e.setAttribute('transform', seat(px, py)); }); }
+    const wire = own('wire' + k, () => group({}, () => { path(P, { c: ROLES[look].f, w: 4, join: 'round' }); })); if (now) { wire.there = true; const all_ = P.slice(1).reduce((d, p, i) => d + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0); act({ at: t0, t: long, e: 'lin' }, u => [...wire.children].forEach(e => { if (u >= 1) { e.removeAttribute('stroke-dasharray'); e.removeAttribute('visibility'); } else { e.setAttribute('stroke-dasharray', `${r2(all_ * u)} 9999`); e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); } })); passing({ at: t0, t: long, e: 'lin' }, () => E('circle', { r: 9, fill: '#FFFDF2', stroke: INK, 'stroke-width': 2.4 }), (u, e) => { const [px, py] = alongLine(P, u); e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); e.setAttribute('transform', seat(px, py)); }); }
     E('circle', { cx: x0, cy: L.bottom, r: 7, fill: WHITE, stroke: INK, 'stroke-width': 3 });
     unveil('front ' + name, [a - 4, top - 4, b + 8, h + 8], { at: t0 + (now ? long : 0), t: .55, from: 'bottom' }, () => facade(a, top, b, h, { rows: (to - from) / TOWER.floor, cols: b > 100 ? N.features / TOWER.bay : 1, tints: look, tone: (i, j) => TONES[i + Math.round(from / TOWER.floor)][b > 100 ? j : 16], line: 1.2, frame: 3.4 }));
     after(t0 + (now ? long + .1 : 0), () => named(m, foot + 32, name, look, 22)); if (c > 1) after(.12 * k, () => T(m, foot + 62, str, { s: 22, a: 'middle' }));
@@ -1814,10 +1794,8 @@ function fourFronts(c) {
 }
 const BOARD = { x: 848, y: 138, w: 380, h: 217 };
 function board() {
-  const { x, y, w, h } = BOARD, fx = x + w - 46, fy = y + h - 50, trace = '#6F9BE6';
-  path(range(26).map(i => `M${x + 30 + i * 9},${y + h} v12 h6 v-12 Z`).join(' '), { f: trace, w: 2 }); box(x, y, w, h, { f: INK, w: 4 }); box(x + w - 3, y - 4, 12, h + 18, { f: WHITE, w: 3 });
-  path([[[x + 10, y + h - 4], [x + 10, y + 40], [x + 10, y + 16]], [[x + 268, y + h - 4], [x + 268, y + h - 24], [x + 280, y + h - 36], [x + 280, y + 100], [x + 306, y + 74], [x + w - 8, y + 74]], [[x + 278, y + h - 4], [x + 278, y + h - 14], [x + 290, y + h - 26], [x + 290, y + 104], [x + 310, y + 84], [x + w - 8, y + 84]]].map(points).join(' '), { c: trace, w: 2.4 });
-  E('circle', { cx: fx, cy: fy, r: 38, fill: WHITE, stroke: trace, 'stroke-width': 4 }); const fan = group({}, () => { range(7).forEach(i => group({ transform: `rotate(${r2(i * 360 / 7)})` }, () => path('M4,-6 C14,-14 30,-20 29,-18 C32,-8 28,4 12,4 Z', { f: INK, w: 0 }))); E('circle', { cx: 0, cy: 0, r: 8, fill: WHITE, stroke: INK, 'stroke-width': 3 }); }), turn = t => fan.setAttribute('transform', seat(fx, fy, 1, t * 150 % 360)); turn(1.35); idle(turn);
+  const { x, y, w, h } = BOARD;
+  box(x, y, w, h, { f: INK, w: 2.4 });
 }
 const boardName = str => T(BOARD.x + BOARD.w - 16, BOARD.y + 30, str, { s: 20, a: 'end', on: true, c: WHITE });
 part('code', [
@@ -2097,8 +2075,8 @@ function tipOver(values, look, a, b, o = {}) {
 }
 
 const TINTS = {
-  data: ['#A9CDFC', ROLES.data.f, '#5297F0'], theta: ['#FAD98F', AMBER, '#D4900F'], valid: ['#8F9618', '#7C8300', '#646A00'], test: ['#9466E2', '#7A45D6', '#6330BE'],
-  yhat: ['#8CF0E0', MINT, '#17BDA8'], loss: ['#F9A9B8', ROLES.loss.f, '#E2566F'],
+  data: ['#8DBEFB', ROLES.data.f, '#72ACF6'], theta: ['#F4BC55', AMBER, '#E6A126'], valid: ['#818815', '#7A8108', '#727900'], test: ['#8450DA', '#7A45D6', '#713CCE'],
+  yhat: ['#4BE5D0', MINT, '#22D3BC'], loss: ['#F6899B', ROLES.loss.f, '#F06D83'],
 };
 function dice(seed) { let s = seed * 7919 + 13; return () => { s = (s * 48271) % 2147483647; return s / 2147483647; }; }
 const throwTones = (rows, cols, seed) => { const q = dice(seed); return range(rows).map(() => range(cols).map(() => { const v = q(); return v < .3 ? 0 : v < .72 ? 1 : 2; })); };
