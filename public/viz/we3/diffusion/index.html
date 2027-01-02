@@ -774,31 +774,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -1063,31 +1067,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -1161,13 +1169,13 @@ const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: 
     const row = range(SIDE - 2).reduce((a, b) => odd(b) < odd(a) ? b : a, 0);
     return { row, col, v: nine(row) };
   })();
-  const rollsOf = seed => { const r = dice(seed); return range(41).map(() => Math.round(r() * 10) / 10); };
-  const hill = v => {
-    const high = k => v.filter(u => Math.floor(2 * u) === k).length, falls = ks => ks.map(high).every((n, i, a) => !i || n < a[i - 1] || n === 0);
-    const below = v.filter(u => u < 0).length, above = v.filter(u => u > 0).length, near = v.filter(u => Math.abs(u) <= 1).length;
-    return falls(range(6)) && falls(range(6).map(k => -1 - k)) && below >= 18 && below <= 22 && above >= 18 && near >= 26 && near <= 30 && v.every(u => Math.abs(u) <= 3) && new Set(v.slice(0, 5)).size === 5;
+  const ROLLS = (r => range(500).map(() => Math.round(r() * 10) / 10))(dice(1966)), UPTO = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 10, 13, 17, 22, 28, 36, 46, 60, 77, 100, 130, 165, 210, 270, 340, 420, 500];
+  const lens = (x, y, w, u, g) => {
+    const n = 7, a = (w - 12) / n, h = 126, L = x + 6, l = g.X(u - .35), r = g.X(u + .35), t = g.floor - 46;
+    line(r, t, x, y, { c: GREY, w: 1.5 }); line(r, g.floor + 3, x, y + h, { c: GREY, w: 1.5 }); box(l, t, r - l, 49, { f: 'none', w: 3, r: 2 });
+    box(x, y, w, h, { f: '#f1f4f6', w: 3, r: 6 }); box(L + 3 * a, y + 14, a, h - 16, { f: LIT, c: 'none', w: 0, r: 0 }); range(n + 1).forEach(i => line(L + i * a, y + 14, L + i * a, y + h - 2, { c: '#8d98a3', w: 2.5 })); dot(L + 3.5 * a, y + h - 2 - a * .38, { r: a * .36, f: HOT });
+    range(n).forEach(i => T(L + (i + .5) * a, y + h + (i === 3 ? 36 : 32), num(Math.round(10 * u + i - 3) / 10, 1), i === 3 ? { s: 32, b: true, a: 'middle', c: '#b84300' } : { s: 23, a: 'middle' }));
   };
-  const ROLLS = rollsOf(range(2000).find(k => hill(rollsOf(k + 1))) + 1);
   const AGAIN = 184, GONE = ruin()[END]; warm(AGAIN, GONE);
   const minus = v => v < 0 ? `(${num(v)})` : num(v);
   const fits = (v, a, dp = 2) => { let s = 22; while (s > 16 && v.some(q => width(num(q, dp), s, { b: true }) > a - 4)) s -= .5; return s; };
@@ -1258,27 +1266,28 @@ const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: 
       if (c === 3) eq(1000, 532, [{ sqrt: ['1', '-', num(v, 4)] }, '=', num(k)], { s: 34, a: 'middle' });
       if (c === 4) eq(1000, 532, [{ sqrt: ['1', '-', num(BIG)] }, '=', { sqrt: [num(1 - BIG)] }, '=', num(KEEP)], { s: 34, a: 'middle' });
     } },
-    { title: 'A generator of random numbers', clicks: 4, play: { 2: [49, 70], 3: [ROLLS.length, 140] }, draw(c, s, f) {
-      say(['For the noise we need random numbers. They come out of a machine like this one, a Galton board.', 'A pebble falls. At every pin it goes left or right, by chance. Where it lands is our random number.',
+    { title: 'A generator of random numbers', clicks: 4, play: { 2: [52, 70], 3: [UPTO.length, 240] }, draw(c, s, f) {
+      say(['For the noise we need random numbers. They come out of a machine like this one, a Galton board.', 'A pebble falls. At every pin it goes left or right, by chance. The number of its cell is our random number.',
         'Pebble after pebble: most land near 0, about half of them below 0, and hardly one beyond \u22123 or 3.', 'Our random number generator is a computer program that works like this board: each call gives one number.'][c - 1]);
-      const n = c < 3 ? 1 : c < 4 ? f : ROLLS.length, last = ROLLS[n - 1], k = c === 2 ? (f - 1) / 48 : 1, over = c > 2 && n === ROLLS.length;
-      const g = galton(330, 118, 560, 512, { axis: true, bins: 196, most: 9, pile: over ? ROLLS : ROLLS.slice(0, n - 1), v: c < 2 || over ? null : last, k, idle: c < 2 });
-      if (c === 1) { note(40, 160, 230, 'a pebble', { to: [g.top[0] - 14, 118], s: 22 }); note(40, 300, 230, 'pins, in 15 rows', { to: [g.X(-.75), 250], s: 22 }); note(40, 540, 230, 'bins', { to: [g.X(-3.2), 560], s: 22 }); }
-      if (c > 1 && c < 4 && !over && k === 1) { const x = 950, y = 560; T(x, y - 24, 'the random number', { s: 22 }); T(x, y + 30, num(last, 1), { s: 52, b: true, c: '#b84300' }); if (c === 2) arrow([[x - 14, y + 12], [g.ball[0] + 16, g.ball[1]]], { c: HOT, w: 3, d: '9 6' }); }
-      if (over) { const below = ROLLS.filter(u => u < 0).length, between = ROLLS.filter(u => u >= -1 && u < 1).length; [`${ROLLS.length} pebbles:`, `${below} lie below 0,`, `${between} between \u22121 and 1,`, 'none beyond \u22123 or 3.'].forEach((str, i) => T(930, 200 + 34 * i, str, { s: 22 })); }      // as the pebbles lie: a value of exactly 1 is right of 1
-      if (c > 3) { const q = generator(985, 420, { v: ROLLS[1] }); arrow([[g.right + 16, q.y + 64], [q.x - 14, q.y + 64]], { w: 4 }); T(q.x + 105, q.bottom + 34, 'the program', { s: 22, a: 'middle' }); note(40, 520, 250, 'The program has no pins and no pebbles. It calculates, and its numbers spread in the same way.', { s: 19 }); }
+      const n = c < 3 ? 1 : c < 4 ? UPTO[f - 1] : ROLLS.length, last = ROLLS[n - 1], k = c === 2 ? Math.min(1, (f - 1) / 48) : 1, over = c > 2 && n === ROLLS.length, R = 850;
+      const g = galton(40, 118, 760, 506, { cell: .1, reach: 3.5, axis: true, bins: 196, most: 26, pile: over ? ROLLS : ROLLS.slice(0, n - 1), v: c < 2 || over ? null : last, way: n, k, idle: c < 2, tell: n < 9 });
+      if (c === 1) { note(R, 140, 300, 'a pebble', { to: [g.top[0] + 14, 117], s: 22 }); note(R, 270, 300, 'pins', { to: [g.X(1.5), 270], s: 22 }); note(R, 500, 330, 'cells: each has a number, from \u22123.5 to 3.5 in steps of 0.1', { to: [g.X(3.1), 540], s: 22 }); }
+      if (c === 2 && k === 1) { T(R, 318, 'the cells around the pebble', { s: 22 }); lens(R, 334, 390, last, g); }
+      if (c > 2) T(R, 190, n === 1 ? '1 pebble' : `${n} pebbles`, { s: 30, b: true });
+      if (over) { const count = q => ROLLS.filter(q).length, far = count(u => Math.abs(u) > 3); [`${count(u => u < 0)} lie below 0,`, `${count(u => Math.abs(u) <= 1)} lie from \u22121 to 1,`, `${far || 'none'} beyond \u22123 or 3.`].forEach((str, i) => T(R, 230 + 34 * i, str, { s: 24 })); }
+      if (c > 3) { const q = generator(R + 90, 400, { v: ROLLS[1] }); arrow([[g.right + 16, q.y + 64], [q.x - 14, q.y + 64]], { w: 4 }); T(q.x + 105, q.bottom + 32, 'the program', { s: 22, a: 'middle' }); note(R, 590, 390, 'The program has no pins and no pebbles. It calculates, and its numbers spread in the same way.', { s: 20 }); }
     } },
     { title: 'White noise', clicks: 4, play: { 2: [46, 70], 3: [CELLS - 1, 120], 4: [CELLS, 60] }, draw(c, s, f) {
-      say([`Take a blank canvas, as large as the picture: ${SIDE} x ${SIDE} pixels.`, 'First pixel: one pebble falls. The number where it lands is the grey of this pixel.', 'Now pixel by pixel, row by row, one pebble for each. What comes out is called white noise.', 'Do it again: white noise once more, and a different one.'][c - 1]);
-      const y = 150, w = 390, a = w / SIDE, X = 424, X2 = 850, drop = 32;      // click 2: 32 frames until the pebble lands, 10 for the number to fly to its pixel, 4 to look at it
+      say([`Take a blank canvas, as large as the picture: ${SIDE} x ${SIDE} pixels.`, 'First pixel: one pebble falls. The number of its cell is the grey of this pixel.', 'Now pixel by pixel, row by row, one pebble for each. What comes out is called white noise.', 'Do it again: white noise once more, and a different one.'][c - 1]);
+      const y = 150, w = 350, a = w / SIDE, X = 510, X2 = 890, drop = 32;      // click 2: 32 frames until the pebble lands, 10 for the number to fly to its pixel, 4 to look at it
       const n = c === 1 ? 0 : c === 2 ? +(f > drop + 10) : c === 3 ? f + 1 : CELLS, end = c === 3 && f === CELLS - 1 || c === 4 && f === CELLS, own = c === 4 ? N2 : N1, m = c === 4 ? f : Math.max(1, n);
-      const g = galton(40, y, 330, 470, { axis: true, bins: 176, most: 12, pile: end ? own : own.slice(0, m - 1), v: c === 1 || end ? null : own[m - 1], k: c === 2 ? Math.min(1, (f - 1) / (drop - 1)) : 1, idle: c === 1 });
+      const g = galton(40, y, 440, 450, { cell: .1, reach: 3, axis: true, bins: 96, most: 12, pile: end ? own : own.slice(0, m - 1), v: c === 1 || end ? null : own[m - 1], way: m, k: c === 2 ? Math.min(1, (f - 1) / (drop - 1)) : 1, idle: c === 1, tell: c === 2 || c === 3 });
       canvasOf(X, y, w, N1, n, c === 3 && !end ? [n - 1] : []);
       if (c === 2 && f > drop) {                                              // the number flies to the first pixel
-        const k = soft(Math.min(f - drop, 10), 10), px = g.ball[0] + k * (X + a / 2 - g.ball[0]), py = g.ball[1] + k * (y + a / 2 - g.ball[1]);
-        fly(g.ball[0], g.ball[1], X - 7, y + a + 7); if (k < 1) { box(px - 30, py - 20, 60, 40, { c: ROLES.fresh.c, w: 3 }); T(px, py + 9, num(N1[0], 1), { s: 26, b: true, a: 'middle' }); }
+        const k = soft(Math.min(f - drop, 10), 10), from = [g.ball[0], g.bottom + 60], px = from[0] + k * (X + a / 2 - from[0]), py = from[1] + k * (y + a / 2 - from[1]);
+        fly(from[0] + 30, from[1] - 20, X - 7, y + a + 7); if (k < 1) { box(px - 30, py - 20, 60, 40, { c: ROLES.fresh.c, w: 3 }); T(px, py + 9, num(N1[0], 1), { s: 26, b: true, a: 'middle' }); }
       }
-      if (c > 2 && n === CELLS) { T(X + w / 2, y + w + 40, 'white noise', { s: 26, a: 'middle' }); T(X + w / 2, y + w + 74, 'A number beyond 1 is drawn black, beyond -1 white.', { s: 18, c: GREY, a: 'middle' }); }
+      if (c > 2 && n === CELLS) { T(X + w / 2, y + w + 40, 'white noise', { s: 26, a: 'middle' }); T(X, y + w + 74, 'A number beyond 1 is drawn black, beyond -1 white.', { s: 18, c: GREY }); }
       if (c < 4) return;
       canvasOf(X2, y, w, N2, f, f < CELLS ? [f - 1] : []);
       if (f === CELLS) T(X2 + w / 2, y + w + 40, 'white noise again', { s: 26, a: 'middle' });
@@ -1499,31 +1508,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -1740,31 +1753,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -1980,13 +1997,14 @@ part('back', [
     const O = N.origins, t = O.t, who = O.ours.concat([O.worst]), rare = num(Math.round(O.rare[2] / 1e4) * 1e4);
     say([`Now the other way round: ${t} steps ago this noisy picture was a face. Which of these three can it have been?`, 'This one? Then its noise was this canvas. An ordinary canvas: most numbers near 0. So it is possible.', 'This one? Then it was another canvas, and it is ordinary, too. So this face is possible as well.',
       `This one? Then the noise had to be this wild. Our generator gives such a canvas about once in ${rare}.`, 'One noisy picture can have several origins. Some faces, but not all.'][c - 1]);
-    const Y = [156, 344, 532], a = 138, q = 124, L = 50, X = 1000, w = 220, m = 413, B = [440, 250, 162];
+    const Y = [156, 344, 532], a = 138, q = 124, L = 50, X = 1000, w = 220, m = 413, B = [440, 250, 162], noiseOf = k => mix(1 / ORIGIN.rest, ORIGIN.x, -ORIGIN.left / ORIGIN.rest, PICS[k]);
+    const most = Math.max(...who.map(k => { const high = {}; noiseOf(k).forEach(u => { const b = Math.round(2 * u); high[b] = (high[b] || 0) + 1; }); return Math.max(...Object.values(high)); }));      // the highest pile of the three boards, cells of 0.5
     who.forEach((k, i) => {
-      const h = Y[i] + a / 2, no = i === 2, here = c > i + 1, e = mix(1 / ORIGIN.rest, ORIGIN.x, -ORIGIN.left / ORIGIN.rest, PICS[k]), end = [[L + a + 14, h], [880, h], [X - 16, m + (i - 1) * 74]];
+      const h = Y[i] + a / 2, no = i === 2, here = c > i + 1, e = noiseOf(k), end = [[L + a + 14, h], [880, h], [X - 16, m + (i - 1) * 74]];
       fade(c > 4 && no ? .3 : 1, () => {
         pic(L, Y[i], a, PICS[k]); if (!here) { T(L + a + 24, h + 18, '?', { s: 52, b: true, c: HOT }); return; }
         if (no) line(...end[0], 880, h, { c: GREY, w: 3, d: '9 8' }); else arrow(end, { w: 4 });
-        pic(260, h - q / 2, q, e, { role: 'noise' }); galton(B[0], h - B[2] / 2, B[1], B[2], { pile: e, most: 17, bins: B[2] * .62 });
+        pic(260, h - q / 2, q, e, { role: 'noise' }); galton(B[0], h - B[2] / 2, B[1], B[2], { pile: e, most, bins: B[2] * .62 });
         const x = B[0] + B[1] + 26; if (no) cross(x + 12, h - 30, 11); else tick(x + 12, h - 30); T(x + 38, h - 21, no ? 'practically impossible' : 'possible', { s: 24, b: true, c: no ? NO : INK }); T(x, h + 34, no ? 'far too wide' : 'an ordinary hill', { s: 20 });
       });
     });
@@ -2161,31 +2179,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -2427,31 +2449,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -2843,31 +2869,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -3123,31 +3153,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -3403,31 +3437,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -3675,31 +3713,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
@@ -3928,31 +3970,35 @@ function machine(x, y, o = {}) {
   return { x, y, w, h, right: r, bottom: y + h, button: b, exit };
 }
 const demand = (x, y, yes, word, why, w) => { if (yes) tick(x + 14, y - 8); else if (yes === false) cross(x + 14, y - 8, 11); T(x + 42, y, word, { s: 26, b: true }); if (why) T(x + 42, y + 27, why, { s: 20, w, c: yes === false ? NO : INK }); };
-function fall(u, rows, bin) {
-  const m = clamp(2 * Math.floor(u / bin) + 1, -rows, rows), r = dice(Math.round(u * 10) + 977), turns = range(rows).map(i => [r(), i < (rows + m) / 2 ? 1 : -1]).sort((p, q) => p[0] - q[0]);
-  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * bin / 2), [0]);
+function fall(u, rows, step, way = 0) {
+  const right = clamp(rows / 2 + Math.round(u / step), 0, rows), r = dice(Math.round(u * 10) + 977 + 31 * way), turns = range(rows).map(i => [r(), i < right ? 1 : -1]).sort((p, q) => p[0] - q[0]);
+  return turns.reduce((p, [, d]) => p.concat(p[p.length - 1] + d * step / 2), [0]);
 }
 function galton(x, y, w, h, o = {}) {
-  const rows = o.rows || 15, bin = o.bin || .5, U = (rows + 1) / 2 * bin, k = (w - 16) / 2 / U, X = u => x + w / 2 + u * k, R = Math.min(.42 * bin * k, 11), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), dy = (floor - deep - 10 - first) / (rows - 1), P = i => first + (i - 1) * dy, rp = clamp(.07 * k, 1.3, 3.2);
+  const rows = o.rows || 16, step = o.step || .5, cell = o.cell || step, last = Math.round((o.reach || rows * step / 2) / cell), k = (w - 16) / (2 * last + 1) / cell, X = u => x + w / 2 + u * k, no = u => clamp(Math.round(u / cell), -last, last), fine = cell < step;
+  const R = Math.min(.42 * cell * k, 11), B = Math.max(R, Math.min(7, .14 * step * k)), rp = clamp(.07 * k, 1.3, 3.2), deep = o.bins || h * .36, floor = y + h - 5, first = y + Math.max(20, h * .1), gap = fine ? .075 * h : 10, dy = (floor - deep - gap - first) / (rows - 1), P = i => first + (i - 1) * dy;
   box(x, y, w, h, { f: '#f1f4f6', c: INK, w: 3, r: 8 });
-  const mouth = Math.max(R + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - R * 2 - 3]], { w: 3 }));
-  path(range(rows).flatMap(i => range(i + 1).map(j => `M${(X((2 * j - i) * bin / 2) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
-  range(rows + 2).forEach(i => line(X(-U + i * bin), floor - deep, X(-U + i * bin), floor, { c: '#8d98a3', w: Math.max(1.2, k * .02) }));
-  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = clamp(Math.floor(u / bin), -(rows + 1) / 2, (rows - 1) / 2), n = high[b] = (high[b] || 0) + 1; return [X((b + .5) * bin), floor - R - (n - 1) * up]; };
-  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: R > 5 ? 1.5 : .7 }); });
+  const landed = o.v != null && (o.k == null || o.k >= 1); if (landed && fine) box(X((no(o.v) - .5) * cell), floor - deep, cell * k, deep, { f: LIT, c: 'none', w: 0, r: 0 });
+  const mouth = Math.max(B + 2, 5), l = w * .2; [-1, 1].forEach(d => path([[X(0) + d * l, y + 2], [X(0) + d * mouth, first - B * 2 - 3]], { w: 3 }));
+  path(range(rows).flatMap(i => range(i + 1).map(j => (2 * j - i) * step / 2).filter(u => Math.abs(u) <= last * cell).map(u => `M${(X(u) - rp).toFixed(1)},${P(i + 1).toFixed(1)} a${rp},${rp} 0 1,0 ${2 * rp},0 a${rp},${rp} 0 1,0 ${-2 * rp},0`)).join(' '), { f: '#4b555e', c: 'none', w: 0 });
+  range(2 * last + 2).forEach(i => line(X((i - last - .5) * cell), floor - deep, X((i - last - .5) * cell), floor, { c: fine ? '#aab4bd' : '#8d98a3', w: fine ? 1 : Math.max(1.2, k * .02) }));
+  const high = {}, up = Math.min(2 * R + .6, (deep - 2 * R) / ((o.most || 10) - 1)), rest = u => { const b = no(u), n = high[b] = (high[b] || 0) + 1; return [X(b * cell), floor - R - (n - 1) * up]; }, edge = R > 5 ? 1.5 : .7;
+  (o.pile || []).forEach(u => { const [px, py] = rest(u); dot(px, py, { r: R, f: INK, c: WHITE, w: edge }); });
   let ball = null;
   if (o.v != null) {
-    const p = fall(o.v, rows, bin), end = rest(o.v), q = clamp(o.k == null ? 1 : o.k, 0, 1) * (rows + 1), i = Math.min(rows, Math.floor(q)), f = q - i, at_ = j => j === 0 ? [X(0), first - R * 2 - 4] : j > rows ? end : [X(p[j - 1]), P(j) - R - rp], [a, b] = [at_(i), at_(i + 1)];
-    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i <= rows ? dy * .9 * f * (1 - f) : 0)];
-    if (o.trace !== false) path(range(i + 1).map(at_).concat([ball]), { c: HOT, w: Math.max(1.6, R * .3) });
-    dot(...ball, { r: R, f: HOT, c: WHITE, w: R > 5 ? 1.5 : .7 });
-  } else if (o.idle) { ball = [X(0), y + 2 - R]; dot(...ball, { r: R, f: HOT, c: INK, w: 1.5 }); }
-  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
-  return { X, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
+    const p = fall(o.v, rows, step, o.way), end = rest(o.v), stops = [[X(0), first - B * 2 - 4], ...range(rows).map(j => [X(p[j]), P(j + 1) - B - rp]), [X(p[rows]), P(rows) + Math.min(dy * .7, gap / 2)], [end[0], floor - deep], end];
+    const n = stops.length - 2, q = clamp(o.k == null ? 1 : o.k, 0, 1) * (n + 3), i = Math.min(n, Math.floor(q)), f = i < n ? q - i : (q - n) / 3, [a, b] = [stops[i], stops[i + 1]];
+    ball = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f * f - (i && i < rows ? dy * .9 * f * (1 - f) : 0)];
+    if (o.trace !== false) path(stops.slice(0, i + 1).concat([ball]), { c: HOT, w: clamp(B * .4, 1.6, 3) });
+    dot(...ball, { r: i < n - 1 ? B : i < n ? B + (R - B) * f : R, f: HOT, c: WHITE, w: edge });
+    if (landed && o.tell) { path([[end[0], y + h + 3], [end[0] - 7, y + h + 15], [end[0] + 7, y + h + 15]], { f: HOT, c: HOT, w: 1, z: true }); T(end[0], y + h + 72, num(o.v, 1), { s: 38, b: true, a: 'middle', c: '#b84300' }); }
+  } else if (o.idle) { ball = [X(0), y + 2 - B]; dot(...ball, { r: B, f: HOT, c: INK, w: 1.5 }); }
+  if (o.axis) range(7).forEach(i => { line(X(i - 3), y + h, X(i - 3), y + h + 8, { w: 2 }); if (!(landed && o.tell && Math.abs(no(o.v) * cell - i + 3) < .15)) T(X(i - 3), y + h + 31, num(i - 3), { s: 22, a: 'middle' }); });
+  return { X, deep, floor, ball, top: [X(0), y], x, y, w, h, right: x + w, bottom: y + h };
 }
 function generator(x, y, o = {}) {
   const w = 210, h = 128; if (o.name !== false) T(x + w / 2, y - 14, 'random number generator', { s: 20, a: 'middle' });
-  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 7, bin: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
+  box(x, y, w, h, { f: '#e9edf0', r: 12, w: 3 }); galton(x + 12, y + 14, 112, 102, { rows: 8, step: .75, v: o.v, idle: o.v == null }); if (o.v != null) T(x + 166, y + 76, num(o.v, 1), { s: 32, a: 'middle', b: true });
   return { x, y, w, h, right: x + w, bottom: y + h, out: [x + w, y + 64] };
 }
 function notebook(x, y, w, h, rows, o = {}) {
