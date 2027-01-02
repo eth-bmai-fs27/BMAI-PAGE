@@ -616,13 +616,14 @@ const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesA
 const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
 function account(who, price, n, o = {}) {
   const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
-  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false || o.t < 0) return;
   line(x - 14, MID.base, x + MID.w + 14, MID.base);
   if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
   if (o.day === null) return;
   profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
   T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
 }
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 
 const LESS = N.less, MADE = 'The stands and their numbers are made up, by Carlos and Claude Code.', COST = N.rule.cost;
 const coins = (x, y, n) => range(n).forEach(i => E('ellipse', { cx: x, cy: y - 7 - i * 11, rx: 30, ry: 9, fill: LIT, stroke: INK, 'stroke-width': 2 }));
@@ -784,13 +785,14 @@ const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesA
 const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
 function account(who, price, n, o = {}) {
   const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
-  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false || o.t < 0) return;
   line(x - 14, MID.base, x + MID.w + 14, MID.base);
   if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
   if (o.day === null) return;
   profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
   T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
 }
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 
 const COST = N.rule.cost, AREA = { x: 440, y: 176, w: 450, h: 370 }, TIP = 'Type a price from 6 to 14 francs.';
 function prices(who, h, f, per, o = {}) {
@@ -798,7 +800,6 @@ function prices(who, h, f, per, o = {}) {
   day(hers ? p : h.other, hers ? h.other : p, hers ? { anna: mine } : { marco: mine });
   return hill(Object.assign({ who, other: h.other, prices: h.prices, upto: k + 1, t: f == null ? 1 : ((f - 1) % per + 1) / per, xl: `${who.name}'s price, in francs`, yl: `${who.name}'s profit, in francs` }, AREA, o));
 }
-const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 const triedPrices = () => [...new Set([START, N.less.price, ...tried('price')])];
 
 part('reply', [
@@ -974,13 +975,14 @@ const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesA
 const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
 function account(who, price, n, o = {}) {
   const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
-  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false || o.t < 0) return;
   line(x - 14, MID.base, x + MID.w + 14, MID.base);
   if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
   if (o.day === null) return;
   profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
   T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
 }
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 
 const GRID = N.grid, COST = N.rule.cost, LAST = GRID.length - 1, at_ = p => GRID.indexOf(p), R = N.replies, bestA = (i, j) => R.anna[GRID[j]] === GRID[i], bestM = (i, j) => R.marco[GRID[i]] === GRID[j];
 function big(o = {}) {
@@ -1174,13 +1176,14 @@ const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesA
 const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
 function account(who, price, n, o = {}) {
   const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
-  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false || o.t < 0) return;
   line(x - 14, MID.base, x + MID.w + 14, MID.base);
   if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
   if (o.day === null) return;
   profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
   T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
 }
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 
 const COST = N.rule.cost, TWO = N.two, CARD = N.card, N12 = boxesAt(START, START), N9 = boxesAt(REST, REST);
 const small = o => payoffs(Object.assign({ x: 190, y: 226, cw: 232, ch: 184, s: 46, hs: 34, gap: 92 }, o));
@@ -1347,13 +1350,14 @@ const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesA
 const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
 function account(who, price, n, o = {}) {
   const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
-  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false || o.t < 0) return;
   line(x - 14, MID.base, x + MID.w + 14, MID.base);
   if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
   if (o.day === null) return;
   profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
   T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
 }
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
 
 const COST = N.rule.cost, JOINT = N.joint, TWO = N.two, GO = N.merger;
 const both = p => 2 * profitAt(p, p);
@@ -1374,7 +1378,10 @@ part('use', [
     range(5).forEach(q => { line(A.x, base - 20 * q * u, A.x + A.w, base - 20 * q * u, { c: q ? HAIR : INK, w: q ? 1.5 : 2 }); T(A.x - 10, base - 20 * q * u + 6, String(20 * q), { s: 18, a: 'end', c: GREY }); });
     T(A.x - 36, 156, 'profit of both stands, in francs', { s: 20 }); T(665, base + 56, 'price on both boards, in francs', { s: 20, a: 'middle' });
     JOINT.prices.forEach((v, q) => { T(X(v), base + 26, String(v), { s: 22, a: 'middle', b: c > 2 && (v === REST || v === JOINT.best) }); if (q <= k) pile(X(v) - w / 2, base, w, u, v, { s: 22 }); });
-    if (guess !== null && guess >= JOINT.prices[0] - .5 && guess <= JOINT.prices[6] + .5) { const y = base + 84; dot(X(guess), y - 6, { r: 6.5, f: INK }); T(X(guess) + 14, y + 1, `your price: ${francs(guess)}`, { s: 20 }); }
+    if (guess !== null) {   // a price beyond the bars has no point, only its profit
+      known(560, base + 88, `your price: ${francs(guess)}, profit ${num(both(guess), 1)}`);
+      if (guess >= JOINT.prices[0] && guess <= JOINT.prices[6]) dot(X(guess), base - both(guess) * u, { r: 6.5, f: INK, c: WHITE, w: 2 });
+    }
     if (c > 2) { const top = base - both(JOINT.best) * u - 32; ring(X(JOINT.best) - w / 2 - 2, top, w + 4, base - top); }
   } },
   { title: 'Before two companies merge', clicks: 3, draw(c) {
