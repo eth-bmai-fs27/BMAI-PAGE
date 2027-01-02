@@ -1214,6 +1214,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1229,19 +1237,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1400,38 +1408,22 @@ const TEAM = N.trainees.map((name, i) => Object.assign({ name, letter: name[0] }
 TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y', letter: 'Y', c: '#717b86', t: INK, on: WHITE }); // two who are nobody in particular, for the rule
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
-function sticker(shapes, edge = [5, 2.6]) { [[BLACK, edge[0]], [WHITE, edge[1]]].forEach(([c, e]) => shapes.forEach(s => path(s.d, { f: s.w ? 'none' : c, c, w: (s.w || 0) + e }))); shapes.forEach(s => path(s.d, s.w ? { c: s.c, w: s.w } : { f: s.f, c: 'none', w: 0 })); }
-const disc = (x, y, r) => `M${x + r},${y} a${r},${r} 0 1 1 ${-2 * r},0 a${r},${r} 0 1 1 ${2 * r},0 Z`;
-const HAIRS = [
-  { back: [[-13, -87, 7.5], [-8, -94, 7.5], [1, -97, 8], [10, -94, 7.5], [15, -87, 7.5], [-17, -78, 6.5], [17, -78, 6.5]].map(q => disc(...q)), front: [[-8, -89, 6], [1, -91, 6.5], [9, -89, 6]].map(q => disc(...q)), c: '#4a3226' },
-  { back: [], front: ['M-15.6,-79 C-19,-97 -6,-98 1,-95 C12,-99 20,-90 15.6,-78 C13,-85 8,-88 -2,-86 C-8,-85 -13,-86 -15.6,-79 Z'], c: '#b9813a' },
-  { back: ['M-18,-54 C-21,-64 -18,-76 -17,-82 C-15,-99 15,-99 17,-82 C18,-76 21,-64 18,-54 C12,-51 -12,-51 -18,-54 Z'], front: ['M-15,-78 C-16,-97 16,-97 15,-78 C11,-83 6,-88 3,-90 C-2,-85 -9,-81 -15,-78 Z'], c: BLACK },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z', 'M-15.2,-76 C-15,-57 15,-57 15.2,-76 C12.5,-70.5 8.5,-71 5.5,-72.5 C2.5,-74 -2.5,-74 -5.5,-72.5 C-8.5,-71 -12.5,-70.5 -15.2,-76 Z'], c: '#7a4a2a' },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z'], c: '#717b86' },
-  { back: [disc(0, -99, 7)], front: ['M-15.2,-80 C-17,-97 17,-97 15.2,-80 C10,-88 -10,-88 -15.2,-80 Z'], c: '#4a545e' }];
+const FACES = ['mia', 2, 1, 4, 0, 'me', 3];
+TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK });
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], hair = HAIRS[i], s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step);
-  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${h / 100})`, opacity: o.op }, () => {
-    const foot = k => k * (7 + 1.5 * Math.abs(s)) + k * s * 10, legs = [-1, 1].map(k => ({ d: [[k * 6.5, -32], [foot(k), -6]], c: '#4a545e', w: 10 })), shoes = [-1, 1].map(k => ({ d: [[foot(k) - 2, -3.4], [foot(k) + 3.5, -3.4]], c: BLACK, w: 6.5 }));
-    const arms = [[[-15, -56], [-21, -37 - 3 * s]], o.hand ? [[15, -56], [26, -62], [26, -80]] : [[15, -56], [21, -37 + 3 * s]]].map(d => ({ d, c: q.c, w: 8 })), all = h_ => h_.map(d => ({ d, f: hair.c }));
-    sticker([...legs, ...shoes, ...all(hair.back), ...arms, { d: 'M-12,-63 h24 q6,0 7,7 l3,27 h-44 l3,-27 q1,-7 7,-7 Z', f: q.c }, { d: disc(0, -78, 15), f: WHITE }, ...all(hair.front)]);
-    [-1, 1].forEach(k => line(k * 15.5, -50, k * 17.5, -31, { c: BLACK, w: 1.3 })); const hand = arms[1].d[arms[1].d.length - 1]; [arms[0].d[1], hand].forEach(p => E('circle', { cx: p[0], cy: p[1] + (o.hand && p === hand ? -2 : 2), r: 3.6, fill: WHITE, stroke: BLACK, 'stroke-width': 1.3 }));
-    [-1, 1].forEach(k => E('circle', { cx: k * 5.5, cy: -79, r: 1.9, fill: BLACK })); E('circle', { cx: -9.3, cy: -74, r: 2.3, fill: '#ec4b7c' });
-    if (i === 1) { [-1, 1].forEach(k => E('circle', { cx: k * 5.8, cy: -79, r: 4.9, fill: 'none', stroke: BLACK, 'stroke-width': 1.5 })); line(-1, -79.5, 1, -79.5, { c: BLACK, w: 1.5 }); }
-    path(o.mood === 'flat' ? 'M-3.5,-69 h7' : i === 3 ? 'M-4,-70 q4,3.4 8,0' : 'M-4.5,-72 q4.5,4 9,0', { c: i === 3 ? WHITE : BLACK, w: 1.8 }); T(0, -36.5, q.letter, { s: 22, a: 'middle', b: true, c: q.on });
-  });
+  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = ART.colleague(0, -74.5, 18.4, FACES[i], { bare: true, mood: o.mood === 'flat' ? 'bored' : 'happy' }), skin = skinOf(head) || '#F2CBA9';
+  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
+  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
+  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
+    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + blinks(head, x + i, 0), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
+  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
 }
 function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const wall = '#e9edf0', dark = '#717b86', edge = { c: BLACK, w: 2 }, around = [10.5, 6], door = () => { path('M59,55 H79 V92 H59 Z', { f: '#a5672f', c: BLACK, w: 2 }); dot(74, 75, { r: 1.8, f: BLACK, w: 0 }); };
-  at(x - h * .52, y - h * .955, h / 96, () => {
-    if (d === 0) {
-      sticker([{ d: 'M14,30 H86 V92 H14 Z', f: wall }, { d: `M10,12 H90 L95,36 ${'a7.5,6 0 0 1 -15,0 '.repeat(6)}Z`, f: WHITE }], around);
-      [0, 2, 4].forEach(k => path(`M${10 + 40 * k / 3},12 L${10 + 40 * (k + 1) / 3},12 L${20 + 15 * k},36 a7.5,6 0 0 1 -15,0 Z`, { f: dark, c: 'none', w: 0 }));
-      path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); [[24, 66, 10], [36, 62, 11]].forEach(([a, b, w]) => path(`M${a},${b} h${w} V77 h${-w} Z`, { f: '#c9a77c', c: BLACK, w: 1.3 })); door();
-    }
-    if (d === 1) { sticker([{ d: 'M10,92 V36 L30,14 V36 L50,14 V36 L70,14 V36 L90,14 V92 Z', f: wall }], around); four.forEach(k => path(`M${10 + 20 * k},36 L${30 + 20 * k},14 V36 Z`, { f: dark, c: 'none', w: 0 })); path('M36,62 H84 V92 H36 Z', { f: '#c3ccd4', ...edge }); range(3).forEach(k => line(37, 69 + 7 * k, 83, 69 + 7 * k, { c: dark, w: 1.6 })); range(8).forEach(k => { const a = k * Math.PI / 4; line(23 + 5 * Math.cos(a), 52 + 5 * Math.sin(a), 23 + 9 * Math.cos(a), 52 + 9 * Math.sin(a), { c: BLACK, w: 3 }); }); dot(23, 52, { r: 5, f: WHITE, c: BLACK, w: 3 }); }
-    if (d === 2) { sticker([{ d: 'M14,42 H86 V92 H14 Z', f: wall }, { d: 'M30,42 V29 C17,29 15,11 31,11 C35,-1 65,-1 69,11 C85,11 83,29 70,29 V42 Z', f: WHITE }], around); line(30, 33, 70, 33, { c: dark, w: 2 }); [42, 50, 58].forEach(a => line(a, 29, a, 20, { c: PALE, w: 1.8 })); path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); path('M26,65 H44 V76 H26 Z', { f: '#4a545e', c: BLACK, w: 1.3 }); line(23.5, 67, 46.5, 67, { c: BLACK, w: 2.4 }); [31, 38].forEach(a => path(`M${a},62 q2,-1.6 0,-3.4`, { c: dark, w: 1.4 })); door(); }
-  });
+  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
+  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
+  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
+  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
+  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
 }
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
@@ -1544,6 +1536,7 @@ part('plan', [
       end ? `${TEAM[lost].name} has no place now, and the ${DEPTS[free]} has nobody. The plan did not hold.` : `So ${TEAM[WHO].name} and the ${DEPTS[WHERE]} talk to each other.`][c - 1]);
     const people = {}; if (c === 4) { has[FIRST.plan[WHO]] = null; has[WHERE] = out > 0 ? WHO : lost; people[WHO] = go < 1 ? walk(a, b, go) : { xy: [b[0] + (kept(WHERE)[0] - b[0]) * slide, b[1]], step: slide > 0 && slide < 1 ? slide * .9 : null }; if (out > 0) people[lost] = Object.assign({ mood: 'flat' }, walk(kept(WHERE), home(lost), out)); }
     hall({ has, good: true, people, empty: c === 4 ? [free] : [], lists: four.map(d => c > 2 && d === WHERE ? out > 0 ? { lit: WHO, ring: WHO } : { up: [lost, WHO], lit: [lost, WHO], ring: lost } : {}), wishes: four.map(t => c > 1 && t === WHO ? out > 0 ? { lit: WHERE, ring: WHERE } : { up: [FIRST.plan[WHO], WHERE], lit: [FIRST.plan[WHO], WHERE], ring: c === 4 ? null : FIRST.plan[WHO] } : {}) });
+    if (c === 4 && f >= 25 && f < 33) talk(224, 322, 74, 'You?', { to: [218, 344], who: TEAM[WHO] }); if (c === 4 && f >= 41 && f < 52) talk(160, 292, 92, 'Yes!', { to: [120, 262] }); if (end) talk(370, 470, 150, 'And me?', { to: [336, 590], who: TEAM[lost] });
     if (c < 4) { T(EDGE.x, 143, 'The plan of the office', { s: 24, b: true }); places(FIRST.plan, 186); } if (end) { ring(home(lost)[0] - 32, HALL.floor - HALL.h - 2, 64, HALL.h + 4); ring(kept(free)[0] - 46, HALL.door + 10, 92, 17); }
   } },
   { title: 'What we want', clicks: 4, play: { 3: [52, 110] }, draw(c, s, f) {
@@ -1596,6 +1589,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1611,19 +1612,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1782,38 +1783,22 @@ const TEAM = N.trainees.map((name, i) => Object.assign({ name, letter: name[0] }
 TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y', letter: 'Y', c: '#717b86', t: INK, on: WHITE }); // two who are nobody in particular, for the rule
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
-function sticker(shapes, edge = [5, 2.6]) { [[BLACK, edge[0]], [WHITE, edge[1]]].forEach(([c, e]) => shapes.forEach(s => path(s.d, { f: s.w ? 'none' : c, c, w: (s.w || 0) + e }))); shapes.forEach(s => path(s.d, s.w ? { c: s.c, w: s.w } : { f: s.f, c: 'none', w: 0 })); }
-const disc = (x, y, r) => `M${x + r},${y} a${r},${r} 0 1 1 ${-2 * r},0 a${r},${r} 0 1 1 ${2 * r},0 Z`;
-const HAIRS = [
-  { back: [[-13, -87, 7.5], [-8, -94, 7.5], [1, -97, 8], [10, -94, 7.5], [15, -87, 7.5], [-17, -78, 6.5], [17, -78, 6.5]].map(q => disc(...q)), front: [[-8, -89, 6], [1, -91, 6.5], [9, -89, 6]].map(q => disc(...q)), c: '#4a3226' },
-  { back: [], front: ['M-15.6,-79 C-19,-97 -6,-98 1,-95 C12,-99 20,-90 15.6,-78 C13,-85 8,-88 -2,-86 C-8,-85 -13,-86 -15.6,-79 Z'], c: '#b9813a' },
-  { back: ['M-18,-54 C-21,-64 -18,-76 -17,-82 C-15,-99 15,-99 17,-82 C18,-76 21,-64 18,-54 C12,-51 -12,-51 -18,-54 Z'], front: ['M-15,-78 C-16,-97 16,-97 15,-78 C11,-83 6,-88 3,-90 C-2,-85 -9,-81 -15,-78 Z'], c: BLACK },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z', 'M-15.2,-76 C-15,-57 15,-57 15.2,-76 C12.5,-70.5 8.5,-71 5.5,-72.5 C2.5,-74 -2.5,-74 -5.5,-72.5 C-8.5,-71 -12.5,-70.5 -15.2,-76 Z'], c: '#7a4a2a' },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z'], c: '#717b86' },
-  { back: [disc(0, -99, 7)], front: ['M-15.2,-80 C-17,-97 17,-97 15.2,-80 C10,-88 -10,-88 -15.2,-80 Z'], c: '#4a545e' }];
+const FACES = ['mia', 2, 1, 4, 0, 'me', 3];
+TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK });
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], hair = HAIRS[i], s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step);
-  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${h / 100})`, opacity: o.op }, () => {
-    const foot = k => k * (7 + 1.5 * Math.abs(s)) + k * s * 10, legs = [-1, 1].map(k => ({ d: [[k * 6.5, -32], [foot(k), -6]], c: '#4a545e', w: 10 })), shoes = [-1, 1].map(k => ({ d: [[foot(k) - 2, -3.4], [foot(k) + 3.5, -3.4]], c: BLACK, w: 6.5 }));
-    const arms = [[[-15, -56], [-21, -37 - 3 * s]], o.hand ? [[15, -56], [26, -62], [26, -80]] : [[15, -56], [21, -37 + 3 * s]]].map(d => ({ d, c: q.c, w: 8 })), all = h_ => h_.map(d => ({ d, f: hair.c }));
-    sticker([...legs, ...shoes, ...all(hair.back), ...arms, { d: 'M-12,-63 h24 q6,0 7,7 l3,27 h-44 l3,-27 q1,-7 7,-7 Z', f: q.c }, { d: disc(0, -78, 15), f: WHITE }, ...all(hair.front)]);
-    [-1, 1].forEach(k => line(k * 15.5, -50, k * 17.5, -31, { c: BLACK, w: 1.3 })); const hand = arms[1].d[arms[1].d.length - 1]; [arms[0].d[1], hand].forEach(p => E('circle', { cx: p[0], cy: p[1] + (o.hand && p === hand ? -2 : 2), r: 3.6, fill: WHITE, stroke: BLACK, 'stroke-width': 1.3 }));
-    [-1, 1].forEach(k => E('circle', { cx: k * 5.5, cy: -79, r: 1.9, fill: BLACK })); E('circle', { cx: -9.3, cy: -74, r: 2.3, fill: '#ec4b7c' });
-    if (i === 1) { [-1, 1].forEach(k => E('circle', { cx: k * 5.8, cy: -79, r: 4.9, fill: 'none', stroke: BLACK, 'stroke-width': 1.5 })); line(-1, -79.5, 1, -79.5, { c: BLACK, w: 1.5 }); }
-    path(o.mood === 'flat' ? 'M-3.5,-69 h7' : i === 3 ? 'M-4,-70 q4,3.4 8,0' : 'M-4.5,-72 q4.5,4 9,0', { c: i === 3 ? WHITE : BLACK, w: 1.8 }); T(0, -36.5, q.letter, { s: 22, a: 'middle', b: true, c: q.on });
-  });
+  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = ART.colleague(0, -74.5, 18.4, FACES[i], { bare: true, mood: o.mood === 'flat' ? 'bored' : 'happy' }), skin = skinOf(head) || '#F2CBA9';
+  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
+  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
+  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
+    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + blinks(head, x + i, 0), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
+  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
 }
 function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const wall = '#e9edf0', dark = '#717b86', edge = { c: BLACK, w: 2 }, around = [10.5, 6], door = () => { path('M59,55 H79 V92 H59 Z', { f: '#a5672f', c: BLACK, w: 2 }); dot(74, 75, { r: 1.8, f: BLACK, w: 0 }); };
-  at(x - h * .52, y - h * .955, h / 96, () => {
-    if (d === 0) {
-      sticker([{ d: 'M14,30 H86 V92 H14 Z', f: wall }, { d: `M10,12 H90 L95,36 ${'a7.5,6 0 0 1 -15,0 '.repeat(6)}Z`, f: WHITE }], around);
-      [0, 2, 4].forEach(k => path(`M${10 + 40 * k / 3},12 L${10 + 40 * (k + 1) / 3},12 L${20 + 15 * k},36 a7.5,6 0 0 1 -15,0 Z`, { f: dark, c: 'none', w: 0 }));
-      path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); [[24, 66, 10], [36, 62, 11]].forEach(([a, b, w]) => path(`M${a},${b} h${w} V77 h${-w} Z`, { f: '#c9a77c', c: BLACK, w: 1.3 })); door();
-    }
-    if (d === 1) { sticker([{ d: 'M10,92 V36 L30,14 V36 L50,14 V36 L70,14 V36 L90,14 V92 Z', f: wall }], around); four.forEach(k => path(`M${10 + 20 * k},36 L${30 + 20 * k},14 V36 Z`, { f: dark, c: 'none', w: 0 })); path('M36,62 H84 V92 H36 Z', { f: '#c3ccd4', ...edge }); range(3).forEach(k => line(37, 69 + 7 * k, 83, 69 + 7 * k, { c: dark, w: 1.6 })); range(8).forEach(k => { const a = k * Math.PI / 4; line(23 + 5 * Math.cos(a), 52 + 5 * Math.sin(a), 23 + 9 * Math.cos(a), 52 + 9 * Math.sin(a), { c: BLACK, w: 3 }); }); dot(23, 52, { r: 5, f: WHITE, c: BLACK, w: 3 }); }
-    if (d === 2) { sticker([{ d: 'M14,42 H86 V92 H14 Z', f: wall }, { d: 'M30,42 V29 C17,29 15,11 31,11 C35,-1 65,-1 69,11 C85,11 83,29 70,29 V42 Z', f: WHITE }], around); line(30, 33, 70, 33, { c: dark, w: 2 }); [42, 50, 58].forEach(a => line(a, 29, a, 20, { c: PALE, w: 1.8 })); path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); path('M26,65 H44 V76 H26 Z', { f: '#4a545e', c: BLACK, w: 1.3 }); line(23.5, 67, 46.5, 67, { c: BLACK, w: 2.4 }); [31, 38].forEach(a => path(`M${a},62 q2,-1.6 0,-3.4`, { c: dark, w: 1.4 })); door(); }
-  });
+  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
+  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
+  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
+  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
+  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
 }
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
@@ -1895,7 +1880,7 @@ scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); r
 const LOG = N.ask.log, PLAN = N.ask.plan, STAND = k => acts(LOG, k).there + acts(LOG, k).look, FULL = k => lengthOf(acts(LOG, k));
 const playing = films => Object.fromEntries(Object.entries(films).map(([c, [k, what]]) => [c, [what === 'ask' ? STAND(k) : what === 'no' ? FULL(k) - STAND(k) : FULL(k), 75]]));
 function shown(films, c, f) { const [k, what] = films[c], now = question(LOG, k, what === 'no' ? STAND(k) + f : f); rule({ lit: now }); tally(k + (now > 1 ? 1 : 0)); return now; }
-function after(k, o = {}) { const { has, out } = before(LOG, k), q = LOG[k]; hall(Object.assign({ has, lists: true, wishes: four.map(t => ({ out: out[t], lit: q && q.who === t ? q.where : null })) }, o)); }
+function sofar(k, o = {}) { const { has, out } = before(LOG, k), q = LOG[k]; hall(Object.assign({ has, lists: true, wishes: four.map(t => ({ out: out[t], lit: q && q.who === t ? q.where : null })) }, o)); }
 const FILMS = { first: { 2: [0, 'all'], 3: [1, 'ask'], 4: [1, 'no'], 5: [2, 'all'] }, cleo: { 2: [3, 'ask'], 3: [3, 'no'], 4: [4, 'all'] }, david: { 2: [5, 'all'], 3: [6, 'ask'], 4: [6, 'no'], 5: [7, 'all'] } };
 
 const PAIRS = { x: 190, y: 192, w: 126, h: 112 }, cellAt = (t, d) => [PAIRS.x + PAIRS.w * d, PAIRS.y + PAIRS.h * t];
@@ -1919,25 +1904,35 @@ part('ask', [
     if (c > 2) { const x = 850; sheet(x + 52, 490, { out: 3, lit: 1 }); trainee(X, x + 282, 640, 180, { mood: 'flat', step: .2 }); front(3, x + 90, 410, 130); mat([x + 232, 378], 'for now'); trainee(Y, x + 232, 378, 130); }
   } },
   { title: 'Ada and Ben', clicks: 5, play: playing(FILMS.first), draw(c, s, f) {
-    if (c < 2) { say('Nobody has a place yet. Ada begins. The shop is on top of her list.'); after(0); rule({ lit: 1 }); tally(0); return; }
+    if (c < 2) { say('Nobody has a place yet. Ada begins. The shop is on top of her list.'); sofar(0); rule({ lit: 1 }); tally(0); return; }
     const now = shown(FILMS.first, c, f);
     say(c === 2 ? ['Ada asks the shop.', 'Nobody else is there. The shop keeps Ada, for now.'][now - 1] : c === 3 ? ['Ben is next. He asks the shop too.', 'Ada stands there. Look at the list of the shop: whom does it keep?'][now - 1] : c === 4 ? 'Ada is higher on the list. Ben is free again, and crosses out the shop.' : ['Ben asks the next one on his list, the workshop.', 'Nobody is there. The workshop keeps Ben, for now.'][now - 1]);
   } },
-  { title: 'Cleo', clicks: 4, play: playing(FILMS.cleo), draw(c, s, f) {
-    if (c < 2) { say('Cleo is next. The workshop is on top of her list, and Ben stands there.'); after(3); rule({ lit: 1 }); tally(3); return; }
-    const now = shown(FILMS.cleo, c, f);
+  { title: 'Cleo', clicks: 4, play: Object.assign(playing(FILMS.cleo), { 3: [FULL(3) - STAND(3) + 40, 75] }), draw(c, s, f) {
+    if (c < 2) { say('Cleo is next. The workshop is on top of her list, and Ben stands there.'); sofar(3); rule({ lit: 1 }); tally(3); return; }
+    const no = acts(LOG, 3).no + 1, now = shown(FILMS.cleo, c, c === 3 ? f < no + 40 ? Math.min(f, no) : f - 40 : f);
+    if (c === 3 && f >= no && f < no + 22) talk(138, 312, 160, 'But I was first!', { to: [308, 340], who: TEAM[1], s: 22 }); if (c === 3 && f >= no + 22) talk(150, 312, 146, 'That was for now.', { to: [304, 262] });
     say(c === 2 ? ['Cleo asks the workshop.', 'Ben was there first. Whom does the workshop keep?'][now - 1] : c === 3 ? 'Cleo is higher on the list. It does not count who was there first: Ben has to go.' : ['Ben asks the kitchen, his third wish.', 'Nobody is there. The kitchen keeps Ben, for now.'][now - 1]);
   } },
   { title: 'David', clicks: 5, play: playing(FILMS.david), draw(c, s, f) {
-    if (c < 2) { say('David is the last one. The shop is on top of his list, and Ada stands there.'); after(5); rule({ lit: 1 }); tally(5); return; }
+    if (c < 2) { say('David is the last one. The shop is on top of his list, and Ada stands there.'); sofar(5); rule({ lit: 1 }); tally(5); return; }
     const now = shown(FILMS.david, c, f);
     say(c === 2 ? ['David asks the shop.', 'The shop looks at its list.', 'Ada is higher. David is free again.'][now - 1] : c === 3 ? ['David asks the workshop.', 'Cleo stands there. Whom does the workshop keep?'][now - 1] : c === 4 ? 'David is higher on the list. Cleo is free again.' : ['Cleo asks the museum, her second wish.', 'Nobody is there. The museum keeps Cleo, for now.'][now - 1]);
   } },
-  { title: 'Everybody has a place', clicks: 3, play: { 3: [26, 90] }, draw(c, s, f) {
-    say(['Nobody is free any more. So **for now** becomes **for good**.', `Ada began. But there are ${N.orders.length} orders in which the four can ask. Does each order give another plan?`, c === 3 && f < 26 ? 'The same lists and the same rule, in every order.' : `No. All ${N.orders.length} orders end in the same plan.`][c - 1]);
-    if (c < 2) { after(LOG.length, { good: true }); T(EDGE.x, 143, 'The plan of the rule', { s: 24, b: true }); places(PLAN, 186); tally(LOG.length, 'questions'); return; }
-    N.orders.forEach((o, i) => { const x = 60 + 196 * (i % 6), y = 138 + 134 * Math.floor(i / 6), w = 150; o.forEach((t, k) => { mark(t, x + 24 + 34 * k, y, 14); if (k < 3) line(x + 38 + 34 * k, y, x + 44 + 34 * k, y, { c: GREY, w: 1.5 }); }); if (c > 2 && i < f) at(x + 15, y + 22, .8, () => tile(PLAN, 0, 0, w, { frame: f > 25 })); });
-    if (c > 2 && f > 25) { T(40, 692, 'It is always so: ', { s: 17, c: GREY }); link(46 + width('It is always so: ', 17), 692, 'Dubins and Freedman, American Mathematical Monthly 1981', 'https://doi.org/10.1080/00029890.1981.11995301', { s: 17 }); }
+  { title: 'Everybody has a place', clicks: 3, play: { 2: [62, 75], 3: [26, 90] }, draw(c, s, f) {
+    say(['Nobody is free any more. So **for now** becomes **for good**.', f < 62 ? 'But does this plan hold? Ben got only his third wish, so he asks the two above it.' : 'Both have somebody they like better, and nobody else can move either: this plan **holds**.', f < 26 ? `Ada began. Would another of the ${N.orders.length} orders of asking give another plan?` : `No. All ${N.orders.length} orders end in the same plan.`][c - 1]);
+    if (c < 2) { sofar(LOG.length, { good: true }); T(EDGE.x, 143, 'The plan of the rule', { s: 24, b: true }); places(PLAN, 186); tally(LOG.length, 'questions'); return; }
+    if (c === 2) {
+      const b = 1, at0 = kept(PLAN[b]), p1 = [inCol(0, 150), 556], p2 = [inCol(1, 150), 556], go = (a, z, from, n) => walk(a, z, clamp((f - from) / n, 0, 1));
+      const p = f < 27 ? go(at0, p1, 0, 12) : f < 50 ? go(p1, p2, 27, 10) : go(p2, at0, 50, 10); sofar(LOG.length, { good: true, people: { [b]: p } });
+      if (f >= 12 && f < 19) talk(232, 468, 120, 'Take me?', { to: [214, 482], s: 22 }); if (f >= 19 && f < 27) talk(150, 318, 140, 'I have Ada.', { to: [114, 264], s: 22 });
+      if (f >= 37 && f < 43) talk(466, 468, 120, 'Take me?', { to: [446, 482], s: 22 }); if (f >= 43 && f < 50) talk(380, 318, 166, 'I have David.', { to: [346, 264], s: 22 });
+      [[0, 27], [1, 50]].forEach(([d, from]) => { if (f < from) return; const x = inCol(d, HALL.house), y = HALL.foot - 36; line(x - 28, y - 28, x + 28, y + 28, { c: HOT, w: 11 }); line(x + 28, y - 28, x - 28, y + 28, { c: HOT, w: 11 }); });
+      if (f >= 61) { const g = E('g', { transform: 'rotate(-5 490 508)' }), G0 = G; G = g; box(340, 466, 300, 84, { f: '#fffdf7', c: '#1c6bb0', w: 7, r: 12 }); T(490, 529, 'HOLDS', { s: 58, a: 'middle', b: true, c: '#1c6bb0' }); G = G0; }
+      T(EDGE.x, 143, 'The plan of the rule', { s: 24, b: true }); places(PLAN, 186); return;
+    }
+    N.orders.forEach((o, i) => { const x = 60 + 196 * (i % 6), y = 138 + 134 * Math.floor(i / 6), w = 150; o.forEach((t, k) => { mark(t, x + 24 + 34 * k, y, 14); if (k < 3) line(x + 38 + 34 * k, y, x + 44 + 34 * k, y, { c: GREY, w: 1.5 }); }); if (i < f) at(x + 15, y + 22, .8, () => tile(PLAN, 0, 0, w, { frame: f > 25 })); });
+    if (f > 25) { T(40, 692, 'It is always so: ', { s: 17, c: GREY }); link(46 + width('It is always so: ', 17), 692, 'Dubins and Freedman, American Mathematical Monthly 1981', 'https://doi.org/10.1080/00029890.1981.11995301', { s: 17 }); }
   } },
   { title: 'Does it always end?', clicks: 3, draw(c) {
     const used = LOG.length, all = 16;
@@ -1995,6 +1990,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2010,19 +2013,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2181,38 +2184,22 @@ const TEAM = N.trainees.map((name, i) => Object.assign({ name, letter: name[0] }
 TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y', letter: 'Y', c: '#717b86', t: INK, on: WHITE }); // two who are nobody in particular, for the rule
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
-function sticker(shapes, edge = [5, 2.6]) { [[BLACK, edge[0]], [WHITE, edge[1]]].forEach(([c, e]) => shapes.forEach(s => path(s.d, { f: s.w ? 'none' : c, c, w: (s.w || 0) + e }))); shapes.forEach(s => path(s.d, s.w ? { c: s.c, w: s.w } : { f: s.f, c: 'none', w: 0 })); }
-const disc = (x, y, r) => `M${x + r},${y} a${r},${r} 0 1 1 ${-2 * r},0 a${r},${r} 0 1 1 ${2 * r},0 Z`;
-const HAIRS = [
-  { back: [[-13, -87, 7.5], [-8, -94, 7.5], [1, -97, 8], [10, -94, 7.5], [15, -87, 7.5], [-17, -78, 6.5], [17, -78, 6.5]].map(q => disc(...q)), front: [[-8, -89, 6], [1, -91, 6.5], [9, -89, 6]].map(q => disc(...q)), c: '#4a3226' },
-  { back: [], front: ['M-15.6,-79 C-19,-97 -6,-98 1,-95 C12,-99 20,-90 15.6,-78 C13,-85 8,-88 -2,-86 C-8,-85 -13,-86 -15.6,-79 Z'], c: '#b9813a' },
-  { back: ['M-18,-54 C-21,-64 -18,-76 -17,-82 C-15,-99 15,-99 17,-82 C18,-76 21,-64 18,-54 C12,-51 -12,-51 -18,-54 Z'], front: ['M-15,-78 C-16,-97 16,-97 15,-78 C11,-83 6,-88 3,-90 C-2,-85 -9,-81 -15,-78 Z'], c: BLACK },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z', 'M-15.2,-76 C-15,-57 15,-57 15.2,-76 C12.5,-70.5 8.5,-71 5.5,-72.5 C2.5,-74 -2.5,-74 -5.5,-72.5 C-8.5,-71 -12.5,-70.5 -15.2,-76 Z'], c: '#7a4a2a' },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z'], c: '#717b86' },
-  { back: [disc(0, -99, 7)], front: ['M-15.2,-80 C-17,-97 17,-97 15.2,-80 C10,-88 -10,-88 -15.2,-80 Z'], c: '#4a545e' }];
+const FACES = ['mia', 2, 1, 4, 0, 'me', 3];
+TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK });
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], hair = HAIRS[i], s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step);
-  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${h / 100})`, opacity: o.op }, () => {
-    const foot = k => k * (7 + 1.5 * Math.abs(s)) + k * s * 10, legs = [-1, 1].map(k => ({ d: [[k * 6.5, -32], [foot(k), -6]], c: '#4a545e', w: 10 })), shoes = [-1, 1].map(k => ({ d: [[foot(k) - 2, -3.4], [foot(k) + 3.5, -3.4]], c: BLACK, w: 6.5 }));
-    const arms = [[[-15, -56], [-21, -37 - 3 * s]], o.hand ? [[15, -56], [26, -62], [26, -80]] : [[15, -56], [21, -37 + 3 * s]]].map(d => ({ d, c: q.c, w: 8 })), all = h_ => h_.map(d => ({ d, f: hair.c }));
-    sticker([...legs, ...shoes, ...all(hair.back), ...arms, { d: 'M-12,-63 h24 q6,0 7,7 l3,27 h-44 l3,-27 q1,-7 7,-7 Z', f: q.c }, { d: disc(0, -78, 15), f: WHITE }, ...all(hair.front)]);
-    [-1, 1].forEach(k => line(k * 15.5, -50, k * 17.5, -31, { c: BLACK, w: 1.3 })); const hand = arms[1].d[arms[1].d.length - 1]; [arms[0].d[1], hand].forEach(p => E('circle', { cx: p[0], cy: p[1] + (o.hand && p === hand ? -2 : 2), r: 3.6, fill: WHITE, stroke: BLACK, 'stroke-width': 1.3 }));
-    [-1, 1].forEach(k => E('circle', { cx: k * 5.5, cy: -79, r: 1.9, fill: BLACK })); E('circle', { cx: -9.3, cy: -74, r: 2.3, fill: '#ec4b7c' });
-    if (i === 1) { [-1, 1].forEach(k => E('circle', { cx: k * 5.8, cy: -79, r: 4.9, fill: 'none', stroke: BLACK, 'stroke-width': 1.5 })); line(-1, -79.5, 1, -79.5, { c: BLACK, w: 1.5 }); }
-    path(o.mood === 'flat' ? 'M-3.5,-69 h7' : i === 3 ? 'M-4,-70 q4,3.4 8,0' : 'M-4.5,-72 q4.5,4 9,0', { c: i === 3 ? WHITE : BLACK, w: 1.8 }); T(0, -36.5, q.letter, { s: 22, a: 'middle', b: true, c: q.on });
-  });
+  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = ART.colleague(0, -74.5, 18.4, FACES[i], { bare: true, mood: o.mood === 'flat' ? 'bored' : 'happy' }), skin = skinOf(head) || '#F2CBA9';
+  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
+  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
+  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
+    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + blinks(head, x + i, 0), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
+  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
 }
 function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const wall = '#e9edf0', dark = '#717b86', edge = { c: BLACK, w: 2 }, around = [10.5, 6], door = () => { path('M59,55 H79 V92 H59 Z', { f: '#a5672f', c: BLACK, w: 2 }); dot(74, 75, { r: 1.8, f: BLACK, w: 0 }); };
-  at(x - h * .52, y - h * .955, h / 96, () => {
-    if (d === 0) {
-      sticker([{ d: 'M14,30 H86 V92 H14 Z', f: wall }, { d: `M10,12 H90 L95,36 ${'a7.5,6 0 0 1 -15,0 '.repeat(6)}Z`, f: WHITE }], around);
-      [0, 2, 4].forEach(k => path(`M${10 + 40 * k / 3},12 L${10 + 40 * (k + 1) / 3},12 L${20 + 15 * k},36 a7.5,6 0 0 1 -15,0 Z`, { f: dark, c: 'none', w: 0 }));
-      path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); [[24, 66, 10], [36, 62, 11]].forEach(([a, b, w]) => path(`M${a},${b} h${w} V77 h${-w} Z`, { f: '#c9a77c', c: BLACK, w: 1.3 })); door();
-    }
-    if (d === 1) { sticker([{ d: 'M10,92 V36 L30,14 V36 L50,14 V36 L70,14 V36 L90,14 V92 Z', f: wall }], around); four.forEach(k => path(`M${10 + 20 * k},36 L${30 + 20 * k},14 V36 Z`, { f: dark, c: 'none', w: 0 })); path('M36,62 H84 V92 H36 Z', { f: '#c3ccd4', ...edge }); range(3).forEach(k => line(37, 69 + 7 * k, 83, 69 + 7 * k, { c: dark, w: 1.6 })); range(8).forEach(k => { const a = k * Math.PI / 4; line(23 + 5 * Math.cos(a), 52 + 5 * Math.sin(a), 23 + 9 * Math.cos(a), 52 + 9 * Math.sin(a), { c: BLACK, w: 3 }); }); dot(23, 52, { r: 5, f: WHITE, c: BLACK, w: 3 }); }
-    if (d === 2) { sticker([{ d: 'M14,42 H86 V92 H14 Z', f: wall }, { d: 'M30,42 V29 C17,29 15,11 31,11 C35,-1 65,-1 69,11 C85,11 83,29 70,29 V42 Z', f: WHITE }], around); line(30, 33, 70, 33, { c: dark, w: 2 }); [42, 50, 58].forEach(a => line(a, 29, a, 20, { c: PALE, w: 1.8 })); path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); path('M26,65 H44 V76 H26 Z', { f: '#4a545e', c: BLACK, w: 1.3 }); line(23.5, 67, 46.5, 67, { c: BLACK, w: 2.4 }); [31, 38].forEach(a => path(`M${a},62 q2,-1.6 0,-3.4`, { c: dark, w: 1.4 })); door(); }
-  });
+  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
+  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
+  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
+  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
+  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
 }
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
@@ -2323,13 +2310,16 @@ part('who', [
     if (c < 4) { rule({ lines: RULE2, lit: c < 2 ? 1 : c === 2 ? q.now : 0 }); tally(c < 2 ? 0 : c === 2 ? q.count : OFFERS.length, c < 3 && !done ? null : 'questions'); return; }
     const m = EDGE.x + EDGE.w / 2; [ASK.plan, TURN.plan].forEach((p, k) => { T(m, 150 + 214 * k, BY[k], { s: 23, a: 'middle', b: true }); tile(p, m - 105, 172 + 214 * k, 210, { frame: true }); });
   } },
-  { title: 'Who gets more?', clicks: 4, draw(c) {
-    say(['The trainees ask. Yellow is what each one gets: the higher it stands on the list, the better.', 'The departments ask. Every trainee falls on the own list, and every department climbs.', `Both plans hold. And there is a third stable plan, between the two.`, 'It is always so. Of all stable plans, those who ask get the best one for them.'][c - 1]);
-    if (c < 3) { both(150, ASK.plan, BY[0]); if (c > 1) both(430, TURN.plan, BY[1]); return; }
-    [[ASK, BY[0]], [N.middle, 'In between'], [TURN, BY[1]]].forEach(([p, name], k) => {
-      const x = 60 + 410 * k; T(x + 160, 158, name, { s: 25, b: true, a: 'middle' }); tile(p.plan, x + 20, 184, 280, { frame: true }); [['trainees', mark, 13], ['departments', plate, 25]].forEach(([side, draw_, a], j) => { const y = 424 + 104 * j; T(x, y, `the ${side}`, { s: 21, c: GREY }); four.forEach(i => { draw_(i, x + 14 + 84 * i, y + 32, a); T(x + 34 + 84 * i, y + 40, th(p.ranks[side][i]), { s: 24, b: true }); }); });
+  { title: 'Who gets more?', clicks: 4, play: { 2: [30, 70], 3: [24, 70], 4: [24, 70] }, draw(c, s, f) {
+    say(['A ladder for each one: the higher the rung, the higher the wish. Here the trainees ask.', 'Now the departments ask. The trainees go down, the departments climb.', 'Both plans hold. And there is a third stable plan, between the two.', 'It is always so: of all stable plans, those who ask get the best one for them.'][c - 1]);
+    const order = [ASK, TURN, N.middle, ASK], from = order[Math.max(0, c - 2)].ranks, to = order[c - 1].ranks, t = c < 2 ? 1 : ease(f / (c === 2 ? 30 : 24)), Yr = r => 262 + 112 * (r - 1);
+    [['trainees', 104, 'the trainees'], ['departments', 760, 'the departments']].forEach(([side, x0, name]) => {
+      T(x0 + 198, 146, name, { s: 28, a: 'middle', b: true }); [1, 2, 3, 4].forEach(r => T(x0 - 52, Yr(r) + 7, th(r), { s: 22, a: 'end', c: GREY }));
+      four.forEach(i => { const x = x0 + 132 * i, y = Yr(from[side][i] + (to[side][i] - from[side][i]) * t); [-36, 36].forEach(d => line(x + d, 184, x + d, 620, { c: PALE, w: 4 })); [1, 2, 3, 4].forEach(r => line(x - 36, Yr(r), x + 36, Yr(r), { c: PALE, w: 5 }));
+        if (side === 'trainees') { trainee(i, x, y, 96); T(x, 648, TEAM[i].name, { s: 22, a: 'middle', b: true, c: TEAM[i].t }); } else { front(i, x, y, 80); T(x, 648, DEPTS[i], { s: 20, a: 'middle', b: true }); } });
     });
-    if (c > 3) { T(60, 668, 'Shown for any lists by', { s: 18, c: GREY }); link(66 + width('Shown for any lists by', 18), 668, 'Gale and Shapley, American Mathematical Monthly 1962', 'https://doi.org/10.1080/00029890.1962.11989827', { s: 18 }); }
+    T(640, 300, ['the', 'the', '', 'the'][c - 1] || 'in', { s: 26, a: 'middle' }); T(640, 338, ['trainees', 'departments', 'between', 'trainees'][c - 1], { s: 26, a: 'middle', b: true }); if (c !== 3) T(640, 376, 'ask', { s: 26, a: 'middle' });
+    if (c > 3) { T(60, 692, 'Shown for any lists by', { s: 18, c: GREY }); link(66 + width('Shown for any lists by', 18), 692, 'Gale and Shapley, American Mathematical Monthly 1962', 'https://doi.org/10.1080/00029890.1962.11989827', { s: 18 }); }
   } },
   { title: 'Does it pay to lie?', clicks: 5, play: { 2: [25, 90], 5: [44, 90] }, steps: [2], draw(c, s, f) {
     const all = N.lies.tried, A = N.lies.gains.ask, B = N.lies.gains.turn, n = c < 2 ? 0 : c === 2 ? Math.min(all, 4 * f) : all, helped = sum(B, g => g > 0), ada = N.trainees.indexOf('Ada'), W = N.lies.swap;
@@ -2389,6 +2379,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2404,19 +2402,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2575,38 +2573,22 @@ const TEAM = N.trainees.map((name, i) => Object.assign({ name, letter: name[0] }
 TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y', letter: 'Y', c: '#717b86', t: INK, on: WHITE }); // two who are nobody in particular, for the rule
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
-function sticker(shapes, edge = [5, 2.6]) { [[BLACK, edge[0]], [WHITE, edge[1]]].forEach(([c, e]) => shapes.forEach(s => path(s.d, { f: s.w ? 'none' : c, c, w: (s.w || 0) + e }))); shapes.forEach(s => path(s.d, s.w ? { c: s.c, w: s.w } : { f: s.f, c: 'none', w: 0 })); }
-const disc = (x, y, r) => `M${x + r},${y} a${r},${r} 0 1 1 ${-2 * r},0 a${r},${r} 0 1 1 ${2 * r},0 Z`;
-const HAIRS = [
-  { back: [[-13, -87, 7.5], [-8, -94, 7.5], [1, -97, 8], [10, -94, 7.5], [15, -87, 7.5], [-17, -78, 6.5], [17, -78, 6.5]].map(q => disc(...q)), front: [[-8, -89, 6], [1, -91, 6.5], [9, -89, 6]].map(q => disc(...q)), c: '#4a3226' },
-  { back: [], front: ['M-15.6,-79 C-19,-97 -6,-98 1,-95 C12,-99 20,-90 15.6,-78 C13,-85 8,-88 -2,-86 C-8,-85 -13,-86 -15.6,-79 Z'], c: '#b9813a' },
-  { back: ['M-18,-54 C-21,-64 -18,-76 -17,-82 C-15,-99 15,-99 17,-82 C18,-76 21,-64 18,-54 C12,-51 -12,-51 -18,-54 Z'], front: ['M-15,-78 C-16,-97 16,-97 15,-78 C11,-83 6,-88 3,-90 C-2,-85 -9,-81 -15,-78 Z'], c: BLACK },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z', 'M-15.2,-76 C-15,-57 15,-57 15.2,-76 C12.5,-70.5 8.5,-71 5.5,-72.5 C2.5,-74 -2.5,-74 -5.5,-72.5 C-8.5,-71 -12.5,-70.5 -15.2,-76 Z'], c: '#7a4a2a' },
-  { back: [], front: ['M-15.2,-82 C-17,-97 -6,-99 0,-97.5 C8,-99 17,-96 15.2,-82 C12,-90 -12,-90 -15.2,-82 Z'], c: '#717b86' },
-  { back: [disc(0, -99, 7)], front: ['M-15.2,-80 C-17,-97 17,-97 15.2,-80 C10,-88 -10,-88 -15.2,-80 Z'], c: '#4a545e' }];
+const FACES = ['mia', 2, 1, 4, 0, 'me', 3];
+TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK });
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], hair = HAIRS[i], s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step);
-  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${h / 100})`, opacity: o.op }, () => {
-    const foot = k => k * (7 + 1.5 * Math.abs(s)) + k * s * 10, legs = [-1, 1].map(k => ({ d: [[k * 6.5, -32], [foot(k), -6]], c: '#4a545e', w: 10 })), shoes = [-1, 1].map(k => ({ d: [[foot(k) - 2, -3.4], [foot(k) + 3.5, -3.4]], c: BLACK, w: 6.5 }));
-    const arms = [[[-15, -56], [-21, -37 - 3 * s]], o.hand ? [[15, -56], [26, -62], [26, -80]] : [[15, -56], [21, -37 + 3 * s]]].map(d => ({ d, c: q.c, w: 8 })), all = h_ => h_.map(d => ({ d, f: hair.c }));
-    sticker([...legs, ...shoes, ...all(hair.back), ...arms, { d: 'M-12,-63 h24 q6,0 7,7 l3,27 h-44 l3,-27 q1,-7 7,-7 Z', f: q.c }, { d: disc(0, -78, 15), f: WHITE }, ...all(hair.front)]);
-    [-1, 1].forEach(k => line(k * 15.5, -50, k * 17.5, -31, { c: BLACK, w: 1.3 })); const hand = arms[1].d[arms[1].d.length - 1]; [arms[0].d[1], hand].forEach(p => E('circle', { cx: p[0], cy: p[1] + (o.hand && p === hand ? -2 : 2), r: 3.6, fill: WHITE, stroke: BLACK, 'stroke-width': 1.3 }));
-    [-1, 1].forEach(k => E('circle', { cx: k * 5.5, cy: -79, r: 1.9, fill: BLACK })); E('circle', { cx: -9.3, cy: -74, r: 2.3, fill: '#ec4b7c' });
-    if (i === 1) { [-1, 1].forEach(k => E('circle', { cx: k * 5.8, cy: -79, r: 4.9, fill: 'none', stroke: BLACK, 'stroke-width': 1.5 })); line(-1, -79.5, 1, -79.5, { c: BLACK, w: 1.5 }); }
-    path(o.mood === 'flat' ? 'M-3.5,-69 h7' : i === 3 ? 'M-4,-70 q4,3.4 8,0' : 'M-4.5,-72 q4.5,4 9,0', { c: i === 3 ? WHITE : BLACK, w: 1.8 }); T(0, -36.5, q.letter, { s: 22, a: 'middle', b: true, c: q.on });
-  });
+  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = ART.colleague(0, -74.5, 18.4, FACES[i], { bare: true, mood: o.mood === 'flat' ? 'bored' : 'happy' }), skin = skinOf(head) || '#F2CBA9';
+  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
+  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
+  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
+    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + blinks(head, x + i, 0), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
+  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
 }
 function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const wall = '#e9edf0', dark = '#717b86', edge = { c: BLACK, w: 2 }, around = [10.5, 6], door = () => { path('M59,55 H79 V92 H59 Z', { f: '#a5672f', c: BLACK, w: 2 }); dot(74, 75, { r: 1.8, f: BLACK, w: 0 }); };
-  at(x - h * .52, y - h * .955, h / 96, () => {
-    if (d === 0) {
-      sticker([{ d: 'M14,30 H86 V92 H14 Z', f: wall }, { d: `M10,12 H90 L95,36 ${'a7.5,6 0 0 1 -15,0 '.repeat(6)}Z`, f: WHITE }], around);
-      [0, 2, 4].forEach(k => path(`M${10 + 40 * k / 3},12 L${10 + 40 * (k + 1) / 3},12 L${20 + 15 * k},36 a7.5,6 0 0 1 -15,0 Z`, { f: dark, c: 'none', w: 0 }));
-      path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); [[24, 66, 10], [36, 62, 11]].forEach(([a, b, w]) => path(`M${a},${b} h${w} V77 h${-w} Z`, { f: '#c9a77c', c: BLACK, w: 1.3 })); door();
-    }
-    if (d === 1) { sticker([{ d: 'M10,92 V36 L30,14 V36 L50,14 V36 L70,14 V36 L90,14 V92 Z', f: wall }], around); four.forEach(k => path(`M${10 + 20 * k},36 L${30 + 20 * k},14 V36 Z`, { f: dark, c: 'none', w: 0 })); path('M36,62 H84 V92 H36 Z', { f: '#c3ccd4', ...edge }); range(3).forEach(k => line(37, 69 + 7 * k, 83, 69 + 7 * k, { c: dark, w: 1.6 })); range(8).forEach(k => { const a = k * Math.PI / 4; line(23 + 5 * Math.cos(a), 52 + 5 * Math.sin(a), 23 + 9 * Math.cos(a), 52 + 9 * Math.sin(a), { c: BLACK, w: 3 }); }); dot(23, 52, { r: 5, f: WHITE, c: BLACK, w: 3 }); }
-    if (d === 2) { sticker([{ d: 'M14,42 H86 V92 H14 Z', f: wall }, { d: 'M30,42 V29 C17,29 15,11 31,11 C35,-1 65,-1 69,11 C85,11 83,29 70,29 V42 Z', f: WHITE }], around); line(30, 33, 70, 33, { c: dark, w: 2 }); [42, 50, 58].forEach(a => line(a, 29, a, 20, { c: PALE, w: 1.8 })); path('M20,55 H50 V78 H20 Z', { f: WHITE, ...edge }); path('M26,65 H44 V76 H26 Z', { f: '#4a545e', c: BLACK, w: 1.3 }); line(23.5, 67, 46.5, 67, { c: BLACK, w: 2.4 }); [31, 38].forEach(a => path(`M${a},62 q2,-1.6 0,-3.4`, { c: dark, w: 1.4 })); door(); }
-  });
+  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
+  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
+  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
+  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
+  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
 }
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
@@ -2688,6 +2670,8 @@ scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); r
 const NRMP = 'https://www.nrmp.org/wp-content/uploads/2026/05/Main_Match_Results_and_Data-2026.pdf', AER99 = 'https://doi.org/10.1257/aer.89.4.748', NOBEL = 'https://www.nobelprize.org/prizes/economic-sciences/2012/summary/', AER05 = 'https://doi.org/10.1257/000282805774670167', FIRM = 'https://doi.org/10.1287/mnsc.2023.01373';
 const M = N.match, Y = N.york, F = N.firm, UNIT = 500, count_ = v => Math.round(v / UNIT), SORTS = [['chance', 'by chance'], ['rule', 'the rule'], ['forecast', 'the highest forecast']];
 const block = (x, y, n, o) => range(n).forEach(i => person(x + o.dx * (i % o.cols), y + o.dy * Math.floor(i / o.cols), o.h, { c: i < (o.hot || 0) ? HOT : '#8d99a3' }));
+const child = (x, y, c) => { const f = c === HOT ? HOT : '#4a6f9c'; dot(x, y - 28, { r: 7, f, w: 0 }); path(`M${x - 11},${y}V${y - 12}q0,-8 11,-8q11,0 11,8V${y}Z`, { f, c: 'none', w: 0 }); };
+const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
 function lanes(o = {}) {
   const y0 = 236, dy = 118, X = v => 280 + (v - 0) * 2.6, P = v => 800 + v * 4.1; T(280, 156, 'Value for the firm, by its own forecast', { s: 23, b: true }); T(280, 184, 'chance = 100', { s: 19, c: GREY });
   if (o.wishes) { T(800, 156, 'Place on the own list, out of 100', { s: 23, b: true }); T(800, 184, 'the favourite', { s: 19, c: GREY }); T(1210, 184, 'the last one', { s: 19, c: GREY, a: 'end' }); }
@@ -2698,21 +2682,29 @@ function lanes(o = {}) {
 part('use', [
   { title: 'Every year in March', clicks: 5, play: { 2: [46, 70] }, draw(c, s, f) {
     const people = count_(M.people), posts = count_(M.posts), filled = count_(M.filled), from = i => [76 + 42 * (i % 12), 246 + 54 * Math.floor(i / 12)], to = i => [736 + 42 * (i % 12), 246 + 54 * Math.floor(i / 12)];
-    say([`In ${M.year}, ${num(M.people)} young doctors looked for a training post in the hospitals of the USA.`, c === 2 && f < 46 ? 'All lists go into one computer. It asks, keeps and sends away.' : `The rule fills ${num(M.filled)} of the ${num(M.posts)} posts, ${M.percent} percent.`, 'How did it come to this?', 'With the real lists, it hardly matters who asks: about 1 in 1,000 got another place.', 'In 2012, the two who stand for the theory and for its use received the Nobel Prize in economics.'][c - 1]);
+    say([`In ${M.year}, ${num(M.people)} young doctors looked for a training post in the hospitals of the USA.`, c === 2 && f < 46 ? 'All lists go into one computer. It asks, keeps and sends away.' : `The rule fills ${num(M.filled)} of the ${num(M.posts)} posts, ${M.percent} percent.`, 'How did it come to this? In the 1940s, hospitals wanted a signature two years early.', 'One office, one rule, and later: the young doctors ask.', 'Shapley and Roth got the Nobel Prize for this theory and its use.'][c - 1]);
     if (c < 3) {
       T(56, 172, num(M.people), { s: 40, b: true }); T(70 + width(num(M.people), 40, { b: true }), 172, 'young doctors', { s: 25 }); T(716, 172, num(M.posts), { s: 40, b: true }); T(730 + width(num(M.posts), 40, { b: true }), 172, 'posts', { s: 25 });
       range(posts).forEach(i => { const [x, y] = to(i); box(x - 17, y - 43, 34, 47, { c: PALE, w: 2, r: 4 }); }); range(people).forEach(i => { const t = c < 2 || i >= filled ? 0 : ease((f - i * .4) / 12), [x0, y0] = from(i), [x1, y1] = to(i); person(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 38, { c: t > 0 ? INK : '#8d99a3' }); });
       T(56, 690, `one figure: ${UNIT} people`, { s: 18, c: GREY }); link(716, 690, 'National Resident Matching Program, results of 2026', NRMP, { s: 18 }); return;
     }
+    if (c === 3) {
+      [[170, 250], [1110, 250], [640, 200]].forEach(([x, h], k) => { hospital(x, 600, h); const u = k === 0 ? x + 150 : k === 1 ? x - 150 : x + 190, v = k === 2 ? 470 : 400; box(u - 34, v - 44, 68, 88, { f: '#fffdf7', c: INK, w: 2.5, r: 3 }); [0, 1, 2].forEach(i => line(u - 22, v - 24 + 16 * i, u + 22, v - 24 + 16 * i, { c: PALE, w: 4 })); line(u - 20, v + 28, u + 18, v + 28, { w: 2 }); line(k === 1 ? x - 78 : x + (k ? 62 : 78), v + 30, u + (k === 1 ? 34 : -34), v + 10, { w: 5 }); });
+      trainee(6, 430, 660, 230, { mood: 'flat' }); talk(690, 616 - 400, 270, 'Sign today! You graduate in two years.', { to: [660, 392], s: 25 }); link(56, 690, 'Roth and Peranson, American Economic Review 1999', AER99, { s: 18 }); T(430, 690, 'a student', { s: 20, a: 'middle', c: GREY }); return;
+    }
     const rows = [['1940s', 'Hospitals sign students two years ahead.'], ['1951', 'All lists go to one office. The hospitals ask.'], ['1998', 'A new rule: the young doctors ask.'], ['2012', 'Alvin E. Roth and Lloyd S. Shapley, "for the theory of stable allocations and the practice of market design"']];
-    line(190, 176, 190, c > 4 ? 560 : 424, { c: PALE, w: 4 }); rows.slice(0, c > 4 ? 4 : 3).forEach(([year, str], k) => { const y = 176 + 124 * k; dot(190, y, { r: 11, f: k === 2 && c > 3 || k === 3 ? HOT : INK, c: WHITE, w: 3 }); T(166, y + 11, year, { s: 31, b: true, a: 'end' }); T(222, y + 8 - (layout(str, 24, { w: 490 }).length - 1) * 12, str, { s: 24, w: 490 }); });
-    if (c > 3) { range(1000).forEach(i => { const on = i === 517; dot(744 + 12.2 * (i % 40), 170 + 15.6 * Math.floor(i / 40), { r: on ? 9 : 4, f: on ? HOT : PALE, w: 0 }); }); T(990, 596, '1 in 1,000', { s: 34, a: 'middle', b: true }); }
+    line(190, 196, 190, c > 4 ? 580 : 444, { c: PALE, w: 4 }); rows.slice(0, c > 4 ? 4 : 3).forEach(([year, str], k) => { const y = 196 + 124 * k; dot(190, y, { r: 11, f: k === 2 && c === 4 || k === 3 ? HOT : INK, c: WHITE, w: 3 }); T(166, y + 11, year, { s: 31, b: true, a: 'end' }); T(222, y + 8 - (layout(str, 26, { w: 900 }).length - 1) * 12, str, { s: 26, w: 900 }); });
     link(56, 690, 'Roth and Peranson, American Economic Review 1999', AER99, { s: 18 }); if (c > 4) link(560, 690, 'The Nobel Prize, 2012', NOBEL, { s: 18 });
   } },
-  { title: 'High schools in New York', clicks: 2, draw(c) {
-    const k = 1000, all = Y.children / k, grid_ = { cols: 15, dx: 36, dy: 62, h: 46 };
+  { title: 'High schools in New York', clicks: 2, play: { 2: [48, 60] }, draw(c, s, f) {
+    const k = 1000, all = Y.children / k, out = Y.before / k, left = Y.after / k, inside = i => [34 * (i % 15), 216 + 40 * Math.floor(i / 15)], outside = i => [34 * (i % 15), 512 + 46 * Math.floor(i / 15)];
     say([`More than ${num(Y.children)} children a year go to a high school. In 2003, about ${num(Y.before)} of them got none from their own list.`, `In 2004, the city began to use the rule, and the children ask. Now it was about ${num(Y.after)}.`][c - 1]);
-    [['2003, the old rule', Y.before, 76], ['2004, the new rule', Y.after, 700]].slice(0, c).forEach(([h, n, x]) => { T(x - 16, 158, h, { s: 27, b: true }); block(x, 228, all, Object.assign({ hot: n / k }, grid_)); T(x - 16, 592, `about ${num(n)}`, { s: 32, b: true, c: HOT }); T(x - 6 + width(`about ${num(n)}`, 32, { b: true }), 592, 'got no school from their list', { s: 22 }); });
+    [['2003, the old rule', Y.before, 66], ['2004, the new rule', Y.after, 700]].slice(0, c).forEach(([h, n, x], j) => {
+      T(x - 16, 150, h, { s: 27, b: true }); box(x - 22, 165, 522, 292, { r: 8, c: INK, w: 3 });
+      box(x + 215, 428, 46, 44, { f: '#8A5230', c: INK, w: 2.5, r: 3 }); dot(x + 251, 451, { r: 4, f: '#FFD98A', w: 0 });
+      range(all - out).forEach(i => { const [u, v] = inside(i); child(x + u, v, INK); });
+      range(out).forEach(i => { const walks = j === 1 && i < out - left, t = walks ? ease((f - i * .9) / 18) : 0, [u0, v0] = outside(i), [u1, v1] = inside(all - out + i); child(x + u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, t > .6 ? INK : HOT); });
+      T(x - 16, 592, `about ${num(n)}`, { s: 32, b: true, c: HOT }); T(x - 6 + width(`about ${num(n)}`, 32, { b: true }), 592, 'got no school from their list', { s: 22 }); });
     if (c > 1) T(60, 638, `Much of it comes from two changes around the rule: ${Y.wishes[1]} wishes instead of ${Y.wishes[0]}, and one offer for each child instead of several.`, { s: 21 });
     T(60, 690, `one figure: ${num(k)} children`, { s: 18, c: GREY }); link(300, 690, 'Abdulkadiroglu, Pathak and Roth, American Economic Review 2005', AER05, { s: 18 });
   } },
@@ -2734,11 +2726,12 @@ part('use', [
   } },
   { title: 'Summary', clicks: 4, draw(c) {
     say(['A plan is **stable** if no two who are not together would rather have each other.', 'Ask, keep for now, send away: the rule always ends, and its plan is always stable.', 'Who asks gets the best of all stable plans, and can write honestly what they want.', 'And for your own work:'][c - 1]);
+    if (c > 3) { four.forEach(d => { const x = 180 + 306 * d, t = N.ask.plan.indexOf(d); front(d, x, 420, 210); trainee(t, x + 74, 512, 200); T(x - 6, 508, TEAM[t].name, { s: 26, b: true, a: 'end', c: TEAM[t].t }); });
+      talk(250, 128, 230, 'Fine. For good.', { to: [220, 232], s: 30 }); box(40, 548, 1200, 144, { f: LIT, c: INK, w: 3, r: 12 }); T(640, 608, 'Ask both sides for a list. Let nobody sign before the end.', { s: 36, a: 'middle', b: true }); T(640, 660, 'Internal posts, project teams, mentors: where do two sides have wishes, and no price decides?', { s: 24, a: 'middle' }); return; }
     const head = (x, str) => T(x + 185, 156, str, { s: 25, a: 'middle', b: true }), foot = (x, str) => T(x + 185, 524, str, { s: 22, a: 'middle' });
     head(40, 'stable'); tile(N.first.plan, 120, 180, 210, { pairs: N.first.pairs }); T(225, 335, 'a blocking pair', { s: 20, a: 'middle', c: GREY }); tile(N.ask.plan, 120, 356, 210, { frame: true }); foot(40, 'none: it holds');
     if (c > 1) { const x = 455; head(x, 'ask, keep, send away'); front(0, x + 90, 320, 130); mat([x + 90, 456], 'for now'); trainee(0, x + 90, 456, 124); trainee(1, x + 190, 456, 124, { mood: 'flat' }); list(x + 234, 330, 142, 30, N.wishes[1], { out: 0, lit: 1 }); foot(x, 'nobody signs before the end'); }
     if (c > 2) { const x = 870, step = 44; head(x, 'who asks gets more'); [[N.ask.plan, 0], [N.turn.plan, 1]].forEach(([p, k]) => { const a = x + 20 + 190 * k; four.forEach(t => { const r = ranksOf(p)[t], u = a + 40 * t; range(4).forEach(j => box(u, 214 + step * j, 34, step - 6, { f: r === j + 1 ? TEAM[t].c : WHITE, c: r === j + 1 ? INK : PALE, w: r === j + 1 ? 2.5 : 1.5, r: 3 })); mark(t, u + 17, 412, 14); }); T(a + 77, 452, ['the trainees', 'the departments'][k], { s: 20, a: 'middle' }); T(a + 77, 476, 'ask', { s: 20, a: 'middle' }); }); T(x + 20, 200, 'favourite', { s: 17, c: GREY }); foot(x, 'the wishes of the trainees'); }
-    if (c > 3) { box(40, 552, 1200, 140, { f: LIT, c: INK, w: 3, r: 12 }); T(640, 610, 'Ask both sides for a list. Let nobody sign before the end.', { s: 36, a: 'middle', b: true }); T(640, 660, 'Internal posts, project teams, mentors: where do two sides have wishes, and no price decides?', { s: 24, a: 'middle' }); }
   } },
 ]);
 
