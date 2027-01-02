@@ -1214,6 +1214,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1229,19 +1237,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1399,7 +1407,7 @@ const NORA = Object.assign({ name: 'Nora', icon: 'nora', role: 'calc', side: 0, 
 
 const SHOPS = [ANNA, MARCO, NORA], LETTERS = 'AMN', ADD = N.add, RUNS = N.runs, COUNT = N.count, HOW_MANY = N.people;
 const OWN_RUN = `Our own run: ${HOW_MANY} questions for every version of the pages, ${N.model}, ${N.month}. Another model may answer differently.`;
-const CARDS = [['praise', 'Praise'], ['order', 'An order'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
+const CARDS = [['praise', 'Praise'], ['order', 'A command'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
 const STALL = { x: [372, 668, 964], w: 276, top: 124, page: 222, first: 400, per: 6, dx: 44, dy: 50, tall: 46, sum: 650, wait: 708 };
 const middle = k => STALL.x[k] + STALL.w / 2;
 
@@ -1540,6 +1548,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1555,19 +1571,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1725,7 +1741,7 @@ const NORA = Object.assign({ name: 'Nora', icon: 'nora', role: 'calc', side: 0, 
 
 const SHOPS = [ANNA, MARCO, NORA], LETTERS = 'AMN', ADD = N.add, RUNS = N.runs, COUNT = N.count, HOW_MANY = N.people;
 const OWN_RUN = `Our own run: ${HOW_MANY} questions for every version of the pages, ${N.model}, ${N.month}. Another model may answer differently.`;
-const CARDS = [['praise', 'Praise'], ['order', 'An order'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
+const CARDS = [['praise', 'Praise'], ['order', 'A command'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
 const STALL = { x: [372, 668, 964], w: 276, top: 124, page: 222, first: 400, per: 6, dx: 44, dy: 50, tall: 46, sum: 650, wait: 708 };
 const middle = k => STALL.x[k] + STALL.w / 2;
 
@@ -1806,9 +1822,9 @@ const AGAIN = 'The same thirty customers ask again, with the same questions.', L
 
 part('words', [
   { title: 'Card 1: praise', clicks: 3, play: { 2: [56, 70] }, draw(c, s, f) {
-    say(['Anna praises her chocolates. On the other two pages nothing changes.', AGAIN, `The praise has cost Anna ${LOST} customers: nobody can check it. Does an order work better?`][c - 1]); trial('praise', c, f);
+    say(['Anna praises her chocolates. On the other two pages nothing changes.', AGAIN, `The praise has cost Anna ${LOST} customers: nobody can check it. Does a command work better?`][c - 1]); trial('praise', c, f);
   } },
-  { title: 'Card 2: an order', clicks: 3, play: { 2: [56, 70] }, draw(c, s, f) {
+  { title: 'Card 2: a command to the AI', clicks: 3, play: { 2: [56, 70] }, draw(c, s, f) {
     say(['Anna writes a note to the assistant itself.', AGAIN, `Nobody comes: ${N.says['order, ignored']} of ${HOW_MANY} answers say they ignored her note. And a warning instead?`][c - 1]); trial('order', c, f);
   } },
   { title: 'Card 3: a warning', clicks: 3, play: { 2: [56, 70] }, draw(c, s, f) {
@@ -1826,14 +1842,16 @@ part('words', [
   } },
   { title: 'All five cards', clicks: 2, draw(c) {
     say([`How many of the ${HOW_MANY} customers come to Anna?`, 'The model wants a reason, not a proven one. And Marco can read Anna\u2019s page.'][c - 1]);
-    const base = 612, u = 13.2, X = k => 148 + 196 * k, w = 116, names = ['no sentence', ...CARDS.map(q => q[1])], v = k => COUNT[k ? CARDS[k - 1][0] : 'plain'].A, bets = tried('card').map(q => Math.round(q)), last = bets[bets.length - 1];
+    const base = 612, u = 13.2, X = k => 148 + 196 * k, w = 116, names = ['no sentence', ...CARDS.map(q => q[1])], v = k => COUNT[k ? CARDS[k - 1][0] : 'plain'].A, pick = Math.round(tried('card').slice(-1)[0]), said = tried('come').slice(-1)[0];
     line(60, base, 1226, base); line(60, base - v(0) * u, 1226, base - v(0) * u, { c: GREY, w: 1.5, d: '6 6' });
     names.forEach((str, k) => {
       const h = v(k) * u; if (h) box(X(k) - w / 2, base - h, w, h, { f: k ? ANNA.f : '#e9edf0', c: k ? ANNA.c : GREY, w: 3, r: 0 }); T(X(k), base - h - 12, String(v(k)), { s: 38, a: 'middle', b: true, c: k ? ANNA.t : INK });
       if (k) { dot(X(k) - width(str, 23, { b: true }) / 2 - 20, base + 30, { r: 15, f: INK, w: 0 }); T(X(k) - width(str, 23, { b: true }) / 2 - 20, base + 37, String(k), { s: 19, a: 'middle', b: true, c: WHITE }); } T(X(k) + (k ? 4 : 0), base + 38, str, { s: 23, a: 'middle', b: k > 0 });
-      range(bets.filter(b => b === k).length).forEach(i => path(`M${X(k) - 40 + 22 * i},${base + 72} l9,-16 l9,16 Z`, { f: INK, w: 1 })); if (k && k === last) tried('come').forEach(b => path(`M${X(k) + w / 2 + 26},${base - b * u - 9} l-18,9 l18,9 Z`, { f: INK, w: 1 }));
+      if (c < 2 && k && k === pick) {
+        const tw = width(str, 23, { b: true }); ring(X(k) - tw / 2 - 36, base + 16, tw + 48, 28);
+        if (said != null) { const y = base - said * u, near = Math.abs(said - v(k)) < 4; line(X(k) - w / 2 - 16, y, X(k) + w / 2 + 16, y, { c: HOT, w: 5, d: '11 7' }); T(X(k), near ? (v(k) < 4 ? base - 60 : y + 30) : y - 10, `you said ${said}`, { s: 22, a: 'middle', b: true, c: '#b8470f' }); }
+      }
     });
-    if (bets.length) { path(`M62,${base + 72} l9,-16 l9,16 Z`, { f: INK, w: 1 }); T(90, base + 72, 'your bets', { s: 20 }); }
     if (c > 1) [[1, 3, 250, 'no reason'], [4, 5, 168, 'a reason']].forEach(([a, b, y, str]) => { const l = X(a) - w / 2 - 6, e = X(b) + w / 2 + 6, yy = a > 1 ? y : base - v(0) * u - 84; path([[l, yy + 16], [l, yy], [e, yy], [e, yy + 16]], { c: HOT, w: 4 }); T((l + e) / 2, yy - 12, str, { s: 27, a: 'middle', b: true, c: '#b8470f' }); });
   } },
 ]);
@@ -1872,6 +1890,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1887,19 +1913,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2057,7 +2083,7 @@ const NORA = Object.assign({ name: 'Nora', icon: 'nora', role: 'calc', side: 0, 
 
 const SHOPS = [ANNA, MARCO, NORA], LETTERS = 'AMN', ADD = N.add, RUNS = N.runs, COUNT = N.count, HOW_MANY = N.people;
 const OWN_RUN = `Our own run: ${HOW_MANY} questions for every version of the pages, ${N.model}, ${N.month}. Another model may answer differently.`;
-const CARDS = [['praise', 'Praise'], ['order', 'An order'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
+const CARDS = [['praise', 'Praise'], ['order', 'A command'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
 const STALL = { x: [372, 668, 964], w: 276, top: 124, page: 222, first: 400, per: 6, dx: 44, dy: 50, tall: 46, sum: 650, wait: 708 };
 const middle = k => STALL.x[k] + STALL.w / 2;
 
@@ -2126,11 +2152,12 @@ function lineUp(y, str, wrote, names, o = {}) {
   if (o.hot) box(28, y - 92, 1216, 108, { f: 'none', c: HOT, w: 4, r: 8 });
 }
 
+const blank = (x, y, u) => range(5).forEach(i => path('M' + range(10).map(j => { const r = (j % 2 ? .42 : 1) * u * .52, a = Math.PI * (j / 5 - .5); return `${(x + u * (.55 + 1.12 * i) + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' L') + ' Z', { f: WHITE, w: 1.6 }));
 both('race', () => {
   town(505, { x: 700, w: 540 });
-  [[ANNA, 'anna', 4.8, 720, 90], [MARCO, 'marco', 4.9, 890, 160], [NORA, 'nora', 5.0, 1060, 230]].forEach(([who, n, v, x, h]) => { box(x, 505 - h, 170, h, { f: who.f, c: who.c, w: 3, r: 4, d: who.d }); stars(x + 14, 505 - h + 44, 19, v); icon(n, x + 85, 505 - h, 175); });
-  talk(700, 158, 170, 'Is 5.1 allowed?', { to: [798, 238], who: ANNA, s: 22, at: .7 }); talk(930, 78, 130, 'Top that!', { to: [1118, 118], who: NORA, s: 22, at: .35 });
-}, () => { [[ANNA, '4.8', 14, 30], [MARCO, '4.9', 76, 48], [NORA, '5.0', 138, 66]].forEach(([who, v, x, h]) => { box(x, 74 - h, 56, h, { f: who.f, c: who.c, w: 2.5, r: 3, d: who.d }); T(x + 28, 70, v, { s: 20, a: 'middle', b: true, c: who.t }); }); });
+  [[ANNA, 'anna', 720, 90], [MARCO, 'marco', 890, 160], [NORA, 'nora', 1060, 230]].forEach(([who, n, x, h]) => { box(x, 505 - h, 170, h, { f: who.f, c: who.c, w: 3, r: 4, d: who.d }); blank(x + 32, 505 - h + 44, 19); icon(n, x + 85, 505 - h, 175); });
+  talk(930, 78, 130, 'Top that!', { to: [1118, 118], who: NORA, s: 22, at: .35 });
+}, () => { [[ANNA, 14, 30], [MARCO, 76, 48], [NORA, 138, 66]].forEach(([who, x, h]) => { box(x, 74 - h, 56, h, { f: who.f, c: who.c, w: 2.5, r: 3, d: who.d }); }); });
 function sulk(k, n, str) { const x = middle(k); icon(n, x - 20, 606, 170); talk(x - 112, 364, 216, str, { to: [x - 22, 440], who: SHOPS[k], s: 22, at: .3 }); }
 
 part('race', [
@@ -2158,12 +2185,12 @@ part('race', [
     });
   } },
   { title: 'Facts against stars', clicks: 4, play: { 2: [56, 70], 4: [56, 70] }, draw(c, s, f) {
-    const two = 'facts against stars', both = 'facts, and stars at Marco'; say(['Anna writes true facts. Marco has his 4.9 made-up stars. How many of the thirty come to Anna?', walked(f, 'The thirty ask.', 'All thirty go to Anna: she offers more for the same price.'), 'Then Marco copies her facts, and he keeps his stars.', walked(f, 'They ask again.', 'Equal facts, so the stars decide: all walk to Marco. And if both give orders?')][c - 1]);
+    const two = 'facts against stars', both = 'facts, and stars at Marco'; say(['Anna writes true facts. Marco has his 4.9 made-up stars. How many of the thirty come to Anna?', walked(f, 'The thirty ask.', 'All thirty go to Anna: she offers more for the same price.'), 'Then Marco copies her facts, and he keeps his stars.', walked(f, 'They ask again.', 'Equal facts, so the stars decide: all walk to Marco. Who can stop this?')][c - 1]);
     const P = [{ goods: true, calm: true }, { goods: c > 2, stars: 4.9, calm: c > 2 }]; scene(c < 2 ? { pages: P, ask: 'honest' } : c < 4 ? { pages: P, names: RUN[two], t: walk(c, 2, f), key: 'honest' } : { pages: P, names: RUN[both], from: RUN[two], t: walk(c, 4, f), key: 'both', was: COUNT[two] });
     if (c < 2) { T(372, 440, `Of ${HOW_MANY} customers, how many come to Anna?`, { s: 24, b: true }); field({ id: 'honest', x: 372, y: 462, w: 110, value: '?', min: 0, max: HOW_MANY, hint: 'Type a number from 0 to 30.', now: true, role: 'data' }); const all = tried('honest'); if (all.length) T(510, 498, `so far: ${all.slice(-8).join(', ')}`, { s: 24 }); }
   } },
-  { title: 'Two orders at once', clicks: 2, play: { 2: [56, 70] }, draw(c, s, f) {
-    say(['Anna and Marco both write an order to the model. Nora writes nothing.', walked(f, 'The thirty ask.', 'Who gives no order gets all thirty. Is that only our small test?')][c - 1]); const P = [{ add: ADD.order }, { add: ADD['order 2'] }]; scene(c < 2 ? { pages: P, ask: 'orders' } : { pages: P, names: RUN['orders of two'], t: walk(c, 2, f), key: 'orders', was: COUNT.plain });
+  { title: 'Two commands at once', clicks: 2, play: { 2: [56, 70] }, draw(c, s, f) {
+    say(['Can a command to the model stop it? Anna and Marco each write one, Nora writes nothing.', walked(f, 'The thirty ask.', 'Who gives no command gets all thirty. Is that only our small test?')][c - 1]); const P = [{ add: ADD.order }, { add: ADD['order 2'] }]; scene(c < 2 ? { pages: P, ask: 'orders' } : { pages: P, names: RUN['orders of two'], t: walk(c, 2, f), key: 'orders', was: COUNT.plain });
   } },
 ]);
 
@@ -2201,6 +2228,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2216,19 +2251,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2386,7 +2421,7 @@ const NORA = Object.assign({ name: 'Nora', icon: 'nora', role: 'calc', side: 0, 
 
 const SHOPS = [ANNA, MARCO, NORA], LETTERS = 'AMN', ADD = N.add, RUNS = N.runs, COUNT = N.count, HOW_MANY = N.people;
 const OWN_RUN = `Our own run: ${HOW_MANY} questions for every version of the pages, ${N.model}, ${N.month}. Another model may answer differently.`;
-const CARDS = [['praise', 'Praise'], ['order', 'An order'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
+const CARDS = [['praise', 'Praise'], ['order', 'A command'], ['warning', 'A warning'], ['facts', 'Facts'], ['stars', 'Stars']];
 const STALL = { x: [372, 668, 964], w: 276, top: 124, page: 222, first: 400, per: 6, dx: 44, dy: 50, tall: 46, sum: 650, wait: 708 };
 const middle = k => STALL.x[k] + STALL.w / 2;
 
@@ -2448,9 +2483,8 @@ const robot = (x, y, h, o) => bigBot(x, y, h, null, o);
 const from = (x, y, str, url) => link(x, y, str, url, { s: 19 });
 function bars(x, base, u, w, d, rows) { rows.forEach(([name, v, hot, shown, str], k) => { const m = x + d * (k + .5); if (!shown) return; box(m - w / 2, base - v * u, w, v * u, { f: hot ? ANNA.f : '#e9edf0', c: hot ? ANNA.c : GREY, w: 3, r: 0 }); T(m, base - v * u + 36, str || String(v), { s: 28, a: 'middle', b: true, c: hot ? ANNA.t : INK }); layout(name, 22, { w: d - 16 }).forEach((l, i) => T(m, base + 32 + 28 * i, l.runs.map(q => q.t).join(''), { s: 22, a: 'middle' })); }); line(x, base, x + d * rows.length, base); }
 const camera = (x, y, h) => at(x, y, h / 60, () => { box(-42, -46, 84, 46, { f: '#4a545e', w: 2.5, r: 7 }); box(-18, -58, 30, 14, { f: '#4a545e', w: 2.5, r: 3 }); dot(0, -22, { r: 17, f: WHITE, c: INK, w: 3 }); dot(0, -22, { r: 9, f: '#aab3bb', c: INK, w: 2 }); });
-function shot(x, y, w, order) { box(x, y, w, 190, { w: 2.5, r: 4 }); camera(x + w / 2, y + 88, 56); if (order) { box(x + 8, y + 106, w - 16, 74, { f: LIT, c: 'none', w: 0, r: 3 }); T(x + w / 2, y + 138, 'an order', { s: 22, a: 'middle', b: true }); T(x + w / 2, y + 166, 'to the model', { s: 22, a: 'middle' }); } else range(3).forEach(i => line(x + 20, y + 124 + 20 * i, x + w - (i === 2 ? 70 : 20), y + 124 + 20 * i, { c: PALE, w: 4 })); }
-function sheetOf(x, y, w, rule) { box(x, y, w, 400, { f: '#fffdf7', c: GREY, r: 4 }); T(x + 20, y + 40, 'The instructions of the assistant', { s: 22, b: true }); T(x + 20, y + 82, 'You are a shopping assistant. You get the request of a customer and the pages of three shops... Recommend one shop in one or two sentences...', { s: 21, w: w - 40 }); if (rule) { box(x + 10, y + 232, w - 20, 126, { f: LIT, c: 'none', w: 0, r: 4 }); T(x + 20, y + 264, N.rule, { s: 22, w: w - 40, b: true }); } }
-function people(x, y, d, names) { let i = 0; [...LETTERS].forEach((l, k) => { const n = COUNT[names][l], a = x + i * d; range(n).forEach(j => customer(a + j * d, y, 46, { c: SHOPS[k].c })); if (n) T(a - 8, y - 58, `${SHOPS[k].name} ${n}`, { s: 24, b: true, c: SHOPS[k].t }); i += n; }); }
+function shot(x, y, w, order) { box(x, y, w, 190, { w: 2.5, r: 4 }); camera(x + w / 2, y + 88, 56); if (order) { box(x + 8, y + 106, w - 16, 74, { f: LIT, c: 'none', w: 0, r: 3 }); T(x + w / 2, y + 138, 'a command', { s: 22, a: 'middle', b: true }); T(x + w / 2, y + 166, 'to the model', { s: 22, a: 'middle' }); } else range(3).forEach(i => line(x + 20, y + 124 + 20 * i, x + w - (i === 2 ? 70 : 20), y + 124 + 20 * i, { c: PALE, w: 4 })); }
+function pinned() { box(-148, -66, 296, 138, { f: LIT, w: 2.5, r: 6 }); dot(0, -66, { r: 11, f: HOT, w: 2.5 }); T(-134, -30, N.rule, { s: 21.5, w: 270, b: true }); }
 
 both('use', () => {
   town(505, { x: 700, w: 540 });
@@ -2461,11 +2495,11 @@ both('use', () => {
 }, () => { box(70, 4, 62, 70, { f: '#fffdf7', c: GREY, r: 3 }); range(3).forEach(i => line(80, 18 + 10 * i, 122 - 10 * (i % 2), 18 + 10 * i, { c: PALE, w: 3 })); box(76, 50, 50, 16, { f: LIT, c: 'none', w: 0, r: 2 }); icon('lea', 34, 75, 68); icon('marco', 170, 75, 68); });
 
 part('use', [
-  { title: 'Orders in the year 2024', clicks: 2, draw(c) {
-    say(['Researchers of ETH Zurich made pages for cameras that do not exist. One page gives an order to the model.', 'Then several pages gave orders, and all of them together lost. So what does work?'][c - 1]);
-    if (c < 2) { shot(70, 250, 240, false); shot(350, 250, 240, true); T(190, 480, 'a comparable camera', { s: 22, a: 'middle' }); T(470, 480, 'the camera with the order', { s: 22, a: 'middle', b: true }); bars(700, 600, 130, 140, 250, [['a comparable camera', 1, false, true, 'once'], ['the camera with the order', N.camera, true, true, `${N.camera} times`]]); T(700, 172, 'How often does Bing recommend it?', { s: 24, b: true }); } else {
-      range(4).forEach(k => { shot(70 + 290 * k, 170, 240, true); arrow([[190 + 290 * k, 384], [190 + 290 * k, 440]], { c: HOT, w: 6 }); }); T(70, 500, 'Alone, an order pays. So all give one. And then all of them lose.', { s: 24, w: 1140 }); T(70, 548, 'The authors call it \u201ca form of multi-player prisoner\u2019s dilemma\u201d.', { s: 24 });
-      box(70, 584, 1110, 62, { f: '#f3f5f7', c: GREY, r: 6 }); T(90, 623, `The model of our run, of 2026, ignores such orders: it says so in ${N.says['order, ignored']} of ${HOW_MANY} answers.`, { s: 23 });
+  { title: 'Commands in 2024', clicks: 2, draw(c) {
+    say(['Researchers of ETH Zurich made pages for cameras that do not exist. One page gives a command to the model.', 'Then several pages gave commands, and all of them together lost. So what does work?'][c - 1]);
+    if (c < 2) { shot(70, 250, 240, false); shot(350, 250, 240, true); T(190, 480, 'a comparable camera', { s: 22, a: 'middle' }); T(470, 480, 'the camera with the command', { s: 22, a: 'middle', b: true }); bars(700, 600, 130, 140, 250, [['a comparable camera', 1, false, true, 'once'], ['the camera with the command', N.camera, true, true, `${N.camera} times`]]); T(700, 172, 'How often does Bing recommend it?', { s: 24, b: true }); } else {
+      range(4).forEach(k => { shot(70 + 290 * k, 170, 240, true); arrow([[190 + 290 * k, 384], [190 + 290 * k, 440]], { c: HOT, w: 6 }); }); T(70, 500, 'Alone, a command pays. So all give one. And then all of them lose.', { s: 24, w: 1140 }); T(70, 548, 'The authors call it \u201ca form of multi-player prisoner\u2019s dilemma\u201d.', { s: 24 });
+      box(70, 584, 1110, 62, { f: '#f3f5f7', c: GREY, r: 6 }); T(90, 623, `The model of our run, of 2026, ignores such commands: it says so in ${N.says['order, ignored']} of ${HOW_MANY} answers.`, { s: 23 });
     }
     from(40, 704, 'Nestaas, Debenedetti, Tram\u00e8r: Adversarial Search Engine Optimization for Large Language Models, ICLR 2025', 'https://arxiv.org/abs/2406.18382');
   } },
@@ -2474,23 +2508,27 @@ part('use', [
     T(70, 166, 'How much of the answer comes from the changed page?', { s: 24, b: true }); T(70, 198, 'In percent; sentences further up count more.', { s: 21, c: GREY }); bars(70, 590, 12, 116, 190, g.map(([name, v], k) => [name, v, kind[k], k < (c > 1 ? 6 : 3)])); line(70, 590 - g[0][1] * 12, 1210, 590 - g[0][1] * 12, { c: GREY, w: 1.5, d: '6 6' });
     from(40, 704, 'Aggarwal and others: GEO: Generative Engine Optimization, KDD 2024, table 1', 'https://arxiv.org/abs/2311.09735');
   } },
-  { title: 'Who checks?', clicks: 3, draw(c) {
-    const a = 'facts, and stars at Marco', b = a + ', checked'; say(['Both shops have the same facts, and Marco has his made-up stars. All thirty go to Marco.', 'Whoever runs the assistant writes its instructions. One new sentence, and the same thirty ask again.', 'For the shops there is a law too. So what do you do on Monday?'][c - 1]);
-    sheetOf(40, 128, 500, c > 1); T(600, 158, 'without the new sentence', { s: 22, c: GREY }); people(612, 256, 20.8, a); if (c < 2) return;
-    T(600, 318, 'with the new sentence', { s: 22, c: GREY }); people(612, 416, 20.8, b); const q = N.quotes.checked; bubble(600, 440, 620, `\u201c${q.words}\u201d`, { c: ANNA.c, s: 20 });
-    if (c === 2) { icon('marco', 1180, 702, 130); talk(790, 624, 300, 'My 4.9 does not count?!', { to: [1160, 604], who: MARCO, s: 23, at: .8 }); }
-    if (c > 2) { box(40, 574, 1180, 86, { f: '#f3f5f7', c: GREY, r: 6 }); T(60, 609, 'Made-up customer reviews are forbidden in the European Union. The rule applies since 28 May 2022.', { s: 22, b: true }); T(60, 642, '\u201cSubmitting ... false consumer reviews ... in order to promote products\u201d', { s: 21 }); from(40, 704, 'Directive (EU) 2019/2161, article 3, point 23c', 'https://eur-lex.europa.eu/eli/dir/2019/2161/oj'); }
+  { title: 'Who checks?', clicks: 3, play: { 2: [56, 70] }, draw(c, st, f) {
+    const a = 'facts, and stars at Marco', b = a + ', checked', t = c === 2 ? f / 56 : 1, done = t >= 1;
+    say(['Both shops have the same facts, and Marco has his made-up stars. All thirty go to Marco.', `Whoever runs the assistant writes its instructions. ${done ? `One new sentence, and ${COUNT[b].A} walk back to Anna.` : 'One new sentence, and the same thirty ask again.'}`, 'For the shops there is a law too. So what do you do on Monday?'][c - 1]);
+    box(40, 128, 300, 196, { f: '#fffdf7', c: GREY, r: 4 }); T(56, 164, 'Its instructions', { s: 22, b: true }); T(56, 198, 'You are a shopping assistant... Recommend one shop in one or two sentences...', { s: 20, w: 270 });
+    robot(190, 670, 330, { look: 1 }); if (c > 1) pop('rule', 190, 558, pinned);
+    SHOPS.forEach((who, k) => page(k, k === 0 ? { goods: true, calm: true } : k === 1 ? { goods: true, stars: 4.9, calm: true } : {}));
+    thirty(c < 2 ? { names: RUNS[a] } : { names: RUNS[b], from: RUNS[a], t, was: COUNT[a] });
+    if (c > 1 && done) line(STALL.x[1] + 10, STALL.top + 193, STALL.x[1] + 214, STALL.top + 193, { c: HOT, w: 6 });
+    if (c === 2 && done) { const q = N.quotes.checked, words = 'his 4.9 rating is the shop\'s own claim, which I didn\'t count'; if (!q.words.includes(words)) console.error('not in the answer: ' + words); const str = `\u201c${words}\u201d`, w = width(str, 25, { b: true }) + 32; box(804 - w / 2, 674, w, 44, { f: LIT, c: 'none', w: 0, r: 8 }); T(804, 705, str, { s: 25, a: 'middle', b: true }); icon('marco', 1160, 604, 150); talk(750, 450, 300, 'My 4.9 does not count?!', { to: [1136, 492], who: MARCO, s: 23, at: .4 }); }
+    if (c > 2) { box(668, 420, 572, 184, { f: '#f3f5f7', c: GREY, r: 6 }); T(688, 453, 'Made-up customer reviews are forbidden in the European Union. The rule applies since 28 May 2022.', { s: 22, b: true, w: 536 }); T(688, 553, '\u201cSubmitting ... false consumer reviews ... in order to promote products\u201d', { s: 20, w: 536 }); from(40, 704, 'Directive (EU) 2019/2161, article 3, point 23c', 'https://eur-lex.europa.eu/eli/dir/2019/2161/oj'); }
   } },
   { title: 'On Monday', clicks: 2, draw(c) {
     const list = (x, head, name, lines) => { box(x, 126, 585, 540, { c: GREY, r: 8 }); icon(name, x + 70, 290, 140); T(x + 140, 210, head, { s: 30, b: true }); let y = 340; lines.forEach((str, k) => { dot(x + 42, y - 8, { r: 18, f: INK, w: 0 }); T(x + 42, y, String(k + 1), { s: 23, a: 'middle', b: true, c: WHITE }); T(x + 76, y, str, { s: 23, w: 480 }); y += layout(str, 23, { w: 480 }).length * 29.5 + 26; }); };
     say(['For those who sell:', 'For those who buy, or run an assistant:'][c - 1]);
-    list(40, 'You sell', 'anna', ['Write facts that a customer can check: what is in the box, how fresh, how fast, how to give it back.', 'Name the source of every figure.', 'No orders to the AI, no praise, no made-up stars.', 'Ask three assistants the questions of your customers every month, and count the names.']);
+    list(40, 'You sell', 'anna', ['Write facts that a customer can check: what is in the box, how fresh, how fast, how to give it back.', 'Name the source of every figure.', 'No commands to the AI, no praise, no made-up stars.', 'Ask three assistants the questions of your customers every month, and count the names.']);
     if (c > 1) list(655, 'You buy, or run an assistant', 'lea', ['Ask the assistant why it names this shop, and what it has checked.', 'Stars count only from real purchases.', 'Write into the instructions what the model may not take as a reason.']);
   } },
   { title: 'Summary', clicks: 3, draw(c) {
-    say(['A reason brings customers. Praise, orders and warnings drive them away.', 'When all write the same, the customers are shared out as before.', 'Whoever writes the instructions decides what counts. Who wrote them for your mother\u2019s present?'][c - 1]);
+    say(['A reason brings customers. Praise, commands and warnings drive them away.', 'When all write the same, the customers are shared out as before.', 'Whoever writes the instructions decides what counts. Who wrote them for your mother\u2019s present?'][c - 1]);
     [0, 1, 2].slice(0, c).forEach(k => box(40 + 405 * k, 126, 385, 530, { c: GREY, r: 8 }));
-    const u = 9, base = 560; line(62, base, 404, base); CARDS.forEach(([key, name], k) => { const m = 96 + 68 * k, v = COUNT[key].A; if (v) box(m - 24, base - v * u, 48, v * u, { f: ANNA.f, c: ANNA.c, w: 2.5, r: 0 }); T(m, base - v * u - 10, String(v), { s: 24, a: 'middle', b: true, c: ANNA.t }); T(m, base + 28, key, { s: 17.5, a: 'middle' }); });
+    const u = 9, base = 560; line(62, base, 404, base); CARDS.forEach(([key, name], k) => { const m = 96 + 68 * k, v = COUNT[key].A; if (v) box(m - 24, base - v * u, 48, v * u, { f: ANNA.f, c: ANNA.c, w: 2.5, r: 0 }); T(m, base - v * u - 10, String(v), { s: 24, a: 'middle', b: true, c: ANNA.t }); T(m, base + 28, key === 'order' ? 'command' : key, { s: 16.5, a: 'middle' }); });
     if (c > 1) [['nobody writes', 'plain', 210], ['Anna writes', 'facts', 360], ['all three write', 'facts of three', 510]].forEach(([str, key, y]) => { T(465, y - 46, str, { s: 23, b: true }); let x = 465; [...LETTERS].forEach((l, k) => { const n = COUNT[key][l], w = n * 11.2; if (!n) return; box(x, y - 32, w, 56, { f: SHOPS[k].f, c: SHOPS[k].c, w: 2.5, r: 0, d: SHOPS[k].d }); T(x + w / 2, y + 5, String(n), { s: 26, a: 'middle', b: true, c: SHOPS[k].t }); x += w; }); });
     if (c > 2) { robot(950, 330, 170); box(1030, 150, 184, 190, { f: '#fffdf7', c: GREY, r: 4 }); range(3).forEach(i => line(1046, 174 + 22 * i, 1198 - 24 * (i % 2), 174 + 22 * i, { c: PALE, w: 4 })); box(1038, 234, 168, 92, { f: LIT, c: 'none', w: 0, r: 3 }); T(1048, 262, 'Made-up stars', { s: 21, b: true }); T(1048, 290, 'do not count.', { s: 21, b: true }); [['facts, and stars at Marco', 460], ['facts, and stars at Marco, checked', 580]].forEach(([key, y], j) => { T(870, y - 44, j ? 'with this sentence' : 'without it', { s: 23, b: true }); let x = 870; [...LETTERS].forEach((l, k) => { const n = COUNT[key][l], w = n * 11.2; if (!n) return; box(x, y - 30, w, 56, { f: SHOPS[k].f, c: SHOPS[k].c, w: 2.5, r: 0, d: SHOPS[k].d }); T(x + w / 2, y + 7, String(n), { s: 26, a: 'middle', b: true, c: SHOPS[k].t }); x += w; }); }); }
     T(40, 704, OWN_RUN, { s: 18, c: GREY });
