@@ -497,7 +497,7 @@ export const weekends: Weekend[] = [
             label: 'Diffusion models',
             url: viz(3, 'diffusion'),
             description:
-              'A machine that draws a new face whenever we press a button: destroy a picture with noise in 1,000 steps, train a UNet to see the noise, then go back from white noise to a face that belongs to nobody.',
+              'A machine that draws a new face whenever we press a button: destroy a picture with noise in 1,000 steps, train a UNet to see the noise, then start from white noise and create a face that belongs to nobody.',
           },
         ],
       },
