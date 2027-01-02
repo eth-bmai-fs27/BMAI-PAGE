@@ -2095,11 +2095,11 @@ part('back', [
     pic(L, 130, 176, x, { under: `@x_{${t}}` });
     T(1000, 176, 'possible origins', { s: 24, b: true }); T(1000, 232, num(S.count), { s: 50, b: true }); T(1000, 268, `of ${EVERY}`, { s: 22 }); T(1000, 302, 'at least a tenth as likely as the most likely one', { s: 16, c: GREY, w: 230 });
     T(L, 406, S.count > 15 ? 'the 15 most likely ones' : 'all of them', { s: 22, b: true }); best15.forEach((v, i) => pic(L + i % 5 * 91, 424 + Math.floor(i / 5) * 91, 80, v));
-    T(40, 706, `${num(CROWD.length)} of the ${EVERY} faces; orange: our face`, { s: 18, c: GREY });
+    T(40, 706, `${num(CROWD.length)} valid faces; orange: our face`, { s: 18, c: GREY });
   } },
   { title: 'One jump from white noise', clicks: 3, play: { 2: [AVERAGE.length, 450] }, draw(c, s, f) {
     say(['White noise can have come from every face. What does one jump give, when all of them are possible?', 'One jump has to give one answer for all of them. What fits all best is their average.', `Other white noise, the same answer: a grey blur. It is none of the ${TOY.many}, and it is always the same.`][c - 1]);
-    crowd(40, 122, 700, 560, c === 2 ? i => i < AVERAGE[f - 1] ? 1 : .3 : () => 1); T(40, 706, `${num(CROWD.length)} of the ${EVERY} faces`, { s: 18, c: GREY });
+    crowd(40, 122, 700, 560, c === 2 ? i => i < AVERAGE[f - 1] ? 1 : .3 : () => 1); T(40, 706, `${num(CROWD.length)} valid faces`, { s: 18, c: GREY });
     const a = 150, L = 790, R = 1084, jump = (y, k, v, str) => { pic(R, y, a, canvas(N.back.start[k]), { under: '@x_{1000}' }); pic(L, y, a, v, v ? {} : { d: '8 8', ask: true }); arrow([[R - 14, y + a / 2], [L + a + 14, y + a / 2]], { w: 4 }); T((L + a + R) / 2, y + a / 2 - 16, 'one jump', { s: 21, a: 'middle', b: true }); if (str) T(L + a / 2, y + a + 34, str, { s: 22, a: 'middle' }); };
     if (c < 2) { jump(136, 0, null); return; }
     const k = AVERAGE[c === 2 ? f - 1 : AVERAGE.length - 1], full = k === CROWD.length; jump(136, 0, full ? N.back.jump[0] : range(CELLS).map(j => CROWD.slice(0, k).reduce((u, q) => u + q[j], 0) / k), k === 1 ? `one ${TOY.one}` : `average of ${full ? EVERY : num(k)}`);
@@ -2116,7 +2116,7 @@ part('back', [
       pic(x, 354, 116, w.x[k]); arrow([[1174, 486], [850, 486]], { c: GREY, w: 2.5 }); T(L, 520, `@t = ${num(t)}`, { s: 28 }); T(950, 518, 'still possible:', { s: 22 }); T(1236, 522, num(w.count[k]), { s: 36, b: true, a: 'end' }); T(L, 543, 'possible: at least a tenth as likely as the most likely one', { s: 16, c: GREY });
       ends.slice(0, done).forEach((e, i) => pic(L + i * 166, 562, 104, e.map(v => v > 0 ? 1 : -1)));
     } else all20.forEach((e, i) => pic(L + i % 5 * 92, 352 + Math.floor(i / 5) * 84, 70, e));
-    if (done) T(L, 694, 'each pixel rounded to ink or paper', { s: 16, c: GREY }); T(40, 706, `${num(CROWD.length)} of the ${EVERY} faces${found.length ? '; orange: here a run has ended' : ''}`, { s: 18, c: GREY });
+    if (done) T(L, 694, 'each pixel rounded to ink or paper', { s: 16, c: GREY }); T(40, 706, `${num(CROWD.length)} valid faces${found.length ? '; orange: here a run has ended' : ''}`, { s: 18, c: GREY });
   } },
   { title: 'Which way creates something new?', clicks: 4, draw(c) {
     const B = N.back, P = B.plain, one = canvas(B.start[0]), a = 120, n = P.without.length, ends = B.walks.map(w => w.x[STOPS.length - 1].map(v => v > 0 ? 1 : -1));
