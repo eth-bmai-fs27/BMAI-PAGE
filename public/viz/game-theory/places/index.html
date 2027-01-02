@@ -1499,8 +1499,9 @@ scene_('ask', () => { town(488, { x: 700, w: 540 }); front(0, 1080, 488, 330); t
   () => { front(0, 140, 74, 72); trainee(0, 66, 74, 68, { hand: true }); });
 scene_('who', () => { town(488, { x: 700, w: 540 }); houses(760, 140, 250, 130); four.forEach(d => icon('envelope', 760 + 140 * d, 340 + 14 * (d % 2), 46)); who4(760, 140, 500, 140, [{ hand: true }, {}, { hand: true }, {}]); },
   () => { houses(30, 49, 40, 38); four.forEach(d => icon('envelope', 30 + 49 * d, 74, 24)); });
-scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1120, 300], s: 24 }); },
-  () => { front(2, 172, 74, 64); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
+const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
+scene_('use', () => { town(488, { x: 700, w: 540 }); hospital(1162, 488, 250); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1098, 264], s: 24 }); },
+  () => { group({ transform: 'translate(168,74) scale(.26)' }, () => hospital(0, 0, 250)); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
 
 const FIRST = N.first, ALONE = FIRST.left, [WHO, WHERE] = FIRST.pairs[0];
 const ROOM = () => TYPED.room || (TYPED.room = [null, null, null, null]), whole_ = () => ROOM().every(d => d != null);
@@ -1874,8 +1875,9 @@ scene_('ask', () => { town(488, { x: 700, w: 540 }); front(0, 1080, 488, 330); t
   () => { front(0, 140, 74, 72); trainee(0, 66, 74, 68, { hand: true }); });
 scene_('who', () => { town(488, { x: 700, w: 540 }); houses(760, 140, 250, 130); four.forEach(d => icon('envelope', 760 + 140 * d, 340 + 14 * (d % 2), 46)); who4(760, 140, 500, 140, [{ hand: true }, {}, { hand: true }, {}]); },
   () => { houses(30, 49, 40, 38); four.forEach(d => icon('envelope', 30 + 49 * d, 74, 24)); });
-scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1120, 300], s: 24 }); },
-  () => { front(2, 172, 74, 64); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
+const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
+scene_('use', () => { town(488, { x: 700, w: 540 }); hospital(1162, 488, 250); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1098, 264], s: 24 }); },
+  () => { group({ transform: 'translate(168,74) scale(.26)' }, () => hospital(0, 0, 250)); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
 
 const LOG = N.ask.log, PLAN = N.ask.plan, STAND = k => acts(LOG, k).there + acts(LOG, k).look, FULL = k => lengthOf(acts(LOG, k));
 const playing = films => Object.fromEntries(Object.entries(films).map(([c, [k, what]]) => [c, [what === 'ask' ? STAND(k) : what === 'no' ? FULL(k) - STAND(k) : FULL(k), 75]]));
@@ -2275,8 +2277,9 @@ scene_('ask', () => { town(488, { x: 700, w: 540 }); front(0, 1080, 488, 330); t
   () => { front(0, 140, 74, 72); trainee(0, 66, 74, 68, { hand: true }); });
 scene_('who', () => { town(488, { x: 700, w: 540 }); houses(760, 140, 250, 130); four.forEach(d => icon('envelope', 760 + 140 * d, 340 + 14 * (d % 2), 46)); who4(760, 140, 500, 140, [{ hand: true }, {}, { hand: true }, {}]); },
   () => { houses(30, 49, 40, 38); four.forEach(d => icon('envelope', 30 + 49 * d, 74, 24)); });
-scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1120, 300], s: 24 }); },
-  () => { front(2, 172, 74, 64); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
+const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
+scene_('use', () => { town(488, { x: 700, w: 540 }); hospital(1162, 488, 250); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1098, 264], s: 24 }); },
+  () => { group({ transform: 'translate(168,74) scale(.26)' }, () => hospital(0, 0, 250)); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
 
 const ASK = N.ask, TURN = N.turn, OFFERS = TURN.log, RULE2 = ['Who is free asks the next one on the list.', 'The trainee keeps the best one so far, **for now**.', 'The other one is free again.'], BY = ['The trainees ask', 'The departments ask'];
 const letter = (d, x, y, o = {}) => { icon('envelope', x, y + 20, 40, { op: o.op }); plate(d, x, y + 2, 22); };
@@ -2664,14 +2667,14 @@ scene_('ask', () => { town(488, { x: 700, w: 540 }); front(0, 1080, 488, 330); t
   () => { front(0, 140, 74, 72); trainee(0, 66, 74, 68, { hand: true }); });
 scene_('who', () => { town(488, { x: 700, w: 540 }); houses(760, 140, 250, 130); four.forEach(d => icon('envelope', 760 + 140 * d, 340 + 14 * (d % 2), 46)); who4(760, 140, 500, 140, [{ hand: true }, {}, { hand: true }, {}]); },
   () => { houses(30, 49, 40, 38); four.forEach(d => icon('envelope', 30 + 49 * d, 74, 24)); });
-scene_('use', () => { town(488, { x: 700, w: 540 }); front(2, 1150, 488, 200); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1120, 300], s: 24 }); },
-  () => { front(2, 172, 74, 64); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
+const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
+scene_('use', () => { town(488, { x: 700, w: 540 }); hospital(1162, 488, 250); range(5).forEach(k => person(735 + 78 * k, 488, 170, { who: [1, 3, 6, 8, 2][k], wear: ['suit', 'dress', 'apron', 'shirt', 'dress'][k], arm: 'hold' })); note(760, 120, 300, 'Sign today! You graduate in two years.', { to: [1098, 264], s: 24 }); },
+  () => { group({ transform: 'translate(168,74) scale(.26)' }, () => hospital(0, 0, 250)); range(3).forEach(k => person(30 + 40 * k, 74, 66, { who: [1, 3, 6][k] })); });
 
 const NRMP = 'https://www.nrmp.org/wp-content/uploads/2026/05/Main_Match_Results_and_Data-2026.pdf', AER99 = 'https://doi.org/10.1257/aer.89.4.748', NOBEL = 'https://www.nobelprize.org/prizes/economic-sciences/2012/summary/', AER05 = 'https://doi.org/10.1257/000282805774670167', FIRM = 'https://doi.org/10.1287/mnsc.2023.01373';
 const M = N.match, Y = N.york, F = N.firm, UNIT = 500, count_ = v => Math.round(v / UNIT), SORTS = [['chance', 'by chance'], ['rule', 'the rule'], ['forecast', 'the highest forecast']];
 const block = (x, y, n, o) => range(n).forEach(i => person(x + o.dx * (i % o.cols), y + o.dy * Math.floor(i / o.cols), o.h, { c: i < (o.hot || 0) ? HOT : '#8d99a3' }));
 const child = (x, y, c) => { const f = c === HOT ? HOT : '#4a6f9c'; dot(x, y - 28, { r: 7, f, w: 0 }); path(`M${x - 11},${y}V${y - 12}q0,-8 11,-8q11,0 11,8V${y}Z`, { f, c: 'none', w: 0 }); };
-const hospital = (x, y, h) => { const w = h * .62; box(x - w / 2, y - h, w, h, { f: WHITE, c: INK, w: 3, r: 4 }); box(x - 9, y - h + 16, 18, 52, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); box(x - 26, y - h + 33, 52, 18, { f: '#1c6bb0', c: 'none', w: 0, r: 2 }); [0, 1].forEach(i => [-1, 0, 1].forEach(j => box(x + j * w * .28 - 13, y - h + 90 + 40 * i, 26, 24, { f: '#BFD8F8', c: INK, w: 1.5, r: 2 }))); box(x - 18, y - 46, 36, 46, { f: '#8A5230', c: INK, w: 2, r: 2 }); };
 function lanes(o = {}) {
   const y0 = 236, dy = 118, X = v => 280 + (v - 0) * 2.6, P = v => 800 + v * 4.1; T(280, 156, 'Value for the firm, by its own forecast', { s: 23, b: true }); T(280, 184, 'chance = 100', { s: 19, c: GREY });
   if (o.wishes) { T(800, 156, 'Place on the own list, out of 100', { s: 23, b: true }); T(800, 184, 'the favourite', { s: 19, c: GREY }); T(1210, 184, 'the last one', { s: 19, c: GREY, a: 'end' }); }
