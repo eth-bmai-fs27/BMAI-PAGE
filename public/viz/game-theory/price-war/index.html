@@ -1447,11 +1447,12 @@ part('stands', [
     square({ anna: { price: p, old: START, n: c < 3 ? n : n + go }, marco: { price: START, n: c < 2 ? n : m } });
     if (c === 2) range(go).forEach(k => stroll(place(MARCO, m + k), place(ANNA, n + k), f / 24 - k * .25, SQUARE.tall, f < 30 ? {} : { box: ANNA }));
     if (c > 2) { const t = c > 3 ? 1 : f / 22, q = place(ANNA, n + go); stroll(DOOR, q, t, SQUARE.tall, t < 1 ? {} : { box: ANNA }); if (c === 3 && t >= 1) note(40, 530, 300, `\u201c${START} francs was too much for me.\u201d`, { to: [q[0], q[1] + 3], s: 22 }); }
-    [[ANNA, p, a], [MARCO, START, m]].forEach(([who, price, k]) => account(who, price, c > 3 ? k : 0, { old: was, t: c > 4 ? 1 : f / 14, day: c > 3 || null }));
+    if (c < 5) [[ANNA, p, a], [MARCO, START, m]].forEach(([who, price, k]) => account(who, price, c > 3 ? k : 0, { old: was, t: f / 14, day: c > 3 || null }));
     if (c === 4) talk(930, 500, 290, 'My regulars! Not even a goodbye.', { to: [1147, 438], who: MARCO });
     if (c > 4) {   // the rule as one picture between the two boxes
-      T(640, 150, '1 franc less on the board:', { s: 24, a: 'middle' }); range(more).forEach(k => customer(584 + 56 * k, 306, 124, { c: k < go ? MARCO.c : GREY, box: ANNA }));
-      T(640, 350, `${more} more customers`, { s: 30, a: 'middle', b: true }); T(640, 382, `${go} of them were Marco\u2019s`, { s: 24, a: 'middle', c: MARCO.t });
+      T(640, 170, '1 franc less on the board', { s: 36, a: 'middle', b: true }); range(more).forEach(k => customer(530 + 110 * k, 480, 250, { c: k < go ? MARCO.c : GREY, box: ANNA }));
+      arrow([[800, 520], [480, 520]], { c: ANNA.c, w: 8 });
+      T(640, 590, `${more} more customers for Anna`, { s: 34, a: 'middle', b: true, c: ANNA.t }); T(640, 636, `${go} of them were Marco\u2019s`, { s: 28, a: 'middle', c: MARCO.t });
     }
   } },
   { title: 'Which price do you write?', clicks: 2, draw(c) {
@@ -2053,6 +2054,7 @@ part('trap', [
     const o = c < 4 ? 1 : c - 2, V = TWO.table, P = TWO.prices, A = (i, j) => o > 1 && i === 1 && (j === 0 || o > 2), M = (i, j) => o > 3 && j === 1;
     say([`Now there are only two prices, ${P[0]} and ${P[1]}. Tonight both write, and nobody sees the other board.`, 'Each cell is one evening. It holds both profits: Anna\u2019s below, Marco\u2019s above.', 'Who plays, what each can choose, what each gets: that is a **game**.', `Anna thinks: what if Marco writes ${P[0]}? She frames her **best reply**.`, `And what if he writes ${P[1]}? Both times, ${P[1]} is better for her.`, `Marco thinks the same. So both write ${P[1]}, although ${P[0]} and ${P[0]} would be better for both.`][c - 1]);
     const t = small({ rows: P, cols: P, value: (i, j) => V[i][j], left: 'Anna writes', head: 'Marco writes', anna: A, marco: M, lit: (i, j) => o > 3 && i === 1 && j === 1, pale: (i, j) => (c === 2 && (i !== 0 || j !== 1)) || (o === 2 && j !== 0) || (o === 3 && j !== 1) });
+    if (o === 2 || o === 3) { const [a, from] = t.at(0, o - 2, ANNA), to = t.at(1, o - 2, ANNA)[1]; arrow([[a, from + 22], [a, to - 46]], { c: ANNA.c, w: 6 }); }
     if (c === 2) {   // one cell, read aloud
       [[MARCO, "Marco\u2019s profit", 262], [ANNA, "Anna\u2019s profit", 372]].forEach(([who, str, y]) => { const [a, b] = t.at(0, 1, who); T(760, y + 10, `${str}: ${V[0][1][who.side < 0 ? 0 : 1]} francs`, { s: 28, b: true, c: who.t }); arrow([[748, y], [a + 36, b]], { c: who.c, w: 4, d: who.d }); });
       T(760, 470, `Anna wrote ${P[0]}, Marco wrote ${P[1]}.`, { s: 24 });
@@ -2064,8 +2066,17 @@ part('trap', [
     if (o > 1) says(214, ANNA, `If he writes ${P[0]}: ${P[0]} brings me ${V[0][0][0]}, ${P[1]} brings me ${V[1][0][0]}.`); if (o > 2) says(342, ANNA, `If he writes ${P[1]}: ${P[0]} brings me ${V[0][1][0]}, ${P[1]} brings me ${V[1][1][0]}.`); if (o > 3) says(470, MARCO, 'For me it is exactly the same.');
     if (o > 3) { ring(t.x(1) + 4, t.y(1) + 4, 224, 176); box(t.x(0) + 8, t.y(0) + 8, 216, 168, { f: 'none', d: '4 8', w: 4, r: 6 }); T(t.x(0), t.bottom + 36, 'dotted: better for both', { s: 22 }); }
   } },
-  { title: "The prisoner's dilemma", clicks: 3, draw(c) {
+  { title: "The prisoner's dilemma", clicks: 4, draw(c) {
     const V = TWO.table, P = TWO.prices;
+    if (c > 3) {   // the same trap at work: three scenes, each with its bad cell
+      say('The same trap waits at work. Where is yours?');
+      [['Before Christmas', 'cart', 'Both give a discount.', 2, 6], ['The ad budget', 'company', 'Both spend more.', 8, 1], ['The evening mail', 'envelope', 'Both answer at night.', 5, 9]].forEach(([head, pic, str, a, b], k) => pop(`work${k}`, 230 + 410 * k, 150, () => {
+        T(0, 20, head, { s: 34, a: 'middle', b: true }); icon(pic, 0, 175, 120); person(-92, 420, 210, { who: a, wear: 'shirt' }); person(92, 420, 210, { who: b, wear: 'dress' });
+        range(4).forEach(q => box(-36 + 36 * (q % 2), 250 + 36 * Math.floor(q / 2), 36, 36, { r: 0, w: 2, f: q === 3 ? LIT : WHITE })); box(0, 286, 36, 36, { r: 0, f: 'none', c: HOT, w: 5 });
+        T(0, 480, str, { s: 28, a: 'middle' });
+      }, { at: .2 + .5 * k }));
+      return;
+    }
     say(['Such a trap is called a **prisoner\u2019s dilemma**: both do what is best for themselves, and both get less.', 'The name comes from a story: two prisoners are questioned, each in a room of its own.', `And the customers? They win: ${N.crowd.rest} of them buy at ${REST} francs, on the first day it was ${N.crowd.start} at ${START} francs.`][c - 1]);
     const t = small({ rows: P, cols: P, value: (i, j) => V[i][j], left: 'Anna writes', head: 'Marco writes', anna: i => i === 1, marco: (i, j) => j === 1, lit: (i, j) => i === 1 && j === 1 }); box(t.x(0) + 8, t.y(0) + 8, 216, 168, { f: 'none', d: '4 8', w: 4, r: 6 }); ring(t.x(1) + 4, t.y(1) + 4, 224, 176);
     if (c > 1) { room(740, 140, 190, 'silent or talk?'); room(1010, 140, 190, 'silent or talk?'); T(740, 360, 'Whatever the other one does: who talks sits for a shorter time. So both talk, and both sit longer than if both had been silent.', { s: 22, w: 470 }); }
