@@ -1555,7 +1555,7 @@ part('bid', [
   } },
   { title: '1,000 auctions', clicks: 3, play: { 2: [72, 60] }, draw(c, s, f) {
     const q = { x: 130, y: 168, w: 1090, h: 440, p: N.first.profit, lo: -2480, hi: 420, s: 23, xl: 'the bid, always the same, in francs', dots: said('bid') };
-    say(['A program plays 1,000 auctions, always with one bid. Which bid earns most? Hands up: 4, 5 or 6?', 'Marco and Nora bid between 0 and 10 francs. The profit of 1,000 auctions, bid by bid.', `Best: ${N.first.best}. Who bids ${money(VAL)}, the whole value, always earns exactly nothing.`][c - 1]);
+    say(['A program plays 1,000 auctions, always with one bid. Hands up, which earns most: 4, 5 or 6?', 'Marco and Nora bid between 0 and 10 francs. The profit of 1,000 auctions, bid by bid.', `Best: ${N.first.best}. Who bids ${money(VAL)}, the whole value, always earns exactly nothing.`][c - 1]);
     const k = c < 2 ? 0 : c < 3 ? Math.min(9, Math.ceil(f / 8)) : 9, B = profits(Object.assign(q, { upto: k, t: c === 2 ? ease((f - 8 * (k - 1)) / 8) : 1, best: c > 2 ? N.first.best : null }));
     T(130, 150, 'profit of 1,000 auctions, in francs', { s: 21 }); if (c < 2) { range(9).forEach(i => pop('ask' + i, B.x(i + 1), 390, () => T(0, 0, '?', { s: 64, a: 'middle', b: true, c: i === 3 || i === 4 || i === 5 ? HOT : PALE }), { at: .07 * i })); if (said('bid').length) T(130, 660, 'black points: the bids of this room', { s: 20, c: GREY }); T(40, 704, 'The bids of Marco and Nora are drawn at random, once, and stay the same on all slides.', { s: 18, c: GREY }); return; }
     if (c > 2) { face('anna', 260, 600, 190, 'bored'); talk(360, 320, 420, `I bid ${money(VAL)}. I won ${num(N.first.wins[5])} times and paid ${money(VAL)} each time, for a click worth ${money(VAL)}. Wonderful.`, { to: [300, 470], who: ANNA, s: 23, at: .3 }); arrow([[B.x(5), 318], [B.x(5), B.zero + 12]], { c: HOT, w: 3 }); }
@@ -1943,7 +1943,7 @@ part('second', [
   { title: 'When does Anna want to win?', clicks: 3, play: { 2: [66, 60] }, draw(c, s, f) {
     const path_ = [[3, 0], [0, 0], [10, 1], [7, 2]], t = c < 2 ? 0 : c > 2 ? 1 : f / 66, seg = Math.min(2, Math.floor(t * 3)), q = clamp(t * 3 - seg, 0, 1), m = c === 1 ? 3 : t >= 1 ? 7 : path_[seg][0] + (path_[seg + 1][0] - path_[seg][0]) * ease(q);
     const reach = c < 2 ? null : t >= 1 ? [0, 10] : seg < 1 ? [m, 3] : [0, Math.max(3, seg === 1 ? m : 10)];
-    say(['The highest of the other bids can lie anywhere on the line. Nobody knows where.', 'If Anna wins, she pays this bid: left of 6 that brings money, right of 6 it costs more than the click is worth.', 'So Anna wants to win left of 6, and only there. Which bid does that? Try 4.'][c - 1]);
+    say(['The highest of the other bids can lie anywhere on the line. Nobody knows where.', 'If Anna wins, she pays this bid: left of 6 that brings money, right of 6 it costs more than the click is worth.', 'So Anna wants to win left of 6, and only there. Does a bid of 4 do that?'][c - 1]);
     where({ m: c > 2 ? null : m, gain: c === 2, seen: reach, zones: c > 2, low: 104 });
     if (c < 2) { T(LINE.x0, 560, 'The flag: what the click is worth to Anna.', { s: 24, c: WORTH.t }); } else if (c < 3) T(LINE.x0, 560, `If she wins now: ${signed(VAL - Math.round(m * 10) / 10)} ${Math.abs(VAL - Math.round(m * 10) / 10) === 1 ? 'franc' : 'francs'}.`, { s: 26, b: true, c: m <= VAL ? GAIN.t : LOSS.t });
     else { ['Anna wins when her bid is above the highest other bid.', 'Then she pays that other bid, whatever she wrote.'].forEach((str, k) => { dot(LINE.x0 + 8, 560 + 46 * k, { r: 5 }); T(LINE.x0 + 26, 568 + 46 * k, str, { s: 26 }); }); }
@@ -2315,7 +2315,7 @@ part('clicks', [
   } },
   { title: 'What does Marco pay?', clicks: 3, play: { 2: [34, 70] }, draw(c, s, f) {
     const q = c > 2 ? 1 : c > 1 ? clamp(f / 30, 0, 1) : 0, now = TWO[1].bid + (N.clicks.price - TWO[1].bid) * ease(q), done = c > 1 && q >= 1, u = 44, x0 = 190, guess = typed('guess', null);
-    say(['Marco wins with 5 clicks at 4 francs. What should he pay for a click? Type your guess.', 'Just enough to stay in front of Anna: his 5 clicks must bring as much as her 2.', 'It is the second bid again, counted in clicks. But who counts the clicks before anybody has clicked?'][c - 1]);
+    say(['Marco wins with 5 clicks at 4 francs. What should he pay for a click? Type your guess.', 'Just enough to stay in front of Anna: his 5 clicks must bring as much as her 2.', 'The second bid again, counted in clicks: the truth stays best. But who counts the clicks before anybody has clicked?'][c - 1]);
     T(40, 176, 'Anna', { s: 24, b: true, c: ANNA.t }); stack(x0, 146, 52, TWO[0].clicks, TWO[0].bid, ANNA, u, { str: `2 clicks \u00d7 ${TWO[0].bid} = ${SC.anna} francs` });
     T(40, 280, 'Marco', { s: 24, b: true, c: MARCO.t }); if (c > 1) range(TWO[1].clicks).forEach(i => box(x0 + i * TWO[1].bid * u, 250, TWO[1].bid * u, 52, { f: 'none', c: PALE, w: 1.5, d: '5 5', r: 0 })); stack(x0, 250, 52, TWO[1].clicks, now, MARCO, u, { str: c < 2 ? `5 x ${TWO[1].bid} = ${SC.marco}` : '' });
     line(x0 + SC.anna * u, 130, x0 + SC.anna * u, 330, { c: ANNA.c, w: 3, d: '7 6' }); T(x0 + SC.anna * u, 356, `${SC.anna} francs`, { s: 22, a: 'middle', b: true, c: ANNA.t });
