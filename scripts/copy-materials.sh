@@ -19,6 +19,7 @@ w1-lecture-material  matrices-and-networks/page/matrix-calculations         BMAI
 w1-lecture-material  matrices-and-networks/page/neural-networks             BMAI-PAGE     public/viz/we1/neural-networks
 w1-lecture-material  basic-optimization/index.html                          BMAI-PAGE     public/viz/we1/basic-optimization/index.html
 w1-lecture-material  drw/index.html                                         BMAI-PAGE     public/viz/we1/drw/index.html
+w1-lecture-material  game-theory/price-war/index.html                       BMAI-PAGE     public/viz/game-theory/price-war/index.html
 w1-lecture-material  chocolate-museum/index.html                            BMAI-PAGE     public/viz/we1/chocolate-museum/index.html
 w1-lecture-material  chocolate-museum/old-address/index.html                BMAI-PAGE     public/viz/we1/supermarket/index.html
 w2-lecture-material  agents/notebook/hotel.py                               w2-cx-public  stolen-recipe/hotel.py

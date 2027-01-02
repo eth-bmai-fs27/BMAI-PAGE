@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>The price war</title>
+<style>
+html, body { margin: 0; height: 100%; background: #fff; color: #222; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+#room { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+svg { display: block; }
+.field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: 700 30px "Helvetica Neue", Helvetica, Arial, sans-serif; user-select: text; -webkit-user-select: text; }
+.field:focus { outline: 5px solid #ffe27a; outline-offset: 1px; }
+.hint { position: absolute; padding: 4px 10px; background: #ffe27a; border-radius: 4px; font-size: 20px; white-space: nowrap; }
+#bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 2px solid #222; }
+button, select { font: inherit; font-size: 15px; padding: 6px 12px; border: 2px solid #222; background: #fff; color: #222; border-radius: 6px; white-space: nowrap; }
+button:disabled { opacity: .35; }
+#parts { display: flex; gap: 4px; }
+#parts button { border-color: #b4bcc4; padding: 6px 9px; }
+#parts button.on { border-color: #222; background: #ffe27a; }
+#parts button.opens { margin-left: 18px; }
+#jump { flex: 0 1 190px; min-width: 130px; }
+#next { background: #222; color: #fff; min-width: 76px; }
+#pos { flex: 1 0 200px; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.cell, .out, .under { position: absolute; margin: 0; box-sizing: border-box; font-family: Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
+.cell { background: #f4f6f8; border: 2px solid #222; border-radius: 4px; padding: 9px 12px; color: #222; resize: none; overflow: auto; user-select: text; -webkit-user-select: text; }
+/* one cell for a whole session: the letters stand in .under, comments grey, the lines of this step yellow; the cell over it is clear */
+.under { background: #f4f6f8; border: 2px solid #222; border-radius: 4px; padding: 9px 12px; overflow: hidden; }
+.under div { height: 1lh; margin: 0 -12px; padding: 0 12px; }
+.under .new { background: #ffe27a; }
+.under .hash { color: #66707a; }
+.cell.clear { background: none; border-color: transparent; color: transparent; caret-color: #222; }
+.out .past { color: #66707a; }
+.chip:hover rect { fill: #e9edf0; }
+.out { font-size: 18px; line-height: 25px; padding: 6px 2px 6px 12px; border-left: 5px solid #169a83; overflow: auto; }
+.out.bad { border-color: #cc0000; color: #a00000; white-space: pre-wrap; }
+.fault { position: absolute; font: 18px/22px Menlo, Consolas, monospace; color: #a00000; white-space: pre-wrap; }
+.run { position: absolute; font-size: 18px; padding: 5px 16px; }
+.py { position: absolute; font-size: 17px; line-height: 18px; color: #66707a; }
+body.sheet { display: block; height: auto; overflow: visible; }
+.tile { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; font-size: 13px; line-height: 18px; }
+.tile > div { position: relative; overflow: hidden; outline: 1px solid #b4bcc4; }
+.host { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+@media (max-width: 1000px) { #parts { display: none; } }
+@media (max-width: 640px) { #pos, #full { display: none; } #jump { flex: 1; min-width: 0; } }
+</style>
+</head>
+<body>
+<div id="room"><div id="stage"></div></div>
+<div id="bar"><div id="parts"></div><select id="jump" aria-label="Slide"></select><span id="pos"></span><button id="full">Full screen</button><button id="back">Back</button><button id="next">Next</button></div>
+<script>
+'use strict';
+const PAGE = {"title": "The price war", "parts": [{"id": "stands", "name": "Two stands", "short": "1 Two stands", "what": "Anna and Marco sell the same chocolates on the same square.", "first": 1}, {"id": "reply", "name": "The best reply", "short": "2 Best reply", "what": "One stand answers the other, evening after evening.", "first": 5}, {"id": "table", "name": "All prices at once", "short": "3 All prices", "what": "Every pair of prices has a cell in one table.", "first": 11}, {"id": "trap", "name": "Back to the first day?", "short": "4 Back?", "what": "Could the two of them not simply undo it all?", "first": 15}, {"id": "use", "name": "In use", "short": "5 In use", "what": "Who asks today where a game comes to rest, and why.", "first": 19}], "only": false};
+const N = {"rule": {"cost": 6, "base": 18, "own": 3, "other": 2}, "start": 12, "rest": 9, "less": {"price": 11, "anna": [9, 45], "marco": [4, 24]}, "first": {"other": 12, "prices": [6, 7, 8, 9, 10, 11, 12, 13, 14], "boxes": [24, 21, 18, 15, 12, 9, 6, 3, 0], "profit": [0, 21, 36, 45, 48, 45, 36, 21, 0], "best": 10}, "second": {"other": 10, "prices": [6, 7, 8, 9, 10, 11, 12, 13, 14], "boxes": [20, 17, 14, 11, 8, 5, 2, 0, 0], "profit": [0, 17, 28, 33, 32, 25, 12, 0, 0], "best": 9}, "third": {"other": 9, "prices": [6, 7, 8, 9, 10, 11, 12, 13, 14], "boxes": [18, 15, 12, 9, 6, 3, 0, 0, 0], "profit": [0, 15, 24, 27, 24, 15, 0, 0, 0], "best": 9}, "fourth": {"other": 9, "prices": [6, 7, 8, 9, 10, 11, 12, 13, 14], "boxes": [18, 15, 12, 9, 6, 3, 0, 0, 0], "profit": [0, 15, 24, 27, 24, 15, 0, 0, 0], "best": 9}, "evenings": [[12, 12], [10, 12], [10, 9], [9, 9], [9, 9], [9, 9]], "earned": [[36, 36], [48, 12], [24, 33], [27, 27], [27, 27], [27, 27]], "grid": [8, 9, 10, 11, 12], "table": [[[20, 20], [24, 21], [28, 16], [32, 5], [36, 0]], [[21, 24], [27, 27], [33, 24], [39, 15], [45, 0]], [[16, 28], [24, 33], [32, 32], [40, 25], [48, 12]], [[5, 32], [15, 39], [25, 40], [35, 35], [45, 24]], [[0, 36], [0, 45], [12, 48], [24, 45], [36, 36]]], "replies": {"anna": {"8": 9, "9": 9, "10": 9, "11": 10, "12": 10}, "marco": {"8": 9, "9": 9, "10": 9, "11": 10, "12": 10}}, "ways": [[[12, 12], [10, 12], [10, 9], [9, 9]], [[8, 12], [10, 12], [10, 9], [9, 9]], [[12, 8], [12, 10], [9, 10], [9, 9]], [[8, 8], [9, 8], [9, 9]]], "centime": {"far": {"9": 12.0, "12": 14.0}, "stairs": [12, 10.0, 9.333333333333332, 9.11111111111111, 9.037037037037038, 9.012345679012345, 9.004115226337447, 9.001371742112482]}, "two": {"prices": [12, 9], "table": [[[36, 36], [0, 45]], [[45, 0], [27, 27]]]}, "crowd": {"start": 12, "rest": 18}, "card": {"names": ["app", "paper"], "table": [[[8, 8], [0, 0]], [[0, 0], [5, 5]]]}, "joint": {"prices": [8, 9, 10, 11, 12, 13, 14], "profit": [40, 54, 64, 70, 72, 70, 64], "best": 12, "more": 0.33333333333333326}, "merger": {"leave": 3, "go": 2}};
+const ICONS = {"bagel": {"box": [1.9, 5.9, 96.2, 90.2], "svg": "<path d=\"M92,51 C92,72.54 73.2,90 50,90 C26.8,90 8,72.54 8,51 C8,29.46 26.8,12 50,12 C73.2,12 92,29.46 92,51 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M92,51 C92,72.54 73.2,90 50,90 C26.8,90 8,72.54 8,51 C8,29.46 26.8,12 50,12 C73.2,12 92,29.46 92,51 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M92,51 C92,72.54 73.2,90 50,90 C26.8,90 8,72.54 8,51 C8,29.46 26.8,12 50,12 C73.2,12 92,29.46 92,51 Z\" fill=\"#efad32\"/><path d=\"M9.5,58 C14,78 30,90 50,90 C70,90 86,78 90.5,58 C82,73 68,80 50,80 C32,80 18,73 9.5,58 Z\" fill=\"#8e5400\"/><path d=\"M65.5,49 C65.5,55.9 58.56,61.5 50,61.5 C41.44,61.5 34.5,55.9 34.5,49 C34.5,42.1 41.44,36.5 50,36.5 C58.56,36.5 65.5,42.1 65.5,49 Z\" fill=\"#8e5400\"/><path d=\"M62.5,51 C62.5,56.3 56.9,60.6 50,60.6 C43.1,60.6 37.5,56.3 37.5,51 C37.5,45.7 43.1,41.4 50,41.4 C56.9,41.4 62.5,45.7 62.5,51 Z\" fill=\"#ffffff\"/><path d=\"M27.22,37.3 C28.03,38.27 27.26,40.27 25.48,41.76 C23.7,43.25 21.6,43.67 20.78,42.7 C19.97,41.73 20.74,39.73 22.52,38.24 C24.3,36.75 26.4,36.33 27.22,37.3 Z\" fill=\"#ffffff\"/><path d=\"M38.95,23.56 C39.38,24.76 37.97,26.37 35.79,27.16 C33.61,27.95 31.49,27.63 31.05,26.44 C30.62,25.24 32.03,23.63 34.21,22.84 C36.39,22.05 38.51,22.37 38.95,23.56 Z\" fill=\"#ffffff\"/><path d=\"M56.18,21.37 C56.07,22.63 54.11,23.49 51.8,23.29 C49.49,23.09 47.71,21.9 47.82,20.63 C47.93,19.37 49.89,18.51 52.2,18.71 C54.51,18.91 56.29,20.1 56.18,21.37 Z\" fill=\"#ffffff\"/><path d=\"M72.64,29.1 C72,30.2 69.86,30.15 67.85,28.99 C65.84,27.83 64.73,26 65.36,24.9 C66,23.8 68.14,23.85 70.15,25.01 C72.16,26.17 73.27,28 72.64,29.1 Z\" fill=\"#ffffff\"/><path d=\"M81.7,45.22 C80.73,46.03 78.73,45.26 77.24,43.48 C75.75,41.7 75.33,39.6 76.3,38.78 C77.27,37.97 79.27,38.74 80.76,40.52 C82.25,42.3 82.67,44.4 81.7,45.22 Z\" fill=\"#ffffff\"/><path d=\"M79.64,56.9 C80.27,58 79.16,59.83 77.15,60.99 C75.14,62.15 73,62.2 72.36,61.1 C71.73,60 72.84,58.17 74.85,57.01 C76.86,55.85 79,55.8 79.64,56.9 Z\" fill=\"#ffffff\"/><path d=\"M27.44,60.41 C26.71,61.45 24.58,61.21 22.68,59.88 C20.78,58.55 19.83,56.63 20.56,55.59 C21.29,54.55 23.42,54.79 25.32,56.12 C27.22,57.45 28.17,59.37 27.44,60.41 Z\" fill=\"#ffffff\"/><path d=\"M42.06,71.09 C41.73,72.31 39.65,72.82 37.4,72.22 C35.16,71.62 33.61,70.14 33.94,68.91 C34.27,67.69 36.35,67.18 38.6,67.78 C40.84,68.38 42.39,69.86 42.06,71.09 Z\" fill=\"#ffffff\"/><path d=\"M65.06,68.91 C65.39,70.14 63.84,71.62 61.6,72.22 C59.35,72.82 57.27,72.31 56.94,71.09 C56.61,69.86 58.16,68.38 60.4,67.78 C62.65,67.18 64.73,67.69 65.06,68.91 Z\" fill=\"#ffffff\"/>"}, "soda": {"box": [18.9, 1.9, 62.2, 97.2], "svg": "<path d=\"M33,13 L67,13 L75,25 L75,81 L67,93 L33,93 L25,81 L25,25 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M67.5,13 C67.5,15.76 59.67,18 50,18 C40.33,18 32.5,15.76 32.5,13 C32.5,10.24 40.33,8 50,8 C59.67,8 67.5,10.24 67.5,13 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,13 L67,13 L75,25 L75,81 L67,93 L33,93 L25,81 L25,25 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M67.5,13 C67.5,15.76 59.67,18 50,18 C40.33,18 32.5,15.76 32.5,13 C32.5,10.24 40.33,8 50,8 C59.67,8 67.5,10.24 67.5,13 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,13 L67,13 L75,25 L25,25 Z\" fill=\"#717b86\"/><path d=\"M25,81 L75,81 L67,93 L33,93 Z\" fill=\"#717b86\"/><path d=\"M25,25 L75,25 L75,81 L25,81 Z\" fill=\"#ec4b7c\"/><path d=\"M64,25 L75,25 L75,81 L64,81 Z\" fill=\"#b42a5e\"/><path d=\"M25,60 C35,44 44,44 52,52 C60,60 67,58 75,44 L75,57 C67,71 59,73 50,65 C42,57 34,59 25,73 Z\" fill=\"#ffffff\"/><path d=\"M67.5,13 C67.5,15.76 59.67,18 50,18 C40.33,18 32.5,15.76 32.5,13 C32.5,10.24 40.33,8 50,8 C59.67,8 67.5,10.24 67.5,13 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,12.6 C55,13.59 52.76,14.4 50,14.4 C47.24,14.4 45,13.59 45,12.6 C45,11.61 47.24,10.8 50,10.8 C52.76,10.8 55,11.61 55,12.6 Z\" fill=\"#15191e\"/><path d=\"M32.5,30 L32.5,41\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "coffee": {"box": [12.9, 1.4, 74.2, 97.7], "svg": "<path d=\"M24,29 L76,29 L69,88 Q68.4,93 63,93 L37,93 Q31.6,93 31,88 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M23,19 L77,19 C79.21,19 81,20.79 81,23 L81,26 C81,28.21 79.21,30 77,30 L23,30 C20.79,30 19,28.21 19,26 L19,23 C19,20.79 20.79,19 23,19 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M27,20 L30,10 Q30.8,7.5 34,7.5 L66,7.5 Q69.2,7.5 70,10 L73,20 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24,29 L76,29 L69,88 Q68.4,93 63,93 L37,93 Q31.6,93 31,88 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M23,19 L77,19 C79.21,19 81,20.79 81,23 L81,26 C81,28.21 79.21,30 77,30 L23,30 C20.79,30 19,28.21 19,26 L19,23 C19,20.79 20.79,19 23,19 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M27,20 L30,10 Q30.8,7.5 34,7.5 L66,7.5 Q69.2,7.5 70,10 L73,20 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24,29 L76,29 L69,88 Q68.4,93 63,93 L37,93 Q31.6,93 31,88 Z\" fill=\"#5b9aed\"/><path d=\"M65,30 L76,29 L69,88 Q68.4,93 63,93 L58,93 Z\" fill=\"#1f5fc0\"/><path d=\"M26.6,47 L73.4,47 L70.6,73 L29.4,73 Z\" fill=\"#ffffff\"/><path d=\"M58.14,54.91 C60.13,58.1 58.1,62.96 53.6,65.77 C49.11,68.58 43.85,68.27 41.86,65.09 C39.87,61.9 41.9,57.04 46.4,54.23 C50.89,51.42 56.15,51.73 58.14,54.91 Z\" fill=\"#1f5fc0\"/><path d=\"M43,64.5 C48,63.5 51.5,56.5 57,55.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M27,20 L30,10 Q30.8,7.5 34,7.5 L66,7.5 Q69.2,7.5 70,10 L73,20 Z\" fill=\"#4a545e\"/><path d=\"M23,19 L77,19 C79.21,19 81,20.79 81,23 L81,26 C81,28.21 79.21,30 77,30 L23,30 C20.79,30 19,28.21 19,26 L19,23 C19,20.79 20.79,19 23,19 Z\" fill=\"#4a545e\"/><path d=\"M24,30 L76,30\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,14 L47,14\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "apple": {"box": [3.9, 1.6, 92.2, 97.5], "svg": "<path d=\"M50,33 C42,24 10,22 10,54 C10,76 26,93 38,93 C44,93 46,90 50,90 C54,90 56,93 62,93 C74,93 90,76 90,54 C90,22 58,24 50,33 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,35 C49,25 50,17 54,10\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"16.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,24 C58,11 71,7 82,10 C80,22 68,29 55,24 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,33 C42,24 10,22 10,54 C10,76 26,93 38,93 C44,93 46,90 50,90 C54,90 56,93 62,93 C74,93 90,76 90,54 C90,22 58,24 50,33 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,35 C49,25 50,17 54,10\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"11.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,24 C58,11 71,7 82,10 C80,22 68,29 55,24 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,33 C42,24 10,22 10,54 C10,76 26,93 38,93 C44,93 46,90 50,90 C54,90 56,93 62,93 C74,93 90,76 90,54 C90,22 58,24 50,33 Z\" fill=\"#34dbb9\"/><path d=\"M77,31 C86,36 90,44 90,54 C90,76 74,93 62,93 C58,93 56,91.6 54,90.8 C72,86 84,62 77,31 Z\" fill=\"#0b6e5c\"/><path d=\"M50,35 C49,25 50,17 54,10\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"4.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,24 C58,11 71,7 82,10 C80,22 68,29 55,24 Z\" fill=\"#0b6e5c\"/><path d=\"M60,21 C65,16 70,13.5 76,12.8\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,55 C20,45 24,38 31,35.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "muffin": {"box": [3.4, 2.9, 93.2, 96.2], "svg": "<path d=\"M20,56 C6,54 6,36 20,34 C20,18 38,9 50,9 C62,9 80,18 80,34 C94,36 94,54 80,56 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19,55 L81,55 L72.5,89 Q71.4,93 67,93 L33,93 Q28.6,93 27.5,89 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,56 C6,54 6,36 20,34 C20,18 38,9 50,9 C62,9 80,18 80,34 C94,36 94,54 80,56 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19,55 L81,55 L72.5,89 Q71.4,93 67,93 L33,93 Q28.6,93 27.5,89 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19,55 L81,55 L72.5,89 Q71.4,93 67,93 L33,93 Q28.6,93 27.5,89 Z\" fill=\"#8242b7\"/><path d=\"M29.5,58 L35.5,90.5\" fill=\"none\" stroke=\"#d7b3ff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M43.2,58 L45.2,90.5\" fill=\"none\" stroke=\"#d7b3ff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M56.8,58 L54.8,90.5\" fill=\"none\" stroke=\"#d7b3ff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M70.5,58 L64.5,90.5\" fill=\"none\" stroke=\"#d7b3ff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,56 C6,54 6,36 20,34 C20,18 38,9 50,9 C62,9 80,18 80,34 C94,36 94,54 80,56 Z\" fill=\"#d7b3ff\"/><path d=\"M21,55 L79,55\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"2.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"40\" r=\"5.2\" fill=\"#8242b7\"/><circle cx=\"52\" cy=\"27\" r=\"5.2\" fill=\"#8242b7\"/><circle cx=\"68\" cy=\"41\" r=\"5.2\" fill=\"#8242b7\"/><circle cx=\"50\" cy=\"46\" r=\"5.2\" fill=\"#8242b7\"/><path d=\"M27,30 C29,23 35,18 42,16.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "receipt": {"box": [9.9, 18.9, 74.2, 80.2], "svg": "<path d=\"M16,25 L78,25 L78,93 L70.25,87 L62.5,93 L54.75,87 L47,93 L39.25,87 L31.5,93 L23.75,87 L16,93 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16,25 L78,25 L78,93 L70.25,87 L62.5,93 L54.75,87 L47,93 L39.25,87 L31.5,93 L23.75,87 L16,93 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16,25 L78,25 L78,93 L70.25,87 L62.5,93 L54.75,87 L47,93 L39.25,87 L31.5,93 L23.75,87 L16,93 Z\" fill=\"#ffffff\"/><path d=\"M24,33 L45,33\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M63,33 L70,33\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24,41.5 L39,41.5\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M63,41.5 L70,41.5\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M23,50 L71,50\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "envelope": {"box": [8.9, 44.9, 82.2, 54.2], "svg": "<path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#ffffff\"/><path d=\"M17.5,90.5 L41,71 M82.5,90.5 L59,71\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16,53 L50,76 L84,53 Z\" fill=\"#ffffff\" stroke=\"#717b86\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M59.2,75.0 L59.8,79.1 L56.5,81.5 L54.1,84.8 L50.0,84.2 L45.9,84.8 L43.5,81.5 L40.2,79.1 L40.8,75.0 L40.2,70.9 L43.5,68.5 L45.9,65.2 L50.0,65.8 L54.1,65.2 L56.5,68.5 L59.8,70.9 Z\" fill=\"#9b3a2f\" stroke=\"#9b3a2f\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M45.8,70.8 L54.2,79.2 M54.2,70.8 L45.8,79.2\" fill=\"none\" stroke=\"#e7b9b1\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"}, "envelope_open": {"box": [8.9, 11.9, 82.2, 87.2], "svg": "<path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,53 L50,18 L85,53 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,53 L50,18 L85,53 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,53 L50,18 L85,53 Z\" fill=\"#ffffff\" stroke=\"#717b86\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,51 L80,51 C82.76,51 85,53.24 85,56 L85,88 C85,90.76 82.76,93 80,93 L20,93 C17.24,93 15,90.76 15,88 L15,56 C15,53.24 17.24,51 20,51 Z\" fill=\"#4a545e\"/><path d=\"M29,35 L71,35 C72.66,35 74,36.34 74,38 L74,70 C74,71.66 72.66,73 71,73 L29,73 C27.34,73 26,71.66 26,70 L26,38 C26,36.34 27.34,35 29,35 Z\" fill=\"#ffffff\" stroke=\"#717b86\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,43 L46,43\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60,43 L66,43\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,51 L46,51\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60,51 L66,51\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,59 L46,59\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60,59 L66,59\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,57 L50,76 L85,57 L85,88 Q85,93 80,93 L20,93 Q15,93 15,88 Z\" fill=\"#ffffff\"/><path d=\"M15.5,57.3 L50,76 L84.5,57.3\" fill=\"none\" stroke=\"#717b86\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "anna": {"box": [11.5, 5.5, 192.5, 337], "svg": "<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M98,134 C110,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"32\"/><path d=\"M70,246 L70,322\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"31\"/><path d=\"M106,246 L106,322\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"31\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M98,134 C110,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"24\"/><path d=\"M70,246 L70,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"23\"/><path d=\"M106,246 L106,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"23\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z\" fill=\"#8e5400\"/><path d=\"M70,246 L70,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"14\"/><path d=\"M106,246 L106,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"14\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#b42a5e\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#b42a5e\"/><path d=\"M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z\" fill=\"#ec4b7c\"/><path d=\"M72,112 C62,112 56,120 54,132 L34,246 C42,249 52,251.5 62,252.5 L76,112 Z\" fill=\"#b42a5e\"/><path d=\"M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z\" fill=\"#ffffff\"/><path d=\"M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z\" fill=\"#ffffff\"/><path d=\"M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z\" fill=\"#8e5400\"/><circle cx=\"94\" cy=\"70\" r=\"4.6\" fill=\"#15191e\"/><circle cx=\"116\" cy=\"70\" r=\"4.6\" fill=\"#15191e\"/><path d=\"M97,87 C101,93 110,93 114,87\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"3.6\"/><circle cx=\"84\" cy=\"84\" r=\"6\" fill=\"#ec4b7c\"/><path d=\"M98,134 C110,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"21\"/><path d=\"M98,134 C110,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"15\"/><path d=\"M98,134 C106,152 114,164 122,172\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"26\"/><path d=\"M98,134 C106,152 114,164 122,172\" fill=\"none\" stroke=\"#ec4b7c\" stroke-width=\"20\"/></g>"}, "marco": {"box": [32.4, 5.5, 171.6, 337], "svg": "<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M102,136 C112,162 124,180 140,183 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"32\"/><path d=\"M102,136 C112,162 124,180 140,183 L164,180\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"37\"/><path d=\"M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M102,136 C112,162 124,180 140,183 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"24\"/><path d=\"M102,136 C112,162 124,180 140,183 L164,180\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"29\"/><path d=\"M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M46,218 L126,218 L126,322 L94,322 L88,250 L82,322 L50,322 Z\" fill=\"#4a545e\"/><path d=\"M46,218 L66,218 L66,322 L50,322 Z\" fill=\"#15191e\"/><path d=\"M48,318 L80,318 C90,320 96,326 96,334 L48,334 Z\" fill=\"#15191e\"/><path d=\"M94,318 L122,318 C134,320 140,326 140,334 L94,334 Z\" fill=\"#15191e\"/><path d=\"M66,112 L104,112 C118,112 124,122 124,136 L126,222 L46,222 L48,136 C48,122 54,112 66,112 Z\" fill=\"#34dbb9\"/><path d=\"M66,112 C54,112 48,122 48,136 L46,222 L66,222 L74,112 Z\" fill=\"#0b6e5c\"/><path d=\"M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z\" fill=\"#ffffff\"/><path d=\"M128,66 C128,90.3 109.2,110 86,110 C62.8,110 44,90.3 44,66 C44,41.7 62.8,22 86,22 C109.2,22 128,41.7 128,66 Z\" fill=\"#ffffff\"/><path d=\"M58,86 C62,106 78,112 92,111 C112,110 124,100 128,82 C120,84 112,80 105,79 C94,79 84,86 70,84 Z\" fill=\"#15191e\"/><path d=\"M42,70 C36,34 56,14 90,14 C114,14 128,30 127,50 C114,42 98,42 82,44 C70,46 62,54 60,74 C56,82 48,82 42,70 Z\" fill=\"#15191e\"/><circle cx=\"94\" cy=\"66\" r=\"4.6\" fill=\"#15191e\"/><circle cx=\"116\" cy=\"66\" r=\"4.6\" fill=\"#15191e\"/><path d=\"M98,90 C102,95 110,95 114,90\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.6\"/><path d=\"M102,136 C112,162 124,180 140,183 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"21\"/><path d=\"M102,136 C112,162 124,180 140,183 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"15\"/><path d=\"M102,136 C112,162 124,180 140,183 L164,180\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"26\"/><path d=\"M102,136 C112,162 124,180 140,183 L164,180\" fill=\"none\" stroke=\"#34dbb9\" stroke-width=\"20\"/></g>"}, "lea": {"box": [12.5, -9.1, 191.5, 351.6], "svg": "<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M50,184 L122,184 L142,262 L32,262 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M100,136 C112,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"32\"/><path d=\"M100,136 C112,160 124,178 140,182 L150,181\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"37\"/><path d=\"M70,258 L70,322\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"31\"/><path d=\"M106,258 L106,322\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"31\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M50,184 L122,184 L142,262 L32,262 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M100,136 C112,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"24\"/><path d=\"M100,136 C112,160 124,178 140,182 L150,181\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"29\"/><path d=\"M70,258 L70,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"23\"/><path d=\"M106,258 L106,322\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"23\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M65.16,78 C65.16,88.49 56.66,97 46.16,97 C35.67,97 27.16,88.49 27.16,78 C27.16,67.51 35.67,59 46.16,59 C56.66,59 65.16,67.51 65.16,78 Z\" fill=\"#4a545e\"/><path d=\"M59.03,59.4 C59.03,69.89 50.52,78.4 40.03,78.4 C29.53,78.4 21.03,69.89 21.03,59.4 C21.03,48.9 29.53,40.4 40.03,40.4 C50.52,40.4 59.03,48.9 59.03,59.4 Z\" fill=\"#4a545e\"/><path d=\"M63.66,40.47 C63.66,50.96 55.15,59.47 44.66,59.47 C34.16,59.47 25.66,50.96 25.66,40.47 C25.66,29.97 34.16,21.47 44.66,21.47 C55.15,21.47 63.66,29.97 63.66,40.47 Z\" fill=\"#4a545e\"/><path d=\"M77.96,25.64 C77.96,36.13 69.46,44.64 58.96,44.64 C48.47,44.64 39.96,36.13 39.96,25.64 C39.96,15.15 48.47,6.64 58.96,6.64 C69.46,6.64 77.96,15.15 77.96,25.64 Z\" fill=\"#4a545e\"/><path d=\"M98.6,18.39 C98.6,28.88 90.09,37.39 79.6,37.39 C69.1,37.39 60.6,28.88 60.6,18.39 C60.6,7.9 69.1,-0.61 79.6,-0.61 C90.09,-0.61 98.6,7.9 98.6,18.39 Z\" fill=\"#4a545e\"/><path d=\"M120.73,20.41 C120.73,30.91 112.23,39.41 101.73,39.41 C91.24,39.41 82.73,30.91 82.73,20.41 C82.73,9.92 91.24,1.41 101.73,1.41 C112.23,1.41 120.73,9.92 120.73,20.41 Z\" fill=\"#4a545e\"/><path d=\"M139.18,31.23 C139.18,41.73 130.68,50.23 120.18,50.23 C109.69,50.23 101.18,41.73 101.18,31.23 C101.18,20.74 109.69,12.23 120.18,12.23 C130.68,12.23 139.18,20.74 139.18,31.23 Z\" fill=\"#4a545e\"/><path d=\"M149.22,46.97 C149.22,57.47 140.71,65.97 130.22,65.97 C119.72,65.97 111.22,57.47 111.22,46.97 C111.22,36.48 119.72,27.97 130.22,27.97 C140.71,27.97 149.22,36.48 149.22,46.97 Z\" fill=\"#4a545e\"/><path d=\"M61,92 C61,102.49 52.49,111 42,111 C31.51,111 23,102.49 23,92 C23,81.51 31.51,73 42,73 C52.49,73 61,81.51 61,92 Z\" fill=\"#4a545e\"/><path d=\"M79,34 C79,44.49 70.49,53 60,53 C49.51,53 41,44.49 41,34 C41,23.51 49.51,15 60,15 C70.49,15 79,23.51 79,34 Z\" fill=\"#4a545e\"/><path d=\"M105,26 C105,36.49 96.49,45 86,45 C75.51,45 67,36.49 67,26 C67,15.51 75.51,7 86,7 C96.49,7 105,15.51 105,26 Z\" fill=\"#4a545e\"/><path d=\"M127,32 C127,42.49 118.49,51 108,51 C97.51,51 89,42.49 89,32 C89,21.51 97.51,13 108,13 C118.49,13 127,21.51 127,32 Z\" fill=\"#4a545e\"/><path d=\"M70,258 L70,322\" fill=\"none\" stroke=\"#4a545e\" stroke-width=\"14\"/><path d=\"M106,258 L106,322\" fill=\"none\" stroke=\"#4a545e\" stroke-width=\"14\"/><path d=\"M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z\" fill=\"#8e5400\"/><path d=\"M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z\" fill=\"#8e5400\"/><path d=\"M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z\" fill=\"#ffffff\"/><path d=\"M50,184 L122,184 L142,262 L32,262 Z\" fill=\"#8e5400\"/><path d=\"M50,184 L122,184 L142,262 L66,262 L74,184 Z\" fill=\"#efad32\"/><path d=\"M68,112 L102,112 C116,112 121,122 121,134 L122,190 L50,190 L51,134 C51,122 56,112 68,112 Z\" fill=\"#efad32\"/><path d=\"M68,112 C56,112 51,122 51,134 L50,190 L68,190 L76,112 Z\" fill=\"#8e5400\"/><path d=\"M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z\" fill=\"#ffffff\"/><path d=\"M128,70 C128,93.75 109.2,113 86,113 C62.8,113 44,93.75 44,70 C44,46.25 62.8,27 86,27 C109.2,27 128,46.25 128,70 Z\" fill=\"#ffffff\"/><path d=\"M77,40 C77,48.28 70.28,55 62,55 C53.72,55 47,48.28 47,40 C47,31.72 53.72,25 62,25 C70.28,25 77,31.72 77,40 Z\" fill=\"#4a545e\"/><path d=\"M99,32 C99,40.28 92.28,47 84,47 C75.72,47 69,40.28 69,32 C69,23.72 75.72,17 84,17 C92.28,17 99,23.72 99,32 Z\" fill=\"#4a545e\"/><path d=\"M121,36 C121,44.28 114.28,51 106,51 C97.72,51 91,44.28 91,36 C91,27.72 97.72,21 106,21 C114.28,21 121,27.72 121,36 Z\" fill=\"#4a545e\"/><path d=\"M137,48 C137,56.28 130.28,63 122,63 C113.72,63 107,56.28 107,48 C107,39.72 113.72,33 122,33 C130.28,33 137,39.72 137,48 Z\" fill=\"#4a545e\"/><path d=\"M65,58 C65,66.28 58.28,73 50,73 C41.72,73 35,66.28 35,58 C35,49.72 41.72,43 50,43 C58.28,43 65,49.72 65,58 Z\" fill=\"#4a545e\"/><circle cx=\"94\" cy=\"72\" r=\"10.5\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"3.4\"/><circle cx=\"118\" cy=\"72\" r=\"10.5\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"3.4\"/><path d=\"M104.5,72 L107.5,72\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"3.4\"/><circle cx=\"95\" cy=\"72\" r=\"4.2\" fill=\"#15191e\"/><circle cx=\"118\" cy=\"72\" r=\"4.2\" fill=\"#15191e\"/><circle cx=\"80\" cy=\"90\" r=\"6\" fill=\"#ec4b7c\"/><path d=\"M97,93 C101,99 110,99 114,93\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"3.6\"/><path d=\"M100,136 C112,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"21\"/><path d=\"M100,136 C112,160 124,178 140,182 L188,176\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"15\"/><path d=\"M100,136 C112,160 124,178 140,182 L150,181\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"26\"/><path d=\"M100,136 C112,160 124,178 140,182 L150,181\" fill=\"none\" stroke=\"#efad32\" stroke-width=\"20\"/></g>"}, "cart": {"box": [167, 159, 315.5, 188.5], "svg": "<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M180,172 L204,172 L236,292 L440,292\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"26\"/><path d=\"M211,196 L470,196 L446,268 L230,268 Z\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"25\"/><path d=\"M279,322 C279,331.39 271.39,339 262,339 C252.61,339 245,331.39 245,322 C245,312.61 252.61,305 262,305 C271.39,305 279,312.61 279,322 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M431,322 C431,331.39 423.39,339 414,339 C404.61,339 397,331.39 397,322 C397,312.61 404.61,305 414,305 C423.39,305 431,312.61 431,322 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"17\"/><path d=\"M180,172 L204,172 L236,292 L440,292\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"18\"/><path d=\"M211,196 L470,196 L446,268 L230,268 Z\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"17\"/><path d=\"M279,322 C279,331.39 271.39,339 262,339 C252.61,339 245,331.39 245,322 C245,312.61 252.61,305 262,305 C271.39,305 279,312.61 279,322 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M431,322 C431,331.39 423.39,339 414,339 C404.61,339 397,331.39 397,322 C397,312.61 404.61,305 414,305 C423.39,305 431,312.61 431,322 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"9\"/><path d=\"M211,196 L470,196 L446,268 L230,268 Z\" fill=\"#ffffff\"/><path d=\"M262,196 L272,268\" fill=\"none\" stroke=\"#d5dce2\" stroke-width=\"5\"/><path d=\"M314,196 L317,268\" fill=\"none\" stroke=\"#d5dce2\" stroke-width=\"5\"/><path d=\"M366,196 L363,268\" fill=\"none\" stroke=\"#d5dce2\" stroke-width=\"5\"/><path d=\"M418,196 L408,268\" fill=\"none\" stroke=\"#d5dce2\" stroke-width=\"5\"/><path d=\"M219,232 L458,232\" fill=\"none\" stroke=\"#d5dce2\" stroke-width=\"5\"/><path d=\"M211,196 L470,196 L446,268 L230,268 Z\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"8\"/><path d=\"M180,172 L204,172 L236,292 L440,292\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"9\"/><circle cx=\"262\" cy=\"322\" r=\"14\" fill=\"#4a545e\" stroke=\"#15191e\" stroke-width=\"6\"/><circle cx=\"414\" cy=\"322\" r=\"14\" fill=\"#4a545e\" stroke=\"#15191e\" stroke-width=\"6\"/><path d=\"M180,172 L200,172\" fill=\"none\" stroke=\"#ec4b7c\" stroke-width=\"9\"/></g>"}, "grasshopper": {"box": [-30, -61, 60, 61], "svg": "<path d=\"M-2,-17 L3,-24 L-29,-47 L-38,-45 L-35,-39 Z\" fill=\"#4b7a1c\"/><line x1=\"-35\" y1=\"-43\" x2=\"-50\" y2=\"-1\" stroke=\"#222222\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><line x1=\"-50\" y1=\"-1\" x2=\"-58\" y2=\"-1\" stroke=\"#222222\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"5\" y1=\"-14\" x2=\"0\" y2=\"-6\" stroke=\"#222222\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"-6\" x2=\"6\" y2=\"-1.4\" stroke=\"#222222\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><line x1=\"18\" y1=\"-15\" x2=\"22\" y2=\"-7\" stroke=\"#222222\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><line x1=\"22\" y1=\"-7\" x2=\"28\" y2=\"-1.4\" stroke=\"#222222\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path d=\"M-48,-17 L-38,-23 L-22,-28 L-4,-31 L14,-33 L20,-32 L20,-16 L4,-13 L-16,-12 L-34,-12 L-45,-13 Z\" fill=\"#7db33a\"/><path d=\"M14,-31 L-10,-30 L-36,-24 L-47,-18 L-34,-21 L-10,-26 L14,-27 Z\" fill=\"#4b7a1c\"/><path d=\"M15,-34 L24,-38 L33,-35 L37,-27 L35,-19 L27,-13 L18,-15 Z\" fill=\"#7db33a\"/><line x1=\"31\" y1=\"-35\" x2=\"41\" y2=\"-49\" stroke=\"#222222\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><line x1=\"41\" y1=\"-49\" x2=\"57\" y2=\"-60\" stroke=\"#222222\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"-27\" r=\"4.4\" fill=\"#ffffff\"/><circle cx=\"29\" cy=\"-27\" r=\"2.1\" fill=\"#222222\"/>"}, "lighthouse": {"box": [-18, -120, 36, 120], "svg": "<path d=\"M-18,0 L18,0 L11,-90 L-11,-90 Z\" fill=\"#ffffff\"/><path d=\"M-18,0 L18,0 L16.6,-18 L-16.6,-18 Z\" fill=\"#d9480f\"/><path d=\"M-15.2,-36 L15.2,-36 L13.8,-54 L-13.8,-54 Z\" fill=\"#d9480f\"/><path d=\"M-12.4,-72 L12.4,-72 L11,-90 L-11,-90 Z\" fill=\"#d9480f\"/><path d=\"M-18,0 L18,0 L11,-90 L-11,-90 Z\" fill=\"none\" stroke=\"#222222\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><rect x=\"-15\" y=\"-94\" width=\"30\" height=\"5\" fill=\"#222222\"/><rect x=\"-9\" y=\"-108\" width=\"18\" height=\"14\" fill=\"#ffe27a\" stroke=\"#222222\" stroke-width=\"2.5\"/><path d=\"M-13,-108 L0,-120 L13,-108 Z\" fill=\"#222222\"/>"}, "school": {"box": [13.9, 2.9, 72.2, 95.2], "svg": "<path d=\"M20,52 C20,30 32,20 50,20 C68,20 80,30 80,52 L80,82 Q80,92 70,92 L30,92 Q20,92 20,82 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M41,20 C41,8 59,8 59,20\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"17.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,52 C20,30 32,20 50,20 C68,20 80,30 80,52 L80,82 Q80,92 70,92 L30,92 Q20,92 20,82 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M41,20 C41,8 59,8 59,20\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"12\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M41,20 C41,8 59,8 59,20\" fill=\"none\" stroke=\"#1f5fc0\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20,52 C20,30 32,20 50,20 C68,20 80,30 80,52 L80,82 Q80,92 70,92 L30,92 Q20,92 20,82 Z\" fill=\"#5b9aed\"/><path d=\"M66,24.5 C75,29.5 80,38 80,52 L80,82 Q80,92 70,92 L62,92 Q70,90 70,80 L70,48 Q70,34 66,24.5 Z\" fill=\"#1f5fc0\"/><path d=\"M31,45 C36,37 60,37 65,45\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M36,57 h24 a5,5 0 0 1 5,5 v16 a5,5 0 0 1 -5,5 h-24 a5,5 0 0 1 -5,-5 v-16 a5,5 0 0 1 5,-5 Z\" fill=\"#ffffff\"/><path d=\"M31,66 H65\" fill=\"none\" stroke=\"#5b9aed\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M48,66 v6\" fill=\"none\" stroke=\"#5b9aed\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "company": {"box": [0.9, 8.9, 98.2, 87.2], "svg": "<path d=\"M15,34 h70 a8,8 0 0 1 8,8 v40 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-40 a8,8 0 0 1 8,-8 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M36,33 V25 Q36,18 43,18 H57 Q64,18 64,25 V33\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"17.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,34 h70 a8,8 0 0 1 8,8 v40 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-40 a8,8 0 0 1 8,-8 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M36,33 V25 Q36,18 43,18 H57 Q64,18 64,25 V33\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"12.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M36,33 V25 Q36,18 43,18 H57 Q64,18 64,25 V33\" fill=\"none\" stroke=\"#6d3f14\" stroke-width=\"5.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,34 h70 a8,8 0 0 1 8,8 v40 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-40 a8,8 0 0 1 8,-8 Z\" fill=\"#a5672f\"/><path d=\"M81,34 H85 a8,8 0 0 1 8,8 V82 a8,8 0 0 1 -8,8 H73 a8,8 0 0 0 8,-8 Z\" fill=\"#6d3f14\"/><path d=\"M8,57 C24,64 76,64 92,57\" fill=\"none\" stroke=\"#6d3f14\" stroke-width=\"3.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M46,54 h8 a3,3 0 0 1 3,3 v8 a3,3 0 0 1 -3,3 h-8 a3,3 0 0 1 -3,-3 v-8 a3,3 0 0 1 3,-3 Z\" fill=\"#efad32\"/><path d=\"M16,42 H40\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "seniors": {"box": [1.9, 9.9, 96.2, 80.7], "svg": "<path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#34dbb9\"/><path d=\"M8,54 H92 V64 a10,10 0 0 1 -10,10 H18 a10,10 0 0 1 -10,-10 Z\" fill=\"#0b6e5c\"/><path d=\"M17.5,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M17,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M18.9,36.5 a6.6,6.6 0 1 0 13.2,0 a6.6,6.6 0 1 0 -13.2,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17.9,37.5 c-3.4,-2 -2,-6.4 0.8,-7 c0.6,-3.6 5,-5.2 7.6,-3.4 c3.6,-1.6 7.2,1.2 7,4 c2.4,1.6 2.2,5 0,6.4 c-0.4,-3.6 -3.4,-5.2 -7.6,-5.2 c-4.4,0 -7.2,1.8 -7.8,5.2 Z\" fill=\"#aab3bb\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.8,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M26.2,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M42,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M41.5,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M43.4,36.5 a6.6,6.6 0 1 0 13.2,0 a6.6,6.6 0 1 0 -13.2,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M42.4,37.5 c-3.4,-2 -2,-6.4 0.8,-7 c0.6,-3.6 5,-5.2 7.6,-3.4 c3.6,-1.6 7.2,1.2 7,4 c2.4,1.6 2.2,5 0,6.4 c-0.4,-3.6 -3.4,-5.2 -7.6,-5.2 c-4.4,0 -7.2,1.8 -7.8,5.2 Z\" fill=\"#aab3bb\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M45.3,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50.7,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M66.5,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M66,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M67.9,36.5 a6.6,6.6 0 1 0 13.2,0 a6.6,6.6 0 1 0 -13.2,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M66.9,37.5 c-3.4,-2 -2,-6.4 0.8,-7 c0.6,-3.6 5,-5.2 7.6,-3.4 c3.6,-1.6 7.2,1.2 7,4 c2.4,1.6 2.2,5 0,6.4 c-0.4,-3.6 -3.4,-5.2 -7.6,-5.2 c-4.4,0 -7.2,1.8 -7.8,5.2 Z\" fill=\"#aab3bb\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M69.8,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M75.2,38 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#4a545e\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#4a545e\"/><path d=\"M24.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z\" fill=\"#ffffff\"/><path d=\"M68.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z\" fill=\"#ffffff\"/><path d=\"M44,70 V61 a3.4,3.4 0 0 1 6.8,0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "kindergarten": {"box": [1.9, 2.9, 96.2, 95.2], "svg": "<path d=\"M34,9 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M34,9 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M34,9 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#ec4b7c\"/><path d=\"M71,14 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -4.8,-3.4 h31 a4,4 0 0 0 4,-4 v-33.4 a5,5 0 0 1 6.8,4.8 Z\" fill=\"#b42a5e\"/><path d=\"M43,38 L50,20 L57,38 M45.5,32 H54.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#efad32\"/><path d=\"M50,56 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -4.8,-3.4 h31 a4,4 0 0 0 4,-4 v-33.4 a5,5 0 0 1 6.8,4.8 Z\" fill=\"#8e5400\"/><path d=\"M23.5,62 V80 M23.5,62 H30 a4.4,4.4 0 0 1 0,8.8 H23.5 M30,70.8 a4.6,4.6 0 0 1 0,9.2 H23.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55,51 h32 a5,5 0 0 1 5,5 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -5,-5 v-31 a5,5 0 0 1 5,-5 Z\" fill=\"#5b9aed\"/><path d=\"M92,56 v31 a5,5 0 0 1 -5,5 h-32 a5,5 0 0 1 -4.8,-3.4 h31 a4,4 0 0 0 4,-4 v-33.4 a5,5 0 0 1 6.8,4.8 Z\" fill=\"#1f5fc0\"/><path d=\"M78,65 A9.4,9.4 0 1 0 78,77\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29,50.5 H71 M50,50.5 V92\" fill=\"none\" stroke=\"#15191e\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "tourists": {"box": [1.9, 9.9, 96.2, 80.7], "svg": "<path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18,16 h64 a10,10 0 0 1 10,10 v38 a10,10 0 0 1 -10,10 h-64 a10,10 0 0 1 -10,-10 v-38 a10,10 0 0 1 10,-10 Z\" fill=\"#d7b3ff\"/><path d=\"M8,54 H92 V64 a10,10 0 0 1 -10,10 H18 a10,10 0 0 1 -10,-10 Z\" fill=\"#8242b7\"/><path d=\"M17.5,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M17,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M19.1,37.5 a6.4,6.4 0 1 0 12.8,0 a6.4,6.4 0 1 0 -12.8,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.3,37 h10.4 v1.6 a2.4,2.4 0 0 1 -4.6,0.6 h-1.2 a2.4,2.4 0 0 1 -4.6,-0.6 Z\" fill=\"#15191e\"/><path d=\"M19.5,34 c0.4,-9 11.6,-9 12,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15.9,34 a9.6,2.1 0 1 0 19.2,0 a9.6,2.1 0 1 0 -19.2,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M42,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M41.5,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M43.6,37.5 a6.4,6.4 0 1 0 12.8,0 a6.4,6.4 0 1 0 -12.8,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M44.8,37 h10.4 v1.6 a2.4,2.4 0 0 1 -4.6,0.6 h-1.2 a2.4,2.4 0 0 1 -4.6,-0.6 Z\" fill=\"#15191e\"/><path d=\"M44,34 c0.4,-9 11.6,-9 12,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M40.4,34 a9.6,2.1 0 1 0 19.2,0 a9.6,2.1 0 1 0 -19.2,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M66.5,23 h16 a3,3 0 0 1 3,3 v19 a3,3 0 0 1 -3,3 h-16 a3,3 0 0 1 -3,-3 v-19 a3,3 0 0 1 3,-3 Z\" fill=\"#eef6fb\"/><path d=\"M66,48 c0,-9 17,-9 17,0 Z\" fill=\"#717b86\"/><path d=\"M68.1,37.5 a6.4,6.4 0 1 0 12.8,0 a6.4,6.4 0 1 0 -12.8,0 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M69.3,37 h10.4 v1.6 a2.4,2.4 0 0 1 -4.6,0.6 h-1.2 a2.4,2.4 0 0 1 -4.6,-0.6 Z\" fill=\"#15191e\"/><path d=\"M68.5,34 c0.4,-9 11.6,-9 12,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M64.9,34 a9.6,2.1 0 1 0 19.2,0 a9.6,2.1 0 1 0 -19.2,0 Z\" fill=\"#efad32\" stroke=\"#15191e\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#4a545e\"/><path d=\"M62.5,75 a9.5,9.5 0 1 0 19,0 a9.5,9.5 0 1 0 -19,0 Z\" fill=\"#4a545e\"/><path d=\"M24.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z\" fill=\"#ffffff\"/><path d=\"M68.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z\" fill=\"#ffffff\"/><path d=\"M44.5,60 h11 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-11 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 Z\" fill=\"#ffffff\"/><path d=\"M47.1,65 a2.9,2.9 0 1 0 5.8,0 a2.9,2.9 0 1 0 -5.8,0 Z\" fill=\"#8242b7\"/><path d=\"M47,59 h6\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}, "chocolates": {"box": [0.9, 5.9, 98.2, 92.2], "svg": "<path d=\"M15,12 h70 a8,8 0 0 1 8,8 v64 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-64 a8,8 0 0 1 8,-8 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,12 h70 a8,8 0 0 1 8,8 v64 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-64 a8,8 0 0 1 8,-8 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15,12 h70 a8,8 0 0 1 8,8 v64 a8,8 0 0 1 -8,8 h-70 a8,8 0 0 1 -8,-8 v-64 a8,8 0 0 1 8,-8 Z\" fill=\"#a5672f\"/><path d=\"M82,12 H85 a8,8 0 0 1 8,8 V84 a8,8 0 0 1 -8,8 H74 a8,8 0 0 0 8,-8 Z\" fill=\"#6d3f14\"/><path d=\"M18,18 h64 a5,5 0 0 1 5,5 v20 a5,5 0 0 1 -5,5 h-64 a5,5 0 0 1 -5,-5 v-20 a5,5 0 0 1 5,-5 Z\" fill=\"#4a2a0c\"/><path d=\"M16.5,33 a10.5,10.5 0 1 0 21,0 a10.5,10.5 0 1 0 -21,0 Z\" fill=\"#c98b52\"/><path d=\"M19.5,36 l4,-6 l4,6.5 l4,-6.5 l3.6,4.5\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M44,23 h12 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-12 a4,4 0 0 1 -4,-4 v-12 a4,4 0 0 1 4,-4 Z\" fill=\"#f6ead8\"/><path d=\"M45.8,33 a4.2,4.2 0 1 0 8.4,0 a4.2,4.2 0 1 0 -8.4,0 Z\" fill=\"#8e5400\"/><path d=\"M62.5,33 a10.5,10.5 0 1 0 21,0 a10.5,10.5 0 1 0 -21,0 Z\" fill=\"#efad32\"/><path d=\"M66,29 L78,40 M71,25.5 L81.5,35\" fill=\"none\" stroke=\"#8e5400\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M7,65 h86 v11 h-86 Z\" fill=\"#efad32\"/>"}, "museum": {"box": [-0.1, 2.4, 100.2, 95], "svg": "<path d=\"M50,9 L93,33 H7 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M11,33 h78 a1,1 0 0 1 1,1 v7 a1,1 0 0 1 -1,1 h-78 a1,1 0 0 1 -1,-1 v-7 a1,1 0 0 1 1,-1 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14,42 H86 V81 H14 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8,81 h84 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-84 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 Z\" fill=\"#15191e\" stroke=\"#15191e\" stroke-width=\"12.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,9 L93,33 H7 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M11,33 h78 a1,1 0 0 1 1,1 v7 a1,1 0 0 1 -1,1 h-78 a1,1 0 0 1 -1,-1 v-7 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14,42 H86 V81 H14 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8,81 h84 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-84 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 Z\" fill=\"#ffffff\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14,42 H86 V81 H14 Z\" fill=\"#e9edf0\"/><path d=\"M45,53 h10 a1,1 0 0 1 1,1 v26 a1,1 0 0 1 -1,1 h-10 a1,1 0 0 1 -1,-1 v-26 a1,1 0 0 1 1,-1 Z\" fill=\"#a5672f\" stroke=\"#15191e\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16,42 h7 a1,1 0 0 1 1,1 v37 a1,1 0 0 1 -1,1 h-7 a1,1 0 0 1 -1,-1 v-37 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33,42 h7 a1,1 0 0 1 1,1 v37 a1,1 0 0 1 -1,1 h-7 a1,1 0 0 1 -1,-1 v-37 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60,42 h7 a1,1 0 0 1 1,1 v37 a1,1 0 0 1 -1,1 h-7 a1,1 0 0 1 -1,-1 v-37 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M77,42 h7 a1,1 0 0 1 1,1 v37 a1,1 0 0 1 -1,1 h-7 a1,1 0 0 1 -1,-1 v-37 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50,9 L93,33 H7 Z\" fill=\"#f6ead8\" stroke=\"#15191e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M41.5,18.5 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M48.1,18.5 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M54.7,18.5 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M41.5,24.1 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M48.1,24.1 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M54.7,24.1 h3.8 a1,1 0 0 1 1,1 v2.8 a1,1 0 0 1 -1,1 h-3.8 a1,1 0 0 1 -1,-1 v-2.8 a1,1 0 0 1 1,-1 Z\" fill=\"#6d3f14\"/><path d=\"M11,33 h78 a1,1 0 0 1 1,1 v7 a1,1 0 0 1 -1,1 h-78 a1,1 0 0 1 -1,-1 v-7 a1,1 0 0 1 1,-1 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8,81 h84 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-84 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 Z\" fill=\"#ffffff\" stroke=\"#15191e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"}};
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const INK = '#222222', GREY = '#66707a', PALE = '#b4bcc4', HAIR = '#dfe3e7', LIT = '#ffe27a', HOT = '#e8590c', WHITE = '#ffffff';
+const ROLES = {
+  theta: { f: '#fbe2b0', c: '#c98a0a', t: '#8e5400' },
+  data: { f: '#d5e5fb', c: '#3a78d6', t: '#1f5fc0' },
+  yhat: { f: '#c8f3e8', c: '#169a83', t: '#0b6e5c' },
+  loss: { f: '#fbd2de', c: '#d63f6f', t: '#b42a5e' },
+  valid: { f: '#e4ebb5', c: '#7f8d17', t: '#5f6a0c' },
+  test: { f: '#e7daf8', c: '#8557c9', t: '#6438a8' },
+  calc: { f: '#e9edf0', c: '#66707a', t: '#222222' },
+  plain: { f: '#ffffff', c: '#222222', t: '#222222' },
+};
+const role = r => { const q = ROLES[r || 'plain']; if (!q) throw new Error('no role ' + r); return q; };
+const SYMBOLS = {
+  theta: ['\u03b8', 'theta'], y: ['y', 'data'], x: ['x', 'data'], X: ['X', 'data'], yhat: ['\u0177', 'yhat'],
+  L: ['L', 'loss'], R: ['R', 'loss'], l: ['l', 'loss'], eps: ['\u03b5', null], alpha: ['\u03b1', null], nabla: ['\u2207', null], pi: ['\u03c0', null],
+  W: ['W', 'theta'], b: ['b', 'theta'], H: ['H', 'calc'],
+};
+const FONT = { sans: '"Helvetica Neue", Helvetica, Arial, sans-serif', serif: '"Times New Roman", Times, serif', mono: 'Menlo, Consolas, monospace' };
+
+let G = null, LAYER = null, SCREEN = null, STILL = false;
+const E = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); (p || G).appendChild(e); return e; };
+const group = (a, fn) => { const g = G; G = E('g', a, g); fn(); G = g; };
+const fade = (op, fn) => group({ opacity: op }, fn);
+const at = (x, y, s, fn) => group({ transform: `translate(${x},${y}) scale(${s})` }, fn);
+const range = n => Array.from({ length: n }, (_, i) => i);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num = (v, d = 2) => { if (typeof v !== 'number') return String(v); if (Math.abs(v) >= 1e7) return v.toExponential(1).replace(/-/g, '\u2212'); const r = Number((v + Math.sign(v) * 1e-9).toFixed(d)); return (Object.is(r, -0) ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: d }).replace(/-/g, '\u2212'); };
+
+function runsOf(str, o) {
+  const out = [], base = { font: o.m ? 'serif' : 'sans', b: !!o.b, i: false, c: o.c || INK, k: 1, up: 0 };
+  let last = base;
+  const push = (t, p) => { if (t === '') return; const r = Object.assign({}, base, p, { t }); out.push(r); if (!r.up) last = r; };
+  const plain = t => o.m ? t.replace(/-/g, '\u2212').replace(/ x /g, ' \u00d7 ') : t.replace(/(^|[\s(=,])-(?=\d)/g, '$1\u2212').replace(/(\d) x (?=\d)/g, '$1 \u00d7 ');
+  const re = /`([^`]*)`|\*\*([^*]+)\*\*|@([A-Za-z]+)|([_^])(?:\{([^}]*)\}|([A-Za-z0-9*]))|([^`*@_^]+|[\s\S])/g;
+  for (let q; (q = re.exec(str));) {
+    if (q[1] != null) push(q[1], { font: 'mono', k: .9 });
+    else if (q[2] != null) push(plain(q[2]), { b: true });
+    else if (q[3] != null) { const s = SYMBOLS[q[3]]; if (!s) throw new Error('no symbol @' + q[3]); push(s[0], { font: 'serif', i: s[0] !== '\u2207', k: o.m ? 1 : 1.12, c: o.c || (s[1] ? ROLES[s[1]].t : INK), over: s[2] }); }
+    else if (q[4]) push(plain(q[5] != null ? q[5] : q[6]), { font: last.font, i: false, k: last.k * .68, up: q[4] === '^' ? .38 : -.24, c: last.c, b: last.b });
+    else push(plain(q[7]), {});
+  }
+  return out;
+}
+const pen = document.createElement('canvas').getContext('2d');
+const wide = (r, s) => { pen.font = `${r.i ? 'italic ' : ''}${r.b ? 700 : 400} ${s * r.k}px ${FONT[r.font]}`; return pen.measureText(r.t).width; };
+function layout(str, s, o) {
+  const atoms = [], max = o.w || 1e9;
+  let word = null;
+  for (const r of runsOf(String(str), o)) for (const t of r.t.split(/(\n| +)/)) {
+    if (t === '') continue;
+    const gap = t === '\n' ? 'line' : /^ +$/.test(t) ? 'space' : '', q = Object.assign({}, r, { t }), w = gap === 'line' ? 0 : wide(q, s);
+    if (gap) { atoms.push({ gap, runs: [q], w }); word = null; } else { if (!word) atoms.push(word = { gap: '', runs: [], w: 0 }); word.runs.push(q); word.w += w; }
+  }
+  const lines = [{ runs: [], w: 0 }];
+  let held = null;
+  for (const a of atoms) {
+    let ln = lines[lines.length - 1];
+    if (a.gap === 'line') { lines.push({ runs: [], w: 0 }); held = null; continue; }
+    if (a.gap) { held = a; continue; }
+    if (ln.runs.length && ln.w + (held ? held.w : 0) + a.w > max) { lines.push(ln = { runs: [], w: 0 }); held = null; }
+    for (const q of held && ln.runs.length ? [held, a] : [a]) { ln.runs.push(...q.runs); ln.w += q.w; }
+    held = null;
+  }
+  return lines;
+}
+const width = (str, s = 22, o = {}) => Math.max(...layout(str, s, o).map(l => l.w));
+function T(x, y, str, o = {}) {
+  const s = o.s || 22, lh = (o.lh || 1.28) * s, lines = layout(str, s, o), w = Math.max(...lines.map(l => l.w));
+  const e = E('text', { class: 't', 'data-s': s, transform: o.turn ? `rotate(${o.turn} ${x} ${y})` : null });
+  lines.forEach((ln, i) => {
+    let px = x - (o.a === 'middle' ? ln.w / 2 : o.a === 'end' ? ln.w : 0);
+    ln.runs.forEach(r => {
+      const t = E('tspan', { x: px.toFixed(2), y: (y + i * lh - r.up * s).toFixed(2), 'font-family': FONT[r.font], 'font-size': (s * r.k).toFixed(2), 'font-weight': r.b ? 700 : 400, 'font-style': r.i ? 'italic' : 'normal', fill: r.c }, e);
+      t.textContent = r.t; if (r.over) accent(r.over, px + wide(r, s) * .56, y + i * lh - r.up * s, s * r.k, r.c); px += wide(r, s);
+    });
+  });
+  return { x: x - (o.a === 'middle' ? w / 2 : o.a === 'end' ? w : 0), y: y - s, w, h: (lines.length - 1) * lh + 1.25 * s };
+}
+const F = (x, y, str, o = {}) => T(x, y, str, Object.assign({ s: 40, m: true }, o));   // a formula
+const accent = (kind, x, y, u, c) => path(kind === 'hat' ? [[x - .15 * u, y - .55 * u], [x, y - .7 * u], [x + .15 * u, y - .55 * u]] : [[x - .2 * u, y - .57 * u], [x + .24 * u, y - .57 * u]], { c, w: Math.max(1.3, u * (kind === 'hat' ? .055 : .045)) });
+const link = (x, y, str, url, o = {}) => { const g = G; G = E('a', { href: url, target: '_blank', rel: 'noopener', 'text-decoration': 'underline' }, g); const b = T(x, y, str, Object.assign({ c: '#1f5fc0' }, o)); G = g; return b; };
+const say = str => T(40, 92, str, { s: 23, w: 1200 });                                 // the sentence under the title
+function chip(x, y, str, to, o = {}) {
+  const s = o.s || 22, w = width(str, s) + 78, h = 2 * s, left = o.a === 'end' ? x - w : x, m = y + h / 2, g = G;
+  G = E('a', { href: to, class: 'chip' }, g);
+  box(left, y, w, h, { r: h / 2 }); T(left + (o.back ? 58 : 20), m + s * .36, str, { s });
+  arrow(o.back ? [[left + 46, m], [left + 18, m]] : [[left + w - 46, m], [left + w - 18, m]], { w: 2.5 });
+  G = g; return { x: left, y, w, h };
+}
+function note(x, y, w, str, o = {}) {
+  const s = o.s || 20, lines = layout(str, s, { w: w - 24 }), h = lines.length * s * 1.28 + 18, cx = x + w / 2, cy = y + h / 2;
+  if (o.to) {
+    const [tx, ty] = o.to, inX = tx > x && tx < x + w, inY = ty > y && ty < y + h;
+    const px = inX ? tx : tx < x ? x : x + w, py = inX ? (ty < y ? y : y + h) : inY ? ty : cy;
+    line(px, py, tx, ty, { w: 1.5 }); E('circle', { cx: tx, cy: ty, r: 3.5, fill: INK });
+  }
+  box(x, y, w, h, { r: 4, w: 1.5 });
+  T(x + 12, y + 9 + s * .95, str, { s, w: w - 24 });
+  return { x, y, w, h };
+}
+
+const box = (x, y, w, h, o = {}) => E('rect', { x, y, width: Math.max(0, w), height: Math.max(0, h), rx: o.r == null ? 3 : o.r, fill: o.f || (o.role ? role(o.role).f : WHITE), stroke: o.c || (o.role ? role(o.role).c : INK), 'stroke-width': o.w == null ? 2 : o.w, 'stroke-dasharray': o.d });
+const line = (x1, y1, x2, y2, o = {}) => E('line', { x1, y1, x2, y2, stroke: o.c || INK, 'stroke-width': o.w || 2, 'stroke-dasharray': o.d, 'stroke-linecap': 'round' });
+const path = (d, o = {}) => E('path', { d: typeof d === 'string' ? d : 'M' + d.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + (o.z ? ' Z' : ''), fill: o.f || 'none', stroke: o.c || INK, 'stroke-width': o.w == null ? 2.5 : o.w, 'stroke-dasharray': o.d, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+const dot = (x, y, o = {}) => E('circle', { cx: x, cy: y, r: o.r || 8, fill: o.f || (o.role ? role(o.role).c : INK), stroke: o.c || WHITE, 'stroke-width': o.w == null ? 2 : o.w });
+const ring = (x, y, w, h, o = {}) => box(x - 5, y - 5, w + 10, h + 10, { f: 'none', c: o.c || HOT, w: 4, r: 8 });
+function arrow(p, o = {}) {
+  const c = o.c || INK, w = o.w || 2.5, h = o.h || 6 + 3 * w, [x2, y2] = p[p.length - 1], [x1, y1] = p[p.length - 2], a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+  const k = Math.min(h * .8, len * .9), q = p.slice(0, -1).concat([[x2 - k * Math.cos(a), y2 - k * Math.sin(a)]]);
+  path(q, { c, w, d: o.d });
+  E('path', { d: `M${x2},${y2} L${x2 - h * Math.cos(a - .42)},${y2 - h * Math.sin(a - .42)} L${x2 - h * Math.cos(a + .42)},${y2 - h * Math.sin(a + .42)} Z`, fill: c });
+}
+const fly = (x1, y1, x2, y2) => arrow([[x1, y1], [x2, y2]], { c: HOT, w: 3, d: '9 6' });          // a number that goes there
+function span(x1, x2, y, str, o = {}) {
+  const c = o.c || INK, s = o.s || 22; line(x1, y, x2, y, { c }); line(x1, y - 7, x1, y + 7, { c }); line(x2, y - 7, x2, y + 7, { c });
+  if (str) T((x1 + x2) / 2, o.above ? y - 12 : y + s + 6, str, { s, a: 'middle', c: o.tc, m: o.m });
+}
+function rise(y1, y2, x, str, o = {}) {
+  const c = o.c || INK, s = o.s || 22; line(x, y1, x, y2, { c }); line(x - 7, y1, x + 7, y1, { c }); line(x - 7, y2, x + 7, y2, { c });
+  if (str) T(o.left ? x - 14 : x + 14, (y1 + y2) / 2 + s * .35, str, { s, a: o.left ? 'end' : 'start', c: o.tc, m: o.m });
+}
+
+function cell(x, y, w, h, v, o = {}) {
+  const r = role(o.role || 'plain');
+  box(x, y, w, h, { f: o.f || (o.pale ? WHITE : r.f), c: o.pale ? PALE : r.c, w: 1.8, d: o.d });
+  const str = typeof v === 'number' ? num(v, o.dp == null ? 2 : o.dp) : v == null ? '' : String(v);
+  let s = o.s || Math.min(24, h * .52);
+  while (str && s > 11 && width(str, s, { b: true, m: o.m }) > w - 6) s -= 1;
+  if (str) T(x + w / 2, y + h / 2 + s * .36, str, { s, a: 'middle', b: o.b !== false, m: o.m, c: o.pale ? PALE : o.c || r.t });
+  if (o.ring) ring(x, y, w, h);
+}
+function grid(x, y, rows, o = {}) {
+  const cw = o.cw || 52, ch = o.ch || 40, gap = o.gap == null ? 0 : o.gap, n = rows[0].length, m = rows.length;
+  const X = j => x + j * (cw + gap), Y = i => y + i * (ch + gap), w = n * cw + (n - 1) * gap, h = m * ch + (m - 1) * gap;
+  rows.forEach((r, i) => r.forEach((v, j) => cell(X(j), Y(i), cw, ch, v, { role: typeof o.role === 'function' ? o.role(i, j) : o.role, s: o.s, pale: typeof o.pale === 'function' ? o.pale(i, j) : o.pale, dp: o.dp, b: o.b, d: o.d })));
+  if (o.ring) rows.forEach((r, i) => r.forEach((v, j) => { if (o.ring(i, j)) ring(X(j) + 3, Y(i) + 3, cw - 6, ch - 6); }));
+  if (o.name) {
+    const s = o.ns || 26, k = { s, m: true, c: o.nc };
+    if (o.side === 'left') T(x - 14, y + h / 2 + s * .35, o.name, Object.assign(k, { a: 'end' }));
+    else if (o.side === 'right') T(x + w + 14, y + h / 2 + s * .35, o.name, k);
+    else if (o.side === 'bottom') T(x + w / 2, y + h + s + 4, o.name, Object.assign(k, { a: 'middle' }));
+    else T(x + w / 2, y - 12, o.name, Object.assign(k, { a: 'middle' }));
+  }
+  return { x, y, w, h, cx: j => X(j) + cw / 2, cy: i => Y(i) + ch / 2, right: x + w, bottom: y + h };
+}
+const row = (x, y, v, o = {}) => grid(x, y, [v], o);
+const col = (x, y, v, o = {}) => grid(x, y, v.map(q => [q]), o);
+function block(x, y, w, h, o = {}) {
+  const r = role(o.role); box(x, y, w, h, { role: o.role, d: o.d });
+  range(Math.max(0, (o.rows || 1) - 1)).forEach(i => line(x, y + (i + 1) * h / o.rows, x + w, y + (i + 1) * h / o.rows, { c: r.c, w: .6 }));
+  range(Math.max(0, (o.cols || 1) - 1)).forEach(j => line(x + (j + 1) * w / o.cols, y, x + (j + 1) * w / o.cols, y + h, { c: r.c, w: .6 }));
+  if (o.name) T(x + w / 2, o.under ? y + h + 28 : y - 12, o.name, { s: o.ns || 24, a: 'middle', m: !o.code, c: r.t });
+  if (o.across) span(x, x + w, y - (o.name && !o.under ? 48 : 18), o.across, { above: true, s: 18 });
+  if (o.down) { line(x - 16, y, x - 16, y + h); line(x - 22, y, x - 10, y); line(x - 22, y + h, x - 10, y + h); T(x - 26, y + h / 2, o.down, { s: 18, a: 'middle', turn: -90 }); }
+  return { x, y, w, h, right: x + w, bottom: y + h };
+}
+function table(x, y, heads, rows, o = {}) {
+  const n = heads.length, cw = Array.isArray(o.cw) ? o.cw : range(n).map(() => o.cw || 130), ch = o.ch || 42, X = j => x + cw.slice(0, j).reduce((a, b) => a + b, 0);
+  heads.forEach((h, j) => T(X(j) + cw[j] / 2, y + 24, h, { s: o.hs || 20, a: 'middle', m: o.m, c: o.roles ? role(o.roles[j]).t : INK }));
+  rows.forEach((r, i) => { if (o.upto != null && i >= o.upto) return; r.forEach((v, j) => cell(X(j), y + 36 + i * ch, cw[j], ch, v, { role: o.roles && o.roles[j], s: o.s || 22, dp: o.dp })); if (o.lit === i) ring(x + 4, y + 40 + i * ch, X(n) - x - 8, ch - 8); });
+  return { x, y, w: X(n) - x, h: 36 + rows.length * ch, cy: i => y + 36 + (i + .5) * ch, right: X(n) };
+}
+
+function method(o) {
+  const n = o.steps.length, h = o.h || 62, gap = o.gap == null ? 26 : o.gap, Y = i => o.y + (i - 1) * (h + gap), up = o.upto == null ? n : o.upto, back = o.back || 2;
+  o.steps.forEach((t, k) => {
+    const i = k + 1; if (i > up) return;
+    if (i > 1) arrow([[o.x + o.w / 2, Y(i) - gap + 1], [o.x + o.w / 2, Y(i) - 2]], { w: 2 });
+    const lit = Array.isArray(o.lit) ? o.lit.includes(i) : o.lit === i;
+    box(o.x, Y(i), o.w, h, { f: lit ? LIT : WHITE, r: 6, c: o.pale ? PALE : INK });
+    T(o.x + 16, Y(i) + h / 2 + 9, String(i), { s: 24, b: true, c: o.pale ? GREY : INK });
+    const m = Array.isArray(o.m) ? o.m[k] : o.m, s = m ? (o.s || 20) * 1.3 : o.s || 20, lines = layout(t, s, { w: o.w - 66, m }).length;
+    T(o.x + 48, Y(i) + h / 2 + s * .35 - (lines - 1) * s * .64, t, { s, w: o.w - 66, m });
+  });
+  if (o.loop && up === n) { const x = o.x + o.w, a = Y(n) + h / 2, b = Y(back) + h / 2; arrow([[x + 2, a], [x + 34, a], [x + 34, b], [x + 3, b]], { w: 2 }); }
+  return { x: o.x, right: o.x + o.w, cy: i => Y(i) + h / 2, top: i => Y(i), bottom: Y(n) + h };
+}
+
+function plot(o) {
+  const X = v => o.x + (v - o.xr[0]) / (o.xr[1] - o.xr[0]) * o.w, Y = v => o.y + o.h - (v - o.yr[0]) / (o.yr[1] - o.yr[0]) * o.h, s = o.s || 18;
+  box(o.x, o.y, o.w, o.h, { f: o.f || '#fafbfc', c: 'none', w: 0 });
+  if (!o.bare) { line(o.x, o.y + o.h, o.x + o.w, o.y + o.h); line(o.x, o.y, o.x, o.y + o.h); }
+  (o.xt || []).forEach(v => { line(X(v), o.y + o.h, X(v), o.y + o.h + 6); T(X(v), o.y + o.h + 8 + s, o.xf ? o.xf(v) : num(v), { s, a: 'middle' }); });
+  (o.yt || []).forEach(v => { line(o.x - 6, Y(v), o.x, Y(v)); T(o.x - 11, Y(v) + s * .35, o.yf ? o.yf(v) : num(v), { s, a: 'end' }); });
+  if (o.xl) T(o.x + o.w / 2, o.y + o.h + 2 * s + 18, o.xl, { s: s + 1, a: 'middle' });
+  if (o.yl) T(o.x - 6, o.y - 14, o.yl, { s: s + 1 });
+  const P = {
+    x: X, y: Y,
+    curve(f, q = {}) { const p = typeof f === 'function' ? range(q.n || 161).map(i => { const v = o.xr[0] + i / ((q.n || 161) - 1) * (o.xr[1] - o.xr[0]); return [v, f(v)]; }).filter(v => v[1] >= o.yr[0] && v[1] <= o.yr[1]) : f; path(p.map(v => [X(v[0]), Y(v[1])]), { c: q.c || (q.role ? role(q.role).c : INK), w: q.w || 3, d: q.d }); },
+    dot(a, b, q = {}) { dot(X(a), Y(b), q); },
+    tri(a, b, a2, b2, q = {}) { hop(X(a), Y(b), X(a2), Y(b2), q); },
+    v(a, q = {}) { line(X(a), q.to == null ? o.y : Y(q.to), X(a), o.y + o.h, Object.assign({ d: '4 5', c: GREY, w: 1.5 }, q)); },
+    hz(b, q = {}) { line(o.x, Y(b), q.to == null ? o.x + o.w : X(q.to), Y(b), Object.assign({ d: '4 5', c: GREY, w: 1.5 }, q)); },
+  };
+  return P;
+}
+function hop(x1, y1, x2, y2, o = {}) {
+  const s = o.s || 20, down = y2 > y1;
+  path([[x1, y1], [x2, y1], [x2, y2]], { f: LIT, c: 'none', w: 0, z: true });
+  if (o.slant !== false) line(x1, y1, x2, y2, { w: 2, c: GREY });
+  if (Math.abs(x2 - x1) > 1) line(x1, y1, x2, y1, { w: 3.5 });
+  if (Math.abs(y2 - y1) > 1) line(x2, y1, x2, y2, { w: 3.5, c: HOT });
+  if (o.across) T((x1 + x2) / 2, down ? y1 - 12 : y1 + s + 8, o.across, { s, a: 'middle' });
+  if (o.change) T(x2 + (o.right === false ? -12 : 12), (y1 + y2) / 2 + s * .35, o.change, { s, a: o.right === false ? 'end' : 'start', c: '#b84300' });
+}
+
+function icon(name, x, y, h, o = {}) {
+  const d = ICONS[name]; if (!d) throw new Error('no icon ' + name);
+  const [bx, by, bw, bh] = d.box, k = h / bh;
+  const g = E('g', { class: 'icon', transform: `translate(${x},${y}) rotate(${o.turn || 0}) scale(${o.face === -1 ? -k : k},${k}) translate(${-(bx + bw / 2)},${-(by + bh)})`, opacity: o.op });
+  g.innerHTML = d.svg; return g;
+}
+const hopper = (x, y, h = 46, o = {}) => icon('grasshopper', x, y, h, o);                          // its feet at (x, y)
+const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 5, c: o.c || HOT }); line(x - r, y + r, x + r, y - r, { w: 5, c: o.c || HOT }); };
+
+const person = (x, y, h, o = {}) => { const c = o.c || GREY, r = h * .15; E('circle', { cx: x, cy: y - h + r, r, fill: c }); path(`M${x - h * .22},${y} V${y - h * .42} A${h * .22},${h * .22} 0 0 1 ${x + h * .22},${y - h * .42} V${y} Z`, { f: c, c: 'none', w: 0 }); };
+function die(x, y, a = 54, n = 5) {
+  box(x - a / 2, y - a / 2, a, a, { r: a * .18, w: 3 });
+  const d = a * .27, p = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [0, 0], [-1, 1], [1, -1]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] }[n];
+  p.forEach(([i, j]) => E('circle', { cx: x + i * d, cy: y + j * d, r: a * .085, fill: INK }));
+}
+function code(x, y, w, text, o = {}) {
+  const lines = text.replace(/\n+$/, '').split('\n'), nums = o.nums !== false, left = nums ? 44 : 14, long = Math.max(...lines.map(l => l.length)), s = Math.min(o.s || 18, (w - left - 14) / (long * .602)), lh = s * 1.42, h = lines.length * lh + 20, first = o.first || 1;
+  const Y = i => y + 10 + (i - first) * lh, pairs = !o.lit ? [] : Array.isArray(o.lit[0]) ? o.lit : [o.lit];
+  box(x, y, w, h, { f: '#f4f6f8', c: PALE, w: 1.5 });
+  pairs.forEach(([a, b]) => box(x + 2, Y(a), w - 4, (b - a + 1) * lh, { f: LIT, c: 'none', w: 0, r: 2 }));
+  lines.forEach((l, k) => {
+    if (o.upto != null && k >= o.upto) return;
+    const i = first + k, base = Y(i) + lh * .5 + s * .35;
+    if (nums) T(x + 32, base, String(i), { s: Math.max(15.5, s * .8), a: 'end', c: GREY });
+    if (!l.trim()) return;
+    const e = E('text', { class: 't', 'data-s': s, x: x + left, y: base, 'font-family': FONT.mono, 'font-size': s, 'xml:space': 'preserve', fill: INK }); e.style.whiteSpace = 'pre'; e.textContent = l;
+  });
+  return { x, y, w, h, cy: i => Y(i) + lh / 2, right: x + w, bottom: y + h };
+}
+
+const TYPED = {}, TRIED = {}, MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let FIELD = null;
+const typed = (id, value) => TYPED[id] == null ? value : TYPED[id], tried = id => TRIED[id] || [];
+function field(o) {
+  const v = typed(o.id, o.value), w = o.w || 150, h = 54, col = role(o.role || 'theta').t;
+  if (o.label) T(o.x, o.y - 12, o.label, { s: 22 });
+  if (o.unit) T(o.x + w + 12, o.y + h / 2 + 9, o.unit, { s: 26 });
+  box(o.x, o.y, w, h, { r: 4 });
+  if (STILL) { T(o.x + 14, o.y + h / 2 + 11, String(v), { s: 30, b: true, c: col }); return v; }
+  const e = document.createElement('input');
+  Object.assign(e, { className: 'field', type: 'text', inputMode: 'decimal', autocomplete: 'off', spellcheck: false, maxLength: 7, value: String(v) });
+  e.setAttribute('aria-label', o.label || o.id); e.style.cssText = `left:${o.x}px;top:${o.y}px;width:${w}px;height:${h}px;color:${col}`;
+  e.oninput = () => wrong(null);
+  e.onkeydown = ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const untouched = e.value === FIELD.was, k = ev.key; ev.stopPropagation();
+    if (k === 'Enter' || k === 'PageDown' || untouched && (k === 'ArrowRight' || k === ' ')) { ev.preventDefault(); next(); }
+    else if (k === 'PageUp' || untouched && k === 'ArrowLeft') { ev.preventDefault(); back(); }
+    else if (k === ' ') ev.preventDefault();
+    else if (k === 'Escape') { e.value = FIELD.was; wrong(null); e.blur(); }
+  };
+  LAYER.host.appendChild(e); FIELD = { o, e, was: String(v) };
+  if (o.now && MOUSE) setTimeout(() => { if (e.isConnected) { e.focus({ preventScroll: true }); e.select(); } }, 0);
+  return v;
+}
+function wrong(str) {
+  const f = FIELD; if (f.hint) { f.hint.remove(); f.hint = null; }
+  if (!str) return;
+  const d = f.hint = document.createElement('div'); d.className = 'hint'; d.textContent = str; d.style.cssText = `left:${f.o.x}px;top:${f.o.y + 60}px`; LAYER.host.appendChild(d);
+}
+function take() {
+  const f = FIELD; if (!f || !f.e.isConnected || f.e.value === f.was) return true;
+  const o = f.o, str = f.e.value.trim().replace(',', '.').replace(/^\+/, ''), v = /^(\d+\.?\d*|\.\d+)$/.test(str) ? Number(str) : NaN;
+  if (!(o.min == null ? v > 0 : v >= o.min) || v > (o.max == null ? 1e6 : o.max)) { wrong(o.hint || 'Type a positive number, such as 6.5.'); f.e.focus({ preventScroll: true }); f.e.select(); return false; }
+  const same = v === typed(o.id, o.value); TYPED[o.id] = v; if (!same) TRIED[o.id] = tried(o.id).concat(v);
+  if (o.go || same) return true;
+  redraw(); return false;
+}
+
+const part = (id, slides) => { const p = PAGE.parts.find(q => q.id === id); if (!p) throw new Error('no part ' + id); p.slides = (p.slides || []).concat(slides); };
+const SCREENS = [];
+function collect() {
+  let no = 0;
+  PAGE.parts.forEach((p, i) => {
+    if (PAGE.only && p.first) no = p.first - 1;
+    const add = (s, k) => SCREENS.push(Object.assign({ part: i, k, key: p.id + '.' + k }, s));
+    add({ kind: 'sep', title: p.name, clicks: 1, enter() { if (p.kind === 'live') startPython(); }, draw: () => separator(p, i) }, 0);
+    if (p.kind === 'live') liveScreens(p).forEach((s, k) => add(s, k + 1));
+    else (p.slides || []).forEach((s, k) => add(Object.assign({ kind: 'slide', no: ++no }, s), k + 1));
+  });
+  SCREENS.total = no;
+}
+function separator(p, i) {
+  if (p.group) T(40, 128, p.group, { s: 30, b: true, c: GREY });
+  T(40, 200, p.name, { s: 54, b: true, w: 700 });
+  T(40, 200 + 64 * layout(p.name, 54, { b: true, w: 700 }).length, p.what, { s: 26, w: 640, c: GREY });
+  if (p.aside) return;
+  let y = p.group ? 72 : 114;
+  PAGE.parts.forEach((q, k) => {
+    if (q.aside) return;
+    if (q.group && opens(k)) { y += k ? 84 : 56; T(780, y, q.group, { s: 24, b: true, c: q.group === p.group ? INK : GREY }); }
+    y += 56;
+    if (k === i) box(780, y - 34, 460, 48, { f: LIT, c: LIT, r: 6 });
+    T(800, y, q.name, { s: Math.min(24, 24 * 422 / width(q.name, 24, { b: true })), b: k === i, c: k === i ? INK : GREY });
+  });
+}
+const opens = k => k === 0 || PAGE.parts[k].group !== PAGE.parts[k - 1].group;
+const framesOf = (s, c) => s.play && s.play[c] ? s.play[c][0] : 1;
+let TIMER = null;
+const titleOf = s => typeof s.title === 'function' ? s.title() : s.title;
+function render(s, c, host, still, f) {
+  host.textContent = ''; STILL = still; SCREEN = s; s.click = c; FIELD = null;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('width', 1280); svg.setAttribute('height', 720); host.appendChild(svg);
+  LAYER = { svg, host }; G = svg;
+  if (s.kind !== 'sep') T(40, 52, titleOf(s), { s: 34, b: true });
+  try { s.draw(c, s, f || framesOf(s, c)); if (off(s)) chip(1240, 18, off(s).back, addressOf(...home(s)), { a: 'end', back: true, s: 20 }); } catch (e) { T(40, 400, 'ERROR ' + e.message, { s: 26, c: '#cc0000', w: 1200 }); console.error(`${s.key} click ${c}: ${e.stack || e.message}`); }
+}
+
+let NOW = 0, CLICK = 1, DRAWN = false, HOME = null;
+const $ = id => document.getElementById(id);
+const off = s => PAGE.parts[s.part].aside;
+const home = s => { if (HOME) return HOME; const i = SCREENS.map(q => PAGE.parts[q.part].id).lastIndexOf(off(s).of); return [i, SCREENS[i].clicks]; };
+const beyond = d => { const s = SCREENS[NOW], t = SCREENS[NOW + d]; return t && (off(t) ? t.part === s.part : !off(s)) ? NOW + d : -1; };
+const nameOf = s => s.kind === 'sep' ? PAGE.parts[s.part].name : `${s.no || s.k}  ${titleOf(s)}`;
+const goesOn = () => { const s = SCREENS[NOW]; return CLICK === s.clicks && beyond(1) < 0 && off(s) ? 'Return' : s.next ? s.next(CLICK) : 'Next'; };
+const addressOf = (i, c) => { const s = SCREENS[i]; return '#' + (s.kind === 'slide' ? s.no + '.' + c : s.kind === 'live' ? `${PAGE.parts[s.part].id}.${s.k}.${c}` : PAGE.parts[s.part].id); };
+const address = () => addressOf(NOW, CLICK);
+function redraw() {
+  clearTimeout(TIMER);
+  const s = SCREENS[NOW]; render(s, CLICK, $('stage'), false); DRAWN = true;
+  const last = CLICK === s.clicks && beyond(1) < 0, p = PAGE.parts[s.part], n = p.kind === 'live' ? `step ${s.k} of ${p.steps.length}` : `slide ${s.no} of ${SCREENS.total}`;
+  $('pos').textContent = s.kind === 'sep' ? p.name : `${n}${s.clicks > 1 ? `, click ${CLICK} of ${s.clicks}` : ''}`;
+  SCREENS.forEach((q, k) => { if (typeof q.title === 'function') $('jump').options[k].textContent = nameOf(q); });
+  $('jump').value = NOW; $('back').disabled = NOW === 0 && CLICK === 1;
+  $('next').textContent = goesOn(); $('next').disabled = last && !off(s);
+  document.querySelectorAll('#parts button').forEach((b, i) => b.classList.toggle('on', off(s) ? PAGE.parts[i].id === off(s).of : i === s.part));
+  if (location.hash !== address()) history.replaceState(null, '', address());
+}
+function go(i, c) { const k = clamp(i, 0, SCREENS.length - 1), t = SCREENS[k]; if (DRAWN && off(t) && !off(SCREENS[NOW])) HOME = [NOW, CLICK]; NOW = k; CLICK = clamp(c === 'last' ? t.clicks : c || 1, 1, t.clicks); if (t.enter) t.enter(); redraw(); }
+function next() { if (!take()) return; const s = SCREENS[NOW]; if (s.onnext && s.onnext(CLICK)) return; if (CLICK < s.clicks) { CLICK++; redraw(); } else if (beyond(1) >= 0) go(NOW + 1, 1); else { if (off(s)) go(...home(s)); return; } play(); }
+function play() {
+  const s = SCREENS[NOW], n = framesOf(s, CLICK), t0 = performance.now(); let f = 0; if (n < 2) return;
+  const tick = () => { render(s, CLICK, $('stage'), false, ++f); if (f < n) TIMER = setTimeout(tick, t0 + f * s.play[CLICK][1] - performance.now()); }; tick();
+}
+function back() { const s = SCREENS[NOW]; if (CLICK > 1) { CLICK--; redraw(); } else if (beyond(-1) >= 0) go(NOW - 1, 'last'); else if (off(s)) go(...home(s)); }
+function open(h) {
+  const q = decodeURIComponent(h.replace(/^#/, '')), m = /^(\d+)(?:\.(\d+))?$/.exec(q);
+  if (m) { const i = SCREENS.findIndex(s => s.no === +m[1]); if (i >= 0) return go(i, +m[2] || 1); }
+  const w = q.split('.'), p = PAGE.parts.findIndex(x => x.id === w[0]);
+  if (p >= 0) { const i = SCREENS.findIndex(s => s.part === p && s.k === (+w[1] || 0)); if (i >= 0) return go(i, +w[2] || 1); }
+  go(0, 1);
+}
+function fit() {
+  const bar = $('bar'), parts = $('parts'); parts.style.display = ''; if (bar.scrollWidth > bar.clientWidth) parts.style.display = 'none';
+  const b = $('room').getBoundingClientRect(), k = Math.min(b.width / 1280, b.height / 720), s = $('stage'); s.style.transform = `translate(${(b.width - 1280 * k) / 2}px, ${(b.height - 720 * k) / 2}px) scale(${k})`;
+}
+const shown = n => n > 12 ? [...range(10), n - 1] : range(n);
+function sheet(q, tile) {
+  const m = /^([^.]+)(?:\.(\d+)(?:-(\d+))?)?$/.exec(q), i = PAGE.parts.findIndex(p => p.id === m[1]), a = m[2] ? +m[2] : 0, b = m[3] ? +m[3] : m[2] ? a : 1e9;
+  document.body.className = 'sheet'; document.body.textContent = '';
+  if (i < 0) { document.body.textContent = 'no part ' + m[1]; return; }
+  SCREENS.filter(s => s.part === i && s.k >= a && s.k <= b).forEach(s => range(s.clicks).forEach(k => shown(framesOf(s, k + 1)).forEach(g => {
+    const f0 = g + 1 < framesOf(s, k + 1) ? g + 1 : 0, name = `${s.no || s.k}.${k + 1}` + (f0 ? ' frame ' + f0 : ''), d = document.createElement('div'), l = document.createElement('b'), f = document.createElement('div'), h = document.createElement('div');
+    d.className = 'tile'; f.style.width = tile + 'px'; f.style.height = tile * .5625 + 'px'; h.className = 'host'; h.style.transform = `scale(${tile / 1280})`; h.dataset.at = name;
+    l.textContent = name; f.appendChild(h); d.append(l, f); document.body.appendChild(d); render(s, k + 1, h, true, f0);
+  })));
+  document.body.dataset.ready = 1;
+}
+window.addEventListener('DOMContentLoaded', () => {
+  collect();
+  const q = new URLSearchParams(location.search);
+  if (q.has('sheet')) { sheet(q.get('sheet'), +q.get('w') || 480); return; }
+  PAGE.parts.forEach((p, i) => {
+    const b = document.createElement('button'); b.textContent = p.short || p.name; b.onclick = () => go(SCREENS.findIndex(s => s.part === i), 1); if (i && opens(i)) b.className = 'opens'; if (!p.aside) $('parts').appendChild(b);
+    const o = document.createElement('optgroup'); o.label = (p.group ? p.group + ': ' : '') + p.name;
+    SCREENS.forEach((s, k) => { if (s.part === i) { const e = document.createElement('option'); e.value = k; e.textContent = nameOf(s); o.appendChild(e); } });
+    $('jump').appendChild(o);
+  });
+  $('jump').onchange = e => { go(+e.target.value, 1); e.target.blur(); };
+  $('next').onclick = next; $('back').onclick = back;
+  $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
+  $('stage').addEventListener('click', e => { if (e.target.closest('input, textarea, button, a') || SCREENS[NOW].kind === 'live' || String(getSelection())) return; next(); });
+  window.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('textarea, select, input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (e.target.tagName === 'BUTTON' && e.key !== 'ArrowRight' && e.key !== 'PageDown') return; e.preventDefault(); next(); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); }
+  });
+  window.addEventListener('resize', fit); window.addEventListener('hashchange', () => { if (location.hash !== address()) open(location.hash); });
+  new ResizeObserver(fit).observe($('room'));
+  fit(); open(location.hash);
+});
+
+'use strict';
+const LAND = { L: t => 50 + 38.2 * Math.cos(Math.PI * t / 6), eps: .01, alpha: .05, low: 6, start: 3, ends: [-.8, 10.4], squeeze: 10 };
+const SQUEEZED = 'heights drawn ' + LAND.squeeze + ' times smaller';
+const FOG = '#e9edf0';
+LAND.nabla = t => (LAND.L(t + LAND.eps) - LAND.L(t)) / LAND.eps;
+LAND.jump = t => t - LAND.alpha * LAND.nabla(t);
+function leap([a, b], [c, d], q = {}) {
+  const up = q.up || 40 + Math.abs(c - a) * .25, m = [(a + c) / 2, Math.min(b, d) - up];
+  arrow(range(25).map(i => i / 24).map(u => [(1 - u) ** 2 * a + 2 * u * (1 - u) * m[0] + u * u * c, (1 - u) ** 2 * b + 2 * u * (1 - u) * m[1] + u * u * (d - 6)]), { c: q.c || HOT, w: q.w || 3 });
+}
+function land(o) {
+  const L = o.L || LAND.L, axes = o.axes !== false, names = o.names !== false, [e0, e1] = LAND.ends;
+  const P = plot({ x: o.x, y: o.y, w: o.w, h: o.h, xr: o.xr || LAND.ends, yr: o.yr || [0, 118], xt: o.xt || (axes ? range(11) : []), xf: o.xf, yt: axes ? [0, 20, 40, 60, 80, 100] : [], xl: axes && names ? '@theta: distance from the lighthouse, in m' : '', yl: axes && names ? '@L(@theta): altitude, in m' : '', f: '#ffffff', s: o.s, bare: !axes });
+  let pts = range(481).map(i => e0 + i / 480 * (e1 - e0)).map(t => [P.x(t), P.y(L(t))]), under = [[P.x(e1), o.y + o.h], [P.x(e0), o.y + o.h]];
+  if (o.see) {
+    const h = o.size || 44, cx = P.x(o.at), cy = P.y(L(o.at)) - .15 * h, r = 1.42 * h;
+    box(o.x, o.y, o.w, o.h, { f: FOG, c: 'none', w: 0, r: 0 }); dot(cx, cy, { r, f: WHITE, c: 'none' });
+    pts = pts.filter(([x, y]) => Math.hypot(x - cx, y - cy) <= r); P.clear = [cx, cy, r];
+    const turn = ([x, y]) => Math.atan2(y - cy, x - cx), a = turn(pts[pts.length - 1]), b = (turn(pts[0]) + 2 * Math.PI) % (2 * Math.PI);
+    under = range(41).map(i => a + (b - a) * i / 40).map(q => [cx + r * Math.cos(q), cy + r * Math.sin(q)]);
+  }
+  path(pts.concat(under), { f: '#efe5d3', c: 'none', w: 0, z: true });
+  path(pts, { w: 3.5, c: '#7a5c2e' });
+  if (axes) { line(o.x, o.y + o.h, o.x + o.w, o.y + o.h); line(o.x, o.y, o.x, o.y + o.h); }
+  P.on = t => [P.x(t), P.y(L(t))];
+  P.tilt = t => { const [a, b] = P.on(t - .05), [c, d] = P.on(t + .05); return clamp(Math.atan2(d - b, c - a) * 180 / Math.PI, -64, 64); };
+  P.stand = (t, q = {}) => { const [x, y] = P.on(t); hopper(x, y - 1, q.size || o.size || 44, { turn: P.tilt(t), op: q.op, face: q.face }); };
+  P.jump = (t0, t1, q) => leap(P.on(t0), P.on(t1), q);
+  if (o.house !== false && !o.see) icon('lighthouse', P.x(0), P.on(0)[1] + 3, o.house_h || o.h * .26);
+  if (o.low) { const [x, y] = P.on(LAND.low); cross(x, y); }
+  if (o.pale != null) P.stand(o.pale, { op: .28 });
+  if (o.at != null) P.stand(o.at);
+  return P;
+}
+function closeup(o) {
+  const k = o.k || 200, d = o.d == null ? LAND.nabla(o.t) / LAND.squeeze : o.d, X = q => o.x + q * k, Y = q => o.y - q * d * k;
+  const [fx, fy, fw, fh] = o.frame, corners = [[fx, fy], [fx + fw, fy], [fx + fw, fy + fh], [fx, fy + fh]], deep = ([x, y]) => y - Y((x - o.x) / k), ground = [], rim = [];
+  corners.forEach((p, i) => {
+    const q = corners[(i + 1) % 4], a = deep(p), b = deep(q), u = a / (a - b), m = [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])];
+    if (a >= 0) ground.push(p);
+    if (a * b < 0) { ground.push(m); rim.push(m); }
+  });
+  path(ground, { f: '#efe5d3', c: 'none', w: 0, z: true });
+  line(...rim[0], ...rim[1], { w: 3.5, c: '#7a5c2e' });
+  if (o.across != null || o.change != null) hop(X(0), Y(0), X(1), Y(1), { across: o.across, change: o.change, s: o.s, slant: false });
+  if (o.size !== 0) hopper(X(0), Y(0) - 1, o.size || 60, { turn: -Math.atan(d) * 180 / Math.PI });
+  return { x: X, y: Y, d };
+}
+
+
+{
+
+const ANNA = Object.assign({ name: 'Anna', icon: 'anna', role: 'data', side: -1, d: null }, ROLES.data);
+const MARCO = Object.assign({ name: 'Marco', icon: 'marco', role: 'theta', side: 1, d: '8 5' }, ROLES.theta);
+
+const moon = (x, y, r = 22) => path(`M${x + r * .35},${y - r * .94} A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35} A${r * .8},${r * .8} 0 0 1 ${x + r * .35},${y - r * .94} Z`, { f: LIT, w: 2.5 });
+const boxesAt = (own, other, r = N.rule) => Math.max(0, r.base - r.own * own + r.other * other);
+const profitAt = (own, other, r = N.rule) => (own - r.cost) * boxesAt(own, other, r);
+const francs = v => typeof v !== 'number' ? String(v) : Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : v.toFixed(2);
+const ease = t => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
+
+function film(ms, fn) {
+  const g = E('g', {}), frame = t => { const was = G; g.textContent = ''; G = g; try { fn(t); } finally { G = was; } }, t0 = performance.now(); if (STILL || !ms) { frame(1); return; }
+  const tick = () => { if (!g.isConnected) return; const t = clamp((performance.now() - t0) / ms, 0, 1); frame(t); if (t < 1) requestAnimationFrame(tick); }; tick();
+}
+
+function stand(x, y, h, who, o = {}) {
+  const own = o.owner || who;
+  at(x, y, h / 270, () => {
+    [-108, 108].forEach(d => box(d - 4, -232, 8, 232, { f: '#c9a77c', w: 1.5, r: 0 }));
+    icon(own.icon, 0, -4, 192);
+    box(-120, -92, 240, 92, { f: who.f, c: INK, w: 2.5, r: 4 }); box(-126, -100, 252, 14, { f: '#c9a77c', w: 2, r: 3 });
+    [-96, -62, 64, 98].forEach(d => icon('chocolates', d, -99, 32)); T(0, -32, o.name || own.name, { s: 36, a: 'middle', b: true, c: own.t });
+    const top = i => -104 + 26 * i, low = i => -130 + 32.5 * i, edge = 'a16.25,13 0 0 1 -32.5,0', striped = who.side > 0;
+    range(8).forEach(i => path(`M${top(i)},-264 H${top(i + 1)} L${low(i + 1)},-212 ${edge} Z`, { f: striped && i % 2 ? WHITE : who.c, c: striped ? INK : who.c, w: striped ? 1.5 : 1 }));
+    path(`M-104,-264 H104 L130,-212 ${(edge + ' ').repeat(8)} Z`, { w: 2.5 });
+  });
+}
+function board(x, y, h, who, price, o = {}) {
+  at(x, y, h / 124, () => {
+    path([[-38, 0], [-30, -24]], { w: 5 }); path([[38, 0], [30, -24]], { w: 5 }); box(-54, -122, 108, 106, { f: '#2d363c', c: who.c, w: 6, r: 6 });
+    const str = francs(price), s = str.length > 4 ? 34 : str.length > 2 ? 42 : 56;
+    if (!o.bare) T(0, -68 + s * .36, str, { s, a: 'middle', b: true, c: WHITE }); T(0, -28, 'francs', { s: 20, a: 'middle', c: WHITE });
+    if (o.old != null) { const b = T(0, -136, francs(o.old), { s: 34, a: 'middle', b: true, c: GREY }); line(b.x - 5, -142, b.x + b.w + 5, -154, { c: GREY, w: 3.5 }); }
+  });
+}
+
+function customer(x, y, h, o = {}) {
+  const c = o.c || GREY, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), u = h / 100;
+  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${u})`, opacity: o.op }, () => {
+    [1, -1].forEach(q => line(q * 7, -38, q * (7 + 1.5 * Math.abs(s)) + q * s * 13, -4, { c, w: 11 }));
+    path('M-19,-34 V-58 a19,16 0 0 1 38,0 V-34 Z', { f: c, c: WHITE, w: 1.5 }); E('circle', { cx: 0, cy: -87, r: 13, fill: c, stroke: WHITE, 'stroke-width': 1.5 });
+    if (o.box) box(-15, -55, 30, 22, { f: o.box.f, c: o.box.c, w: 3, r: 2 });
+  });
+}
+function stroll(a, b, t, h, o = {}) {
+  const e = ease(t), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; customer(x, y, h, t >= 1 || t <= 0 ? o : Object.assign({ step: Math.hypot(b[0] - a[0], b[1] - a[1]) * e / (1.1 * h) }, o));
+}
+
+const SQUARE = { y: 350, h: 222, stand: 147, board: 303, first: 424, per: 6, dx: 46, dy: 62, tall: 60 };
+const side = (who, x) => who.side < 0 ? x : 1280 - x;                         // the same place on the left and on the right
+const place = (who, i) => { const q = SQUARE, r = Math.floor(i / q.per); return [side(who, 64 + (i % q.per) * q.dx), q.first + r * q.dy]; }, DOOR = [640, 800];
+function crowd(who, n, o = {}) {
+  const from = o.from == null ? 1e9 : o.from, late = Math.max(1, Math.ceil(n) - from);
+  range(Math.ceil(n - .005)).forEach(i => {
+    const op = i + 1 > n + .005 ? .3 : null, k = (i - from) / late * .5, t = i < from ? 1 : ((o.t == null ? 1 : o.t) - k) / .5; if (t > 0) stroll(DOOR, place(who, i), t, SQUARE.tall, { op, box: t >= 1 ? who : null });
+  });
+}
+function square(o = {}) {
+  line(40, SQUARE.y, 356, SQUARE.y, { c: PALE, w: 3 }); line(924, SQUARE.y, 1240, SQUARE.y, { c: PALE, w: 3 });
+  [[ANNA, o.anna || {}], [MARCO, o.marco || {}]].forEach(([who, q]) => {
+    stand(side(who, SQUARE.stand), SQUARE.y, SQUARE.h, who, { owner: q.owner });
+    if (q.price != null) board(side(who, SQUARE.board), SQUARE.y, 112, who, q.price, q);
+    if (q.moon) moon(side(who, SQUARE.board), 148); if (q.n) crowd(who, q.n, q);
+  });
+}
+
+function hatch(c = '#9aa5af') {
+  const id = 'hatch' + c.replace(/\W/g, ''), p = E('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  E('path', { d: 'M0,0 H9 V9 H0 Z', fill: '#eef1f3' }, p); E('path', { d: 'M1,0 V9', stroke: c, 'stroke-width': 2.5 }, p); return `url(#${id})`;
+}
+function parcel(x, y, w, u, price, who, o = {}) {
+  const cost = o.cost == null ? N.rule.cost : o.cost, mid = y - cost * u, top = y - price * u;
+  box(x, mid, w, cost * u, { f: hatch(), r: 0, c: GREY }); box(x, top, w, mid - top, { f: who.f, c: who.c, r: 0, w: 3, d: who.d }); box(x, top, w, y - top, { f: 'none', r: 2, w: 2.5 });
+  if (o.bow !== false) [-1, 1].forEach(q => path(`M${x + w / 2},${top} c${q * 6},${-20} ${q * 30},${-20} ${q * 24},${-6} c${q * -4},${8} ${q * -16},${8} ${q * -24},${6} Z`, { f: WHITE, w: 2 }));
+  const s = o.s == null ? 28 : o.s, tag = (y1, y2, v, c, f) => { if (!s || y2 - y1 < s * .8) return; const str = francs(v), b = width(str, s, { b: true }) + 12, m = (y1 + y2) / 2; if (f) box(x + w / 2 - b / 2, m - s * .55, b, s * 1.1, { f: WHITE, c: 'none', w: 0, r: 4 }); T(x + w / 2, m + s * .36, str, { s, a: 'middle', b: true, c }); };
+  tag(top, mid, price - cost, who.t); tag(mid, y, cost, INK, true);
+  return { top, mid };
+}
+function profit(x, y, w, u, n, each, who, o = {}) {
+  const sum = n * each, t = o.t == null ? 1 : o.t, h = sum * u * t, top = y - h, s = o.s == null ? 24 : o.s;
+  if (o.pale) { box(x, top, w, h, { f: 'none', c: PALE, w: 2, d: '5 5', r: 0 }); if (s) T(x + w / 2, top - 8, num(sum, 1), { s, a: 'middle', b: true, c: PALE }); return top; }
+  if (h > 0) { box(x, top, w, h, { f: who.f, c: 'none', w: 0, r: 0 }); range(Math.max(0, Math.ceil(n * t) - 1)).forEach(i => { const q = y - (i + 1) * each * u; if (each * u > 2.5 && q > top) line(x, q, x + w, q, { c: who.c, w: 1 }); }); }
+  box(x, top, w, h, { f: 'none', c: who.c, w: 3, r: 0, d: who.d }); if (s && t >= 1) T(x + w / 2, top - (o.lift || 8), num(sum, 1), { s, a: 'middle', b: true, c: who.t });
+  return top;
+}
+
+function hill(o) {
+  const ps = o.prices, top = o.top || 50, step = o.w / ps.length, bw = step * .78, X = p => o.x + (p - ps[0] + .5) * step, Y = v => o.y + o.h - v / top * o.h, base = o.y + o.h, s = o.s || 20;
+  range(Math.floor(top / 10) + 1).forEach(k => { if (k) line(o.x, Y(10 * k), o.x + o.w, Y(10 * k), { c: HAIR, w: 1.5 }); T(o.x - 10, Y(10 * k) + 6, String(10 * k), { s: 18, a: 'end', c: GREY }); });
+  line(o.x, base, o.x + o.w, base); ps.forEach(p => T(X(p), base + 26, String(p), { s: 22, a: 'middle', b: o.ring === p }));
+  if (o.xl) T(o.x + o.w / 2, base + 56, o.xl, { s: 20, a: 'middle' }); if (o.yl) T(o.x - 36, o.y - 14, o.yl, { s: 20 });
+  const upto = o.upto == null ? ps.length : o.upto;
+  if (o.was != null) ps.forEach(p => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.was), p - N.rule.cost, o.who, { pale: true, s: 0 }));
+  ps.slice(0, upto).forEach((p, k) => group({}, () => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.other), p - N.rule.cost, o.who, { s, t: k === upto - 1 ? o.t : 1, lift: (o.marks || []).includes(p) ? 15 : 8 })));
+  (o.marks || []).forEach(p => { if (p >= ps[0] && p <= ps[ps.length - 1]) dot(X(p), Y(profitAt(p, o.other)), { r: 6.5, f: INK, c: WHITE, w: 2 }); });
+  if (o.ring != null) { const v = Y(profitAt(o.ring, o.other)); ring(X(o.ring) - bw / 2 - 2, v - s - 8, bw + 4, base - v + s + 8); }
+  return { x: X, y: Y, w: bw, base };
+}
+
+function payoffs(o) {
+  const n = o.rows.length, m = o.cols.length, X = j => o.x + j * o.cw, Y = i => o.y + i * o.ch, s = o.s || Math.min(28, o.ch * .32), yes = (f, i, j) => f && f(i, j), k = Math.min(o.cw, o.ch);
+  const spot = (i, j, who) => [X(j) + o.cw * (who.side < 0 ? .28 : .72), Y(i) + o.ch * (who.side < 0 ? .7 : .3)];
+  o.cols.forEach((v, j) => T(X(j) + o.cw / 2, o.y - 14, String(v), { s: o.hs || 26, a: 'middle', b: true, c: MARCO.t })); o.rows.forEach((v, i) => T(o.x - 14, Y(i) + o.ch / 2 + 9, String(v), { s: o.hs || 26, a: 'end', b: true, c: ANNA.t }));
+  if (o.head) T(o.x + m * o.cw / 2, o.y - 50, o.head, { s: 22, a: 'middle', c: MARCO.t }); if (o.left) T(o.x - (o.gap || 62), o.y + n * o.ch / 2, o.left, { s: 22, a: 'middle', c: ANNA.t, turn: -90 });
+  range(n).forEach(i => range(m).forEach(j => {
+    const on = !o.show || o.show(i, j); box(X(j), Y(i), o.cw, o.ch, { r: 0, c: PALE, w: 1.5, f: on && yes(o.lit, i, j) ? LIT : WHITE }); if (!on) return;
+    fade(yes(o.pale, i, j) ? .3 : 1, () => {
+      line(X(j) + 1, Y(i) + 1, X(j) + o.cw - 1, Y(i) + o.ch - 1, { c: PALE, w: 1.2 });
+      [ANNA, MARCO].forEach((who, q) => { const [a, b] = spot(i, j, who), frame = yes(q ? o.marco : o.anna, i, j); if (frame) box(a - k * .25, b - k * .2, k * .5, k * .4, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d }); T(a, b + s * .36, num(o.value(i, j)[q]), { s, a: 'middle', b: true, c: who.t }); });
+    });
+  }));
+  box(o.x, o.y, m * o.cw, n * o.ch, { f: 'none', w: 2.5, r: 0 });
+  return { cx: j => X(j) + o.cw / 2, cy: i => Y(i) + o.ch / 2, at: spot, x: X, y: Y, right: X(m), bottom: Y(n) };
+}
+
+const START = N.start, REST = N.rest, WIDE = N.first.prices, EVENINGS = N.evenings;
+if (N.first.profit.some((v, k) => v !== profitAt(WIDE[k], N.first.other)) || N.table.some((r, i) => r.some((v, j) => v[0] !== profitAt(N.grid[i], N.grid[j])))) console.error('stands.js and numbers.py do not agree');
+const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesAt(a, m) }, o.anna), marco: Object.assign({ price: m, n: boxesAt(m, a) }, o.marco) });
+const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
+function account(who, price, n, o = {}) {
+  const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  line(x - 14, MID.base, x + MID.w + 14, MID.base);
+  if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
+  if (o.day === null) return;
+  profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
+  T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
+}
+
+const LESS = N.less, MADE = 'The stands and their numbers are made up, by Carlos and Claude Code.', COST = N.rule.cost;
+const coins = (x, y, n) => range(n).forEach(i => E('ellipse', { cx: x, cy: y - 7 - i * 11, rx: 30, ry: 9, fill: LIT, stroke: INK, 'stroke-width': 2 }));
+let SEEN = null;                                                              // the typed price that the square has shown last: a new one brings its customers
+
+part('stands', [
+  { title: 'Two stands on one square', clicks: 3, draw(c) {
+    say(['Anna and Marco sell chocolates on the same square. Their boxes are exactly the same.', 'In the evening, each of them can write a new price on the board, for the next day.', 'Both want the same: as much profit as possible. Which price is best?'][c - 1]);
+    const q = { price: c > 1 ? '?' : null, moon: c > 1 }; square({ anna: q, marco: q });
+    icon('chocolates', 640, 330, 170); T(640, 366, 'the same box', { s: 24, a: 'middle', b: true }); [-1, 1].forEach(q => arrow([[640 + q * 110, 250], [640 + q * 250, 250]], { c: GREY, w: 4 }));
+    if (c > 2) { range(5).forEach(k => coins(520 + 60 * k, 600, 1 + 2 * k)); T(640, 640, '**profit**: what is left after the cost', { s: 24, a: 'middle' }); T(40, 704, MADE, { s: 18, c: GREY }); }
+  } },
+  { title: `A day at ${START} francs`, clicks: 4, play: { 2: [28, 70], 4: [12, 50] }, draw(c, s, f) {
+    const n = boxesAt(START, START), each = START - COST, two = c < 2 ? { n: 0 } : { from: 0, t: c < 3 ? f / 28 : 1 }, y = v => MID.box - v * MID.franc;
+    say([`On the first day, both ask ${START} francs.`, `Customers come, ${2 * n} on this day: ${n} to each stand.`, `A box costs them ${COST} francs, and they sell it for ${START}. The difference is their profit.`, `Each of them sells ${n} boxes, with ${each} francs of profit each: ${n * each} francs on this day.`][c - 1]);
+    day(START, START, { anna: two, marco: two }); if (c < 3) return;
+    [ANNA, MARCO].forEach(who => account(who, START, n, { day: c > 3, t: f / 12 }));
+    [[each / 2 + COST, 'profit'], [COST / 2, 'cost']].forEach(([v, str]) => { const w = width(str, 24, { b: true }) / 2 + 12; T(640, y(v) + 8, str, { s: 24, a: 'middle', b: true }); [-1, 1].forEach(q => line(640 + q * w, y(v), 640 + q * 100, y(v), { w: 1.5 })); });
+  } },
+  { title: 'One franc less', clicks: 5, play: { 2: [30, 70], 3: [22, 70], 4: [14, 50] }, draw(c, s, f) {
+    const p = LESS.price, n = boxesAt(START, START), was = [n, START - COST], [a, m] = [LESS.anna[0], LESS.marco[0]], go = n - m, more = a - n;
+    say([`The next day, Anna asks one franc less. Marco still asks ${START} francs.`, 'Two of Marco\u2019s customers see Anna\u2019s board and walk over.', `One more comes, who found ${START} francs too expensive.`, `Anna earns ${LESS.anna[1]} francs instead of ${n * was[1]}. For Marco, only ${LESS.marco[1]} are left.`, 'This is the rule of the square, for both stands and for every franc.'][c - 1]);
+    square({ anna: { price: p, old: START, n: c < 3 ? n : n + go }, marco: { price: START, n: c < 2 ? n : m } });
+    if (c === 2) range(go).forEach(k => stroll(place(MARCO, m + k), place(ANNA, n + k), f / 24 - k * .25, SQUARE.tall, f < 30 ? {} : { box: ANNA }));
+    if (c > 2) { const t = c > 3 ? 1 : f / 22, q = place(ANNA, n + go); stroll(DOOR, q, t, SQUARE.tall, t < 1 ? {} : { box: ANNA }); if (c === 3 && t >= 1) note(40, 530, 300, `\u201c${START} francs was too much for me.\u201d`, { to: [q[0], q[1] + 3], s: 22 }); }
+    [[ANNA, p, a], [MARCO, START, m]].forEach(([who, price, k]) => account(who, price, c > 3 ? k : 0, { old: was, t: c > 4 ? 1 : f / 14, day: c > 3 || null }));
+    if (c > 4) { range(more).forEach(k => customer(600 + 40 * k, 400, 60, { c: k < go ? MARCO.c : GREY })); note(560, 420, 160, `One franc less on my board: **${more} more customers, ${go} of them from the other stand.**`, { s: 21 }); }
+  } },
+  { title: 'Which price do you write?', clicks: 2, draw(c) {
+    const p = typed('price', LESS.price), n = boxesAt(p, START), all = [...new Set([START, LESS.price, ...tried('price')])], list = all.length > 11 ? [...all.slice(0, 2), ...all.slice(-9)] : all, top = Math.max(...list.map(v => profitAt(v, START))), fresh = SEEN !== null && SEEN !== p && c < 2; SEEN = p;
+    say(c < 2 ? `Marco asks ${START} francs. You decide for Anna: type a price, and see the day.` : 'The best of your prices so far. Is there a better one?');
+    square({ anna: { price: p, bare: c < 2 }, marco: { price: START } }); if (c < 2) field({ id: 'price', x: 254, y: 245, w: 98, value: LESS.price, min: COST, max: 14, hint: 'Type a price from 6 to 14 francs.', now: true, role: 'data' });
+    film(fresh ? 1600 : 0, t => { [[ANNA, n], [MARCO, boxesAt(START, p)]].forEach(([who, k]) => crowd(who, k, { from: 0, t: t * 1.5 })); account(ANNA, p, n, { t: (t - .6) / .4 }); });
+    const w = [92, 92, 104], X = [600, 692, 784], Y = k => 164 + 43 * k; ['price', 'boxes', 'profit'].forEach((h, j) => T(X[j] + w[j] / 2, 150, h, { s: 22, a: 'middle', c: j > 1 ? ANNA.t : INK, b: j > 1 }));
+    list.forEach((v, k) => { const best = profitAt(v, START) === top; fade(c > 1 && !best ? .4 : 1, () => [francs(v), boxesAt(v, START), profitAt(v, START)].forEach((q, j) => cell(X[j], Y(k), w[j], 43, typeof q === 'number' ? num(q, 1) : q, { role: j > 1 ? 'data' : 'plain', s: 24, b: j > 1, f: c < 2 && v === p ? LIT : null }))); if (c > 1 && best) ring(X[0] + 4, Y(k) + 4, 280, 35); });
+  } },
+]);
+
+}
+{
+
+const ANNA = Object.assign({ name: 'Anna', icon: 'anna', role: 'data', side: -1, d: null }, ROLES.data);
+const MARCO = Object.assign({ name: 'Marco', icon: 'marco', role: 'theta', side: 1, d: '8 5' }, ROLES.theta);
+
+const moon = (x, y, r = 22) => path(`M${x + r * .35},${y - r * .94} A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35} A${r * .8},${r * .8} 0 0 1 ${x + r * .35},${y - r * .94} Z`, { f: LIT, w: 2.5 });
+const boxesAt = (own, other, r = N.rule) => Math.max(0, r.base - r.own * own + r.other * other);
+const profitAt = (own, other, r = N.rule) => (own - r.cost) * boxesAt(own, other, r);
+const francs = v => typeof v !== 'number' ? String(v) : Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : v.toFixed(2);
+const ease = t => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
+
+function film(ms, fn) {
+  const g = E('g', {}), frame = t => { const was = G; g.textContent = ''; G = g; try { fn(t); } finally { G = was; } }, t0 = performance.now(); if (STILL || !ms) { frame(1); return; }
+  const tick = () => { if (!g.isConnected) return; const t = clamp((performance.now() - t0) / ms, 0, 1); frame(t); if (t < 1) requestAnimationFrame(tick); }; tick();
+}
+
+function stand(x, y, h, who, o = {}) {
+  const own = o.owner || who;
+  at(x, y, h / 270, () => {
+    [-108, 108].forEach(d => box(d - 4, -232, 8, 232, { f: '#c9a77c', w: 1.5, r: 0 }));
+    icon(own.icon, 0, -4, 192);
+    box(-120, -92, 240, 92, { f: who.f, c: INK, w: 2.5, r: 4 }); box(-126, -100, 252, 14, { f: '#c9a77c', w: 2, r: 3 });
+    [-96, -62, 64, 98].forEach(d => icon('chocolates', d, -99, 32)); T(0, -32, o.name || own.name, { s: 36, a: 'middle', b: true, c: own.t });
+    const top = i => -104 + 26 * i, low = i => -130 + 32.5 * i, edge = 'a16.25,13 0 0 1 -32.5,0', striped = who.side > 0;
+    range(8).forEach(i => path(`M${top(i)},-264 H${top(i + 1)} L${low(i + 1)},-212 ${edge} Z`, { f: striped && i % 2 ? WHITE : who.c, c: striped ? INK : who.c, w: striped ? 1.5 : 1 }));
+    path(`M-104,-264 H104 L130,-212 ${(edge + ' ').repeat(8)} Z`, { w: 2.5 });
+  });
+}
+function board(x, y, h, who, price, o = {}) {
+  at(x, y, h / 124, () => {
+    path([[-38, 0], [-30, -24]], { w: 5 }); path([[38, 0], [30, -24]], { w: 5 }); box(-54, -122, 108, 106, { f: '#2d363c', c: who.c, w: 6, r: 6 });
+    const str = francs(price), s = str.length > 4 ? 34 : str.length > 2 ? 42 : 56;
+    if (!o.bare) T(0, -68 + s * .36, str, { s, a: 'middle', b: true, c: WHITE }); T(0, -28, 'francs', { s: 20, a: 'middle', c: WHITE });
+    if (o.old != null) { const b = T(0, -136, francs(o.old), { s: 34, a: 'middle', b: true, c: GREY }); line(b.x - 5, -142, b.x + b.w + 5, -154, { c: GREY, w: 3.5 }); }
+  });
+}
+
+function customer(x, y, h, o = {}) {
+  const c = o.c || GREY, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), u = h / 100;
+  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${u})`, opacity: o.op }, () => {
+    [1, -1].forEach(q => line(q * 7, -38, q * (7 + 1.5 * Math.abs(s)) + q * s * 13, -4, { c, w: 11 }));
+    path('M-19,-34 V-58 a19,16 0 0 1 38,0 V-34 Z', { f: c, c: WHITE, w: 1.5 }); E('circle', { cx: 0, cy: -87, r: 13, fill: c, stroke: WHITE, 'stroke-width': 1.5 });
+    if (o.box) box(-15, -55, 30, 22, { f: o.box.f, c: o.box.c, w: 3, r: 2 });
+  });
+}
+function stroll(a, b, t, h, o = {}) {
+  const e = ease(t), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; customer(x, y, h, t >= 1 || t <= 0 ? o : Object.assign({ step: Math.hypot(b[0] - a[0], b[1] - a[1]) * e / (1.1 * h) }, o));
+}
+
+const SQUARE = { y: 350, h: 222, stand: 147, board: 303, first: 424, per: 6, dx: 46, dy: 62, tall: 60 };
+const side = (who, x) => who.side < 0 ? x : 1280 - x;                         // the same place on the left and on the right
+const place = (who, i) => { const q = SQUARE, r = Math.floor(i / q.per); return [side(who, 64 + (i % q.per) * q.dx), q.first + r * q.dy]; }, DOOR = [640, 800];
+function crowd(who, n, o = {}) {
+  const from = o.from == null ? 1e9 : o.from, late = Math.max(1, Math.ceil(n) - from);
+  range(Math.ceil(n - .005)).forEach(i => {
+    const op = i + 1 > n + .005 ? .3 : null, k = (i - from) / late * .5, t = i < from ? 1 : ((o.t == null ? 1 : o.t) - k) / .5; if (t > 0) stroll(DOOR, place(who, i), t, SQUARE.tall, { op, box: t >= 1 ? who : null });
+  });
+}
+function square(o = {}) {
+  line(40, SQUARE.y, 356, SQUARE.y, { c: PALE, w: 3 }); line(924, SQUARE.y, 1240, SQUARE.y, { c: PALE, w: 3 });
+  [[ANNA, o.anna || {}], [MARCO, o.marco || {}]].forEach(([who, q]) => {
+    stand(side(who, SQUARE.stand), SQUARE.y, SQUARE.h, who, { owner: q.owner });
+    if (q.price != null) board(side(who, SQUARE.board), SQUARE.y, 112, who, q.price, q);
+    if (q.moon) moon(side(who, SQUARE.board), 148); if (q.n) crowd(who, q.n, q);
+  });
+}
+
+function hatch(c = '#9aa5af') {
+  const id = 'hatch' + c.replace(/\W/g, ''), p = E('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  E('path', { d: 'M0,0 H9 V9 H0 Z', fill: '#eef1f3' }, p); E('path', { d: 'M1,0 V9', stroke: c, 'stroke-width': 2.5 }, p); return `url(#${id})`;
+}
+function parcel(x, y, w, u, price, who, o = {}) {
+  const cost = o.cost == null ? N.rule.cost : o.cost, mid = y - cost * u, top = y - price * u;
+  box(x, mid, w, cost * u, { f: hatch(), r: 0, c: GREY }); box(x, top, w, mid - top, { f: who.f, c: who.c, r: 0, w: 3, d: who.d }); box(x, top, w, y - top, { f: 'none', r: 2, w: 2.5 });
+  if (o.bow !== false) [-1, 1].forEach(q => path(`M${x + w / 2},${top} c${q * 6},${-20} ${q * 30},${-20} ${q * 24},${-6} c${q * -4},${8} ${q * -16},${8} ${q * -24},${6} Z`, { f: WHITE, w: 2 }));
+  const s = o.s == null ? 28 : o.s, tag = (y1, y2, v, c, f) => { if (!s || y2 - y1 < s * .8) return; const str = francs(v), b = width(str, s, { b: true }) + 12, m = (y1 + y2) / 2; if (f) box(x + w / 2 - b / 2, m - s * .55, b, s * 1.1, { f: WHITE, c: 'none', w: 0, r: 4 }); T(x + w / 2, m + s * .36, str, { s, a: 'middle', b: true, c }); };
+  tag(top, mid, price - cost, who.t); tag(mid, y, cost, INK, true);
+  return { top, mid };
+}
+function profit(x, y, w, u, n, each, who, o = {}) {
+  const sum = n * each, t = o.t == null ? 1 : o.t, h = sum * u * t, top = y - h, s = o.s == null ? 24 : o.s;
+  if (o.pale) { box(x, top, w, h, { f: 'none', c: PALE, w: 2, d: '5 5', r: 0 }); if (s) T(x + w / 2, top - 8, num(sum, 1), { s, a: 'middle', b: true, c: PALE }); return top; }
+  if (h > 0) { box(x, top, w, h, { f: who.f, c: 'none', w: 0, r: 0 }); range(Math.max(0, Math.ceil(n * t) - 1)).forEach(i => { const q = y - (i + 1) * each * u; if (each * u > 2.5 && q > top) line(x, q, x + w, q, { c: who.c, w: 1 }); }); }
+  box(x, top, w, h, { f: 'none', c: who.c, w: 3, r: 0, d: who.d }); if (s && t >= 1) T(x + w / 2, top - (o.lift || 8), num(sum, 1), { s, a: 'middle', b: true, c: who.t });
+  return top;
+}
+
+function hill(o) {
+  const ps = o.prices, top = o.top || 50, step = o.w / ps.length, bw = step * .78, X = p => o.x + (p - ps[0] + .5) * step, Y = v => o.y + o.h - v / top * o.h, base = o.y + o.h, s = o.s || 20;
+  range(Math.floor(top / 10) + 1).forEach(k => { if (k) line(o.x, Y(10 * k), o.x + o.w, Y(10 * k), { c: HAIR, w: 1.5 }); T(o.x - 10, Y(10 * k) + 6, String(10 * k), { s: 18, a: 'end', c: GREY }); });
+  line(o.x, base, o.x + o.w, base); ps.forEach(p => T(X(p), base + 26, String(p), { s: 22, a: 'middle', b: o.ring === p }));
+  if (o.xl) T(o.x + o.w / 2, base + 56, o.xl, { s: 20, a: 'middle' }); if (o.yl) T(o.x - 36, o.y - 14, o.yl, { s: 20 });
+  const upto = o.upto == null ? ps.length : o.upto;
+  if (o.was != null) ps.forEach(p => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.was), p - N.rule.cost, o.who, { pale: true, s: 0 }));
+  ps.slice(0, upto).forEach((p, k) => group({}, () => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.other), p - N.rule.cost, o.who, { s, t: k === upto - 1 ? o.t : 1, lift: (o.marks || []).includes(p) ? 15 : 8 })));
+  (o.marks || []).forEach(p => { if (p >= ps[0] && p <= ps[ps.length - 1]) dot(X(p), Y(profitAt(p, o.other)), { r: 6.5, f: INK, c: WHITE, w: 2 }); });
+  if (o.ring != null) { const v = Y(profitAt(o.ring, o.other)); ring(X(o.ring) - bw / 2 - 2, v - s - 8, bw + 4, base - v + s + 8); }
+  return { x: X, y: Y, w: bw, base };
+}
+
+function payoffs(o) {
+  const n = o.rows.length, m = o.cols.length, X = j => o.x + j * o.cw, Y = i => o.y + i * o.ch, s = o.s || Math.min(28, o.ch * .32), yes = (f, i, j) => f && f(i, j), k = Math.min(o.cw, o.ch);
+  const spot = (i, j, who) => [X(j) + o.cw * (who.side < 0 ? .28 : .72), Y(i) + o.ch * (who.side < 0 ? .7 : .3)];
+  o.cols.forEach((v, j) => T(X(j) + o.cw / 2, o.y - 14, String(v), { s: o.hs || 26, a: 'middle', b: true, c: MARCO.t })); o.rows.forEach((v, i) => T(o.x - 14, Y(i) + o.ch / 2 + 9, String(v), { s: o.hs || 26, a: 'end', b: true, c: ANNA.t }));
+  if (o.head) T(o.x + m * o.cw / 2, o.y - 50, o.head, { s: 22, a: 'middle', c: MARCO.t }); if (o.left) T(o.x - (o.gap || 62), o.y + n * o.ch / 2, o.left, { s: 22, a: 'middle', c: ANNA.t, turn: -90 });
+  range(n).forEach(i => range(m).forEach(j => {
+    const on = !o.show || o.show(i, j); box(X(j), Y(i), o.cw, o.ch, { r: 0, c: PALE, w: 1.5, f: on && yes(o.lit, i, j) ? LIT : WHITE }); if (!on) return;
+    fade(yes(o.pale, i, j) ? .3 : 1, () => {
+      line(X(j) + 1, Y(i) + 1, X(j) + o.cw - 1, Y(i) + o.ch - 1, { c: PALE, w: 1.2 });
+      [ANNA, MARCO].forEach((who, q) => { const [a, b] = spot(i, j, who), frame = yes(q ? o.marco : o.anna, i, j); if (frame) box(a - k * .25, b - k * .2, k * .5, k * .4, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d }); T(a, b + s * .36, num(o.value(i, j)[q]), { s, a: 'middle', b: true, c: who.t }); });
+    });
+  }));
+  box(o.x, o.y, m * o.cw, n * o.ch, { f: 'none', w: 2.5, r: 0 });
+  return { cx: j => X(j) + o.cw / 2, cy: i => Y(i) + o.ch / 2, at: spot, x: X, y: Y, right: X(m), bottom: Y(n) };
+}
+
+const START = N.start, REST = N.rest, WIDE = N.first.prices, EVENINGS = N.evenings;
+if (N.first.profit.some((v, k) => v !== profitAt(WIDE[k], N.first.other)) || N.table.some((r, i) => r.some((v, j) => v[0] !== profitAt(N.grid[i], N.grid[j])))) console.error('stands.js and numbers.py do not agree');
+const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesAt(a, m) }, o.anna), marco: Object.assign({ price: m, n: boxesAt(m, a) }, o.marco) });
+const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
+function account(who, price, n, o = {}) {
+  const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  line(x - 14, MID.base, x + MID.w + 14, MID.base);
+  if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
+  if (o.day === null) return;
+  profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
+  T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
+}
+
+const COST = N.rule.cost, AREA = { x: 440, y: 176, w: 450, h: 370 }, TIP = 'Type a price from 6 to 14 francs.';
+function prices(who, h, f, per, o = {}) {
+  const n = h.prices.length, k = f == null ? n - 1 : Math.min(n - 1, Math.floor((f - 1) / per)), p = f == null ? o.at == null ? h.best : o.at : h.prices[k], mine = { moon: o.now !== false }, hers = who === ANNA;
+  day(hers ? p : h.other, hers ? h.other : p, hers ? { anna: mine } : { marco: mine });
+  return hill(Object.assign({ who, other: h.other, prices: h.prices, upto: k + 1, t: f == null ? 1 : ((f - 1) % per + 1) / per, xl: `${who.name}'s price, in francs`, yl: `${who.name}'s profit, in francs` }, AREA, o));
+}
+const known = (x, y, str) => { dot(x, y - 6, { r: 6.5, f: INK, c: WHITE, w: 2 }); T(x + 15, y, str, { s: 20 }); };
+const triedPrices = () => [...new Set([START, N.less.price, ...tried('price')])];
+
+part('reply', [
+  { title: 'Every price once', clicks: 4, play: { 2: [45, 90] }, draw(c, s, f) {
+    const h = N.first, top = Math.max(...h.profit);
+    say([`Marco asks ${h.other} francs. Now every price of Anna gets a bar, as high as her profit on that day.`, `Anna tries every price from ${WIDE[0]} to ${WIDE[WIDE.length - 1]} francs.`, `At ${h.best} francs she earns most: ${top} francs.`, `If Marco asks ${h.other} francs, ${h.best} francs is Anna's **best reply**.`][c - 1]);
+    prices(ANNA, h, c === 2 ? f : null, 5, Object.assign({ now: false, marks: triedPrices(), ring: c > 2 ? h.best : null }, c < 2 ? { upto: 0, at: N.less.price } : {}));
+    known(758, 156, 'already tried');
+    if (c > 3) note(440, 636, 450, '**Best reply**: the choice that brings most against what the other one does.', { s: 22 });
+  } },
+  { title: "Marco's evening", clicks: 3, play: { 2: [36, 70] }, draw(c, s, f) {
+    const h = N.second, n = boxesAt(START, h.other), guess = typed('marco', null);
+    say([`Anna asks ${h.other} francs, and Marco has only ${n} customers left. What should he ask tomorrow?`, `Marco tries his prices, one after the other. Anna stays at ${h.other} francs.`, `His best reply to ${h.other} is ${h.best}: ${Math.max(...h.profit)} francs of profit instead of ${profitAt(START, h.other)}.`][c - 1]);
+    if (c < 2) {
+      day(h.other, START, { marco: { moon: true, bare: true } }); field({ id: 'marco', x: 928, y: 245, w: 98, value: START, min: COST, max: 14, hint: TIP, now: true, go: true, role: 'theta' });
+      account(ANNA, h.other, boxesAt(h.other, START)); account(MARCO, START, n); return;
+    }
+    prices(MARCO, h, c < 3 ? f : null, 4, { marks: guess === null ? [] : [guess], ring: c > 2 ? h.best : null }); if (guess !== null) known(730, 156, `your price: ${francs(guess)}`);
+  } },
+  { title: "Anna's evening", clicks: 3, play: { 2: [27, 70] }, draw(c, s, f) {
+    const h = N.third;
+    say([`Marco asks ${h.other} francs now. Are Anna\u2019s bars still as high as before?`, 'No: Marco is cheaper now, and her bars become shorter.', `Her best reply to ${h.other} is ${h.best}: one franc less again.`][c - 1]);
+    prices(ANNA, h, c === 2 ? f : null, 3, Object.assign({ was: START, ring: c > 2 ? h.best : null }, c < 2 ? { upto: 0, at: N.second.other } : {})); box(690, 140, 26, 18, { f: 'none', c: PALE, d: '5 5', r: 0 }); T(726, 156, `when Marco asked ${START}`, { s: 20, c: GREY });
+  } },
+  { title: 'And Marco?', clicks: 3, play: { 2: [30, 70] }, draw(c, s, f) {
+    const h = N.fourth, run = c === 2 && f < 28, stay = who => T(side(who, SQUARE.board), 216, 'stays', { s: 24, a: 'middle', b: true, c: who.t });
+    say([`Both ask ${h.other} francs now. Does Marco want another price?`, `No: ${h.best} is his best reply to ${h.other}.`, `And ${REST} is Anna's best reply to ${REST}. Nobody wants to move any more.`][c - 1]);
+    prices(MARCO, h, run ? f : null, 3, Object.assign({ ring: c > 1 && !run ? h.best : null, now: c < 3, at: REST }, c < 2 ? { upto: 0 } : {})); if (c > 2) [ANNA, MARCO].forEach(stay);
+  } },
+  { title: 'The price war', clicks: 4, play: { 2: [42, 90], 3: [24, 90] }, draw(c, s, f) {
+    const n = EVENINGS.length, k = c < 2 ? 0 : c < 3 ? Math.floor((f - 1) / 7) : n - 1, [a, m] = EVENINGS[k], X = i => 486 + 74 * i, Y = v => 340 - 46 * (v - 8), shown = c < 4 ? Math.floor((f - 1) / 4) : n - 1, writes = k < n - 1 && c < 3 ? k % 2 : -1;
+    say(['Once more from the first day. Every evening, one of them answers the board of the other.', 'Anna begins, then it is Marco\u2019s turn, and so on.', 'Below are the profits of these days.', `Both earn less than on the first day: ${N.earned[n - 1][0]} francs instead of ${N.earned[0][0]}. And still nobody moves.`][c - 1]);
+    day(a, m, { anna: { moon: writes === 0 }, marco: { moon: writes === 1 } });
+    line(450, 340, 890, 340); line(450, 140, 450, 340); range(5).forEach(i => { line(444, Y(8 + i), 450, Y(8 + i)); T(438, Y(8 + i) + 6, String(8 + i), { s: 18, a: 'end', c: GREY }); }); T(404, 128, 'price, in francs', { s: 20 }); range(n).forEach(i => T(X(i), 366, `day ${i + 1}`, { s: 18, a: 'middle', c: GREY }));
+    const way = q => EVENINGS.slice(0, k + 1).map((e, i) => [X(i), Y(e[q])]);
+    path(way(0), { c: ANNA.c, w: 8 }); path(way(1), { c: MARCO.c, w: 4, d: MARCO.d }); way(0).forEach(([x, y]) => box(x - 9, y - 9, 18, 18, { f: ANNA.c, c: WHITE, r: 2 })); way(1).forEach(([x, y], i) => dot(x, y, { r: EVENINGS[i][0] === EVENINGS[i][1] ? 5.5 : 9, f: MARCO.c }));
+    if (k > 0) { T(X(1) + 2, Y(10) + 32, 'Anna', { s: 20, a: 'middle', b: true, c: ANNA.t }); T(X(1) + 18, Y(12) + 7, 'Marco', { s: 20, b: true, c: MARCO.t }); }
+    if (c < 3) return;
+    line(450, 650, 890, 650); T(404, 410, 'profit of the day, in francs', { s: 20 });
+    N.earned.forEach((e, i) => { if (i <= shown) [ANNA, MARCO].forEach((who, q) => profit(X(i) + (q ? 1 : -31), 650, 30, 4.1, boxesAt(EVENINGS[i][q], EVENINGS[i][1 - q]), EVENINGS[i][q] - COST, who, { s: 20 })); });
+    if (c > 3) [0, n - 1].forEach(i => { const h = 4.1 * N.earned[i][0]; ring(X(i) - 32, 650 - h - 28, 64, h + 28); });
+  } },
+  { title: 'The Nash equilibrium', clicks: 4, draw(c) {
+    const near = [REST - 1, REST, REST + 1];
+    say(['Each price is the best reply to the other one. Such a pair is called a **Nash equilibrium**.', 'The test: Marco stays, and Anna alone tries one franc less or one franc more. Both bring her less.', 'For Marco it is the same. Alone, nobody can improve.', 'It is named after John Nash, a mathematician at Princeton. He published it in 1950, at the age of 21.'][c - 1]);
+    day(REST, REST); const str = `${REST} is the best reply to ${REST}`;
+    arrow([[372, 268], [908, 268]], { c: ANNA.c, w: 5 }); arrow([[908, 318], [372, 318]], { c: MARCO.c, w: 5, d: '12 8' }); T(640, 250, str, { s: 26, a: 'middle', b: true, c: ANNA.t }); T(640, 354, str, { s: 26, a: 'middle', b: true, c: MARCO.t });
+    [ANNA, MARCO].forEach((who, q) => { if (c > q + 1) hill({ x: q ? 690 : 430, y: 440, w: 190, h: 130, top: 30, who, other: REST, prices: near, ring: REST, xl: `${who.name}'s price`, s: 22 }); });
+    if (c > 3) { T(640, 668, 'J. F. Nash, Equilibrium points in n-person games, 1950. Nobel Prize in economics, 1994.', { s: 20, a: 'middle' }); link(640, 698, 'Proceedings of the National Academy of Sciences 36, pages 48 and 49', 'https://doi.org/10.1073/pnas.36.1.48', { s: 18, a: 'middle' }); }
+  } },
+]);
+
+}
+{
+
+const ANNA = Object.assign({ name: 'Anna', icon: 'anna', role: 'data', side: -1, d: null }, ROLES.data);
+const MARCO = Object.assign({ name: 'Marco', icon: 'marco', role: 'theta', side: 1, d: '8 5' }, ROLES.theta);
+
+const moon = (x, y, r = 22) => path(`M${x + r * .35},${y - r * .94} A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35} A${r * .8},${r * .8} 0 0 1 ${x + r * .35},${y - r * .94} Z`, { f: LIT, w: 2.5 });
+const boxesAt = (own, other, r = N.rule) => Math.max(0, r.base - r.own * own + r.other * other);
+const profitAt = (own, other, r = N.rule) => (own - r.cost) * boxesAt(own, other, r);
+const francs = v => typeof v !== 'number' ? String(v) : Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : v.toFixed(2);
+const ease = t => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
+
+function film(ms, fn) {
+  const g = E('g', {}), frame = t => { const was = G; g.textContent = ''; G = g; try { fn(t); } finally { G = was; } }, t0 = performance.now(); if (STILL || !ms) { frame(1); return; }
+  const tick = () => { if (!g.isConnected) return; const t = clamp((performance.now() - t0) / ms, 0, 1); frame(t); if (t < 1) requestAnimationFrame(tick); }; tick();
+}
+
+function stand(x, y, h, who, o = {}) {
+  const own = o.owner || who;
+  at(x, y, h / 270, () => {
+    [-108, 108].forEach(d => box(d - 4, -232, 8, 232, { f: '#c9a77c', w: 1.5, r: 0 }));
+    icon(own.icon, 0, -4, 192);
+    box(-120, -92, 240, 92, { f: who.f, c: INK, w: 2.5, r: 4 }); box(-126, -100, 252, 14, { f: '#c9a77c', w: 2, r: 3 });
+    [-96, -62, 64, 98].forEach(d => icon('chocolates', d, -99, 32)); T(0, -32, o.name || own.name, { s: 36, a: 'middle', b: true, c: own.t });
+    const top = i => -104 + 26 * i, low = i => -130 + 32.5 * i, edge = 'a16.25,13 0 0 1 -32.5,0', striped = who.side > 0;
+    range(8).forEach(i => path(`M${top(i)},-264 H${top(i + 1)} L${low(i + 1)},-212 ${edge} Z`, { f: striped && i % 2 ? WHITE : who.c, c: striped ? INK : who.c, w: striped ? 1.5 : 1 }));
+    path(`M-104,-264 H104 L130,-212 ${(edge + ' ').repeat(8)} Z`, { w: 2.5 });
+  });
+}
+function board(x, y, h, who, price, o = {}) {
+  at(x, y, h / 124, () => {
+    path([[-38, 0], [-30, -24]], { w: 5 }); path([[38, 0], [30, -24]], { w: 5 }); box(-54, -122, 108, 106, { f: '#2d363c', c: who.c, w: 6, r: 6 });
+    const str = francs(price), s = str.length > 4 ? 34 : str.length > 2 ? 42 : 56;
+    if (!o.bare) T(0, -68 + s * .36, str, { s, a: 'middle', b: true, c: WHITE }); T(0, -28, 'francs', { s: 20, a: 'middle', c: WHITE });
+    if (o.old != null) { const b = T(0, -136, francs(o.old), { s: 34, a: 'middle', b: true, c: GREY }); line(b.x - 5, -142, b.x + b.w + 5, -154, { c: GREY, w: 3.5 }); }
+  });
+}
+
+function customer(x, y, h, o = {}) {
+  const c = o.c || GREY, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), u = h / 100;
+  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${u})`, opacity: o.op }, () => {
+    [1, -1].forEach(q => line(q * 7, -38, q * (7 + 1.5 * Math.abs(s)) + q * s * 13, -4, { c, w: 11 }));
+    path('M-19,-34 V-58 a19,16 0 0 1 38,0 V-34 Z', { f: c, c: WHITE, w: 1.5 }); E('circle', { cx: 0, cy: -87, r: 13, fill: c, stroke: WHITE, 'stroke-width': 1.5 });
+    if (o.box) box(-15, -55, 30, 22, { f: o.box.f, c: o.box.c, w: 3, r: 2 });
+  });
+}
+function stroll(a, b, t, h, o = {}) {
+  const e = ease(t), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; customer(x, y, h, t >= 1 || t <= 0 ? o : Object.assign({ step: Math.hypot(b[0] - a[0], b[1] - a[1]) * e / (1.1 * h) }, o));
+}
+
+const SQUARE = { y: 350, h: 222, stand: 147, board: 303, first: 424, per: 6, dx: 46, dy: 62, tall: 60 };
+const side = (who, x) => who.side < 0 ? x : 1280 - x;                         // the same place on the left and on the right
+const place = (who, i) => { const q = SQUARE, r = Math.floor(i / q.per); return [side(who, 64 + (i % q.per) * q.dx), q.first + r * q.dy]; }, DOOR = [640, 800];
+function crowd(who, n, o = {}) {
+  const from = o.from == null ? 1e9 : o.from, late = Math.max(1, Math.ceil(n) - from);
+  range(Math.ceil(n - .005)).forEach(i => {
+    const op = i + 1 > n + .005 ? .3 : null, k = (i - from) / late * .5, t = i < from ? 1 : ((o.t == null ? 1 : o.t) - k) / .5; if (t > 0) stroll(DOOR, place(who, i), t, SQUARE.tall, { op, box: t >= 1 ? who : null });
+  });
+}
+function square(o = {}) {
+  line(40, SQUARE.y, 356, SQUARE.y, { c: PALE, w: 3 }); line(924, SQUARE.y, 1240, SQUARE.y, { c: PALE, w: 3 });
+  [[ANNA, o.anna || {}], [MARCO, o.marco || {}]].forEach(([who, q]) => {
+    stand(side(who, SQUARE.stand), SQUARE.y, SQUARE.h, who, { owner: q.owner });
+    if (q.price != null) board(side(who, SQUARE.board), SQUARE.y, 112, who, q.price, q);
+    if (q.moon) moon(side(who, SQUARE.board), 148); if (q.n) crowd(who, q.n, q);
+  });
+}
+
+function hatch(c = '#9aa5af') {
+  const id = 'hatch' + c.replace(/\W/g, ''), p = E('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  E('path', { d: 'M0,0 H9 V9 H0 Z', fill: '#eef1f3' }, p); E('path', { d: 'M1,0 V9', stroke: c, 'stroke-width': 2.5 }, p); return `url(#${id})`;
+}
+function parcel(x, y, w, u, price, who, o = {}) {
+  const cost = o.cost == null ? N.rule.cost : o.cost, mid = y - cost * u, top = y - price * u;
+  box(x, mid, w, cost * u, { f: hatch(), r: 0, c: GREY }); box(x, top, w, mid - top, { f: who.f, c: who.c, r: 0, w: 3, d: who.d }); box(x, top, w, y - top, { f: 'none', r: 2, w: 2.5 });
+  if (o.bow !== false) [-1, 1].forEach(q => path(`M${x + w / 2},${top} c${q * 6},${-20} ${q * 30},${-20} ${q * 24},${-6} c${q * -4},${8} ${q * -16},${8} ${q * -24},${6} Z`, { f: WHITE, w: 2 }));
+  const s = o.s == null ? 28 : o.s, tag = (y1, y2, v, c, f) => { if (!s || y2 - y1 < s * .8) return; const str = francs(v), b = width(str, s, { b: true }) + 12, m = (y1 + y2) / 2; if (f) box(x + w / 2 - b / 2, m - s * .55, b, s * 1.1, { f: WHITE, c: 'none', w: 0, r: 4 }); T(x + w / 2, m + s * .36, str, { s, a: 'middle', b: true, c }); };
+  tag(top, mid, price - cost, who.t); tag(mid, y, cost, INK, true);
+  return { top, mid };
+}
+function profit(x, y, w, u, n, each, who, o = {}) {
+  const sum = n * each, t = o.t == null ? 1 : o.t, h = sum * u * t, top = y - h, s = o.s == null ? 24 : o.s;
+  if (o.pale) { box(x, top, w, h, { f: 'none', c: PALE, w: 2, d: '5 5', r: 0 }); if (s) T(x + w / 2, top - 8, num(sum, 1), { s, a: 'middle', b: true, c: PALE }); return top; }
+  if (h > 0) { box(x, top, w, h, { f: who.f, c: 'none', w: 0, r: 0 }); range(Math.max(0, Math.ceil(n * t) - 1)).forEach(i => { const q = y - (i + 1) * each * u; if (each * u > 2.5 && q > top) line(x, q, x + w, q, { c: who.c, w: 1 }); }); }
+  box(x, top, w, h, { f: 'none', c: who.c, w: 3, r: 0, d: who.d }); if (s && t >= 1) T(x + w / 2, top - (o.lift || 8), num(sum, 1), { s, a: 'middle', b: true, c: who.t });
+  return top;
+}
+
+function hill(o) {
+  const ps = o.prices, top = o.top || 50, step = o.w / ps.length, bw = step * .78, X = p => o.x + (p - ps[0] + .5) * step, Y = v => o.y + o.h - v / top * o.h, base = o.y + o.h, s = o.s || 20;
+  range(Math.floor(top / 10) + 1).forEach(k => { if (k) line(o.x, Y(10 * k), o.x + o.w, Y(10 * k), { c: HAIR, w: 1.5 }); T(o.x - 10, Y(10 * k) + 6, String(10 * k), { s: 18, a: 'end', c: GREY }); });
+  line(o.x, base, o.x + o.w, base); ps.forEach(p => T(X(p), base + 26, String(p), { s: 22, a: 'middle', b: o.ring === p }));
+  if (o.xl) T(o.x + o.w / 2, base + 56, o.xl, { s: 20, a: 'middle' }); if (o.yl) T(o.x - 36, o.y - 14, o.yl, { s: 20 });
+  const upto = o.upto == null ? ps.length : o.upto;
+  if (o.was != null) ps.forEach(p => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.was), p - N.rule.cost, o.who, { pale: true, s: 0 }));
+  ps.slice(0, upto).forEach((p, k) => group({}, () => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.other), p - N.rule.cost, o.who, { s, t: k === upto - 1 ? o.t : 1, lift: (o.marks || []).includes(p) ? 15 : 8 })));
+  (o.marks || []).forEach(p => { if (p >= ps[0] && p <= ps[ps.length - 1]) dot(X(p), Y(profitAt(p, o.other)), { r: 6.5, f: INK, c: WHITE, w: 2 }); });
+  if (o.ring != null) { const v = Y(profitAt(o.ring, o.other)); ring(X(o.ring) - bw / 2 - 2, v - s - 8, bw + 4, base - v + s + 8); }
+  return { x: X, y: Y, w: bw, base };
+}
+
+function payoffs(o) {
+  const n = o.rows.length, m = o.cols.length, X = j => o.x + j * o.cw, Y = i => o.y + i * o.ch, s = o.s || Math.min(28, o.ch * .32), yes = (f, i, j) => f && f(i, j), k = Math.min(o.cw, o.ch);
+  const spot = (i, j, who) => [X(j) + o.cw * (who.side < 0 ? .28 : .72), Y(i) + o.ch * (who.side < 0 ? .7 : .3)];
+  o.cols.forEach((v, j) => T(X(j) + o.cw / 2, o.y - 14, String(v), { s: o.hs || 26, a: 'middle', b: true, c: MARCO.t })); o.rows.forEach((v, i) => T(o.x - 14, Y(i) + o.ch / 2 + 9, String(v), { s: o.hs || 26, a: 'end', b: true, c: ANNA.t }));
+  if (o.head) T(o.x + m * o.cw / 2, o.y - 50, o.head, { s: 22, a: 'middle', c: MARCO.t }); if (o.left) T(o.x - (o.gap || 62), o.y + n * o.ch / 2, o.left, { s: 22, a: 'middle', c: ANNA.t, turn: -90 });
+  range(n).forEach(i => range(m).forEach(j => {
+    const on = !o.show || o.show(i, j); box(X(j), Y(i), o.cw, o.ch, { r: 0, c: PALE, w: 1.5, f: on && yes(o.lit, i, j) ? LIT : WHITE }); if (!on) return;
+    fade(yes(o.pale, i, j) ? .3 : 1, () => {
+      line(X(j) + 1, Y(i) + 1, X(j) + o.cw - 1, Y(i) + o.ch - 1, { c: PALE, w: 1.2 });
+      [ANNA, MARCO].forEach((who, q) => { const [a, b] = spot(i, j, who), frame = yes(q ? o.marco : o.anna, i, j); if (frame) box(a - k * .25, b - k * .2, k * .5, k * .4, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d }); T(a, b + s * .36, num(o.value(i, j)[q]), { s, a: 'middle', b: true, c: who.t }); });
+    });
+  }));
+  box(o.x, o.y, m * o.cw, n * o.ch, { f: 'none', w: 2.5, r: 0 });
+  return { cx: j => X(j) + o.cw / 2, cy: i => Y(i) + o.ch / 2, at: spot, x: X, y: Y, right: X(m), bottom: Y(n) };
+}
+
+const START = N.start, REST = N.rest, WIDE = N.first.prices, EVENINGS = N.evenings;
+if (N.first.profit.some((v, k) => v !== profitAt(WIDE[k], N.first.other)) || N.table.some((r, i) => r.some((v, j) => v[0] !== profitAt(N.grid[i], N.grid[j])))) console.error('stands.js and numbers.py do not agree');
+const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesAt(a, m) }, o.anna), marco: Object.assign({ price: m, n: boxesAt(m, a) }, o.marco) });
+const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
+function account(who, price, n, o = {}) {
+  const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  line(x - 14, MID.base, x + MID.w + 14, MID.base);
+  if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
+  if (o.day === null) return;
+  profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
+  T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
+}
+
+const GRID = N.grid, COST = N.rule.cost, LAST = GRID.length - 1, at_ = p => GRID.indexOf(p), R = N.replies, bestA = (i, j) => R.anna[GRID[j]] === GRID[i], bestM = (i, j) => R.marco[GRID[i]] === GRID[j];
+function big(o = {}) {
+  const t = payoffs(Object.assign({ x: 160, y: 204, cw: 104, ch: 92, rows: GRID, cols: GRID, value: (i, j) => N.table[i][j], head: "Marco's price", left: "Anna's price", s: 27 }, o));
+  icon('marco', 318, 166, 50); icon('anna', 98, 350, 50); return t;
+}
+function move(t, a, b, e, o = {}) {
+  const who = a[1] === b[1] ? ANNA : MARCO, p = [t.cx(a[1]), t.cy(a[0])], q = [t.cx(b[1]), t.cy(b[0])], k = 14, l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], z = k + (l - k - (o.end || 42)) * e;
+  if (z > k + 12) arrow([[p[0] + u[0] * k, p[1] + u[1] * k], [p[0] + u[0] * z, p[1] + u[1] * z]], { c: who.c, w: o.w || 6, d: who.d ? '11 9' : null });
+}
+function glass(a, m) {
+  const x = 820, y = 360, w = 320, h = 230, v = [profitAt(a, m), profitAt(m, a)]; board(890, 300, 126, ANNA, a); board(1070, 300, 126, MARCO, m); T(890, 158, 'Anna', { s: 24, a: 'middle', b: true, c: ANNA.t }); T(1070, 158, 'Marco', { s: 24, a: 'middle', b: true, c: MARCO.t });
+  box(x, y, w, h, { r: 0, w: 2.5 }); line(x, y, x + w, y + h, { c: PALE }); T(x + 88, y + 176, num(v[0]), { s: 54, a: 'middle', b: true, c: ANNA.t }); T(x + 88, y + 208, "Anna's profit", { s: 20, a: 'middle', c: ANNA.t }); T(x + w - 88, y + 68, num(v[1]), { s: 54, a: 'middle', b: true, c: MARCO.t }); T(x + w - 88, y + 100, "Marco's profit", { s: 20, a: 'middle', c: MARCO.t });
+}
+const frameOf = (x, y, who) => box(x, y, 46, 36, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d });
+const WAR = EVENINGS.slice(0, 4).map(([a, m]) => [at_(a), at_(m)]);
+
+part('table', [
+  { title: 'Every pair of prices', clicks: 4, play: { 2: [30, 90], 3: [25, 50] }, draw(c, s, f) {
+    const k = c < 2 ? 0 : c < 3 ? Math.min(3, Math.floor(f / 9)) : 3, e = c === 2 && k < 3 ? (f % 9) / 8 : 0, order = range(25).map(q => [Math.floor(q / 5), q % 5]), seen = (i, j) => WAR.slice(0, k + 1).some(q => q[0] === i && q[1] === j) || c > 2 && (c > 3 || order.findIndex(q => q[0] === i && q[1] === j) < f);
+    say([`A row for every price of Anna, a column for every price of Marco. This cell is the day at ${START} and ${START} francs.`, 'The price war is a way through the table. Anna moves up and down, Marco to the left and to the right.', 'Every other pair of prices has its cell, too.', 'Such a table describes a **game**: who plays, what they can choose, and what each of them gets.'][c - 1]);
+    const t = big({ show: seen }); glass(...EVENINGS[k]);
+    if (c < 2) { arrow([[t.x(0) + 8, t.cy(LAST)], [t.x(LAST) - 6, t.cy(LAST)]], { c: ANNA.c, w: 5 }); arrow([[t.cx(LAST), t.y(0) + 8], [t.cx(LAST), t.y(LAST) - 6]], { c: MARCO.c, w: 5, d: '11 9' }); [[t.right, t.y(LAST), 820, 360], [t.right, t.bottom, 820, 590]].forEach(q => line(...q, { c: GREY, w: 1.5 })); }
+    if (c === 2) { range(k).forEach(q => move(t, WAR[q], WAR[q + 1], 1)); if (k < 3) move(t, WAR[k], WAR[k + 1], e); }
+    if (c > 1) ring(t.x(WAR[k][1]) + 3, t.y(WAR[k][0]) + 3, 98, 86);
+    if (c > 3) [['players', 'Anna and Marco'], ['choices', 'their prices'], ['payoffs', 'their profits']].forEach(([w, str], q) => { T(912, 630 + 31 * q, `${w}:`, { s: 23, a: 'end', b: true }); T(924, 630 + 31 * q, str, { s: 23 }); });
+  } },
+  { title: 'The best replies in the table', clicks: 5, play: { 2: [7, 450], 3: [5, 500], 4: [5, 500] }, draw(c, s, f) {
+    const J = at_(START), run = c < 2 || c < 3 && f < 6, cols = c < 3 ? 0 : c < 4 ? f : 5, rows = c < 4 ? 0 : c < 5 ? f : 5;
+    say([`Marco asks ${START} francs: we look only at this column. Which row is best for Anna?`, 'She takes the row with her largest number.', 'The same in every other column: Anna\u2019s best reply to each of Marco\u2019s prices.', 'Now Marco\u2019s numbers, row by row: his best reply to each of Anna\u2019s prices.', `Only one cell has both frames: ${REST} and ${REST} francs. That is the equilibrium.`][c - 1]);
+    const t = big({ pale: (i, j) => c < 3 && j !== J, anna: (i, j) => bestA(i, j) && (c < 3 ? !run && j === J : j === J || LAST - j < cols), marco: (i, j) => bestM(i, j) && i < rows, lit: (i, j) => c > 4 && bestA(i, j) && bestM(i, j) });
+    if (run && c > 1) { const [x, y] = t.at(f - 1, J, ANNA); ring(x - 24, y - 17, 48, 34); } if (c > 4) ring(t.x(at_(REST)) + 2, t.y(at_(REST)) + 2, 100, 88);
+    if (c < 2) return;
+    frameOf(760, 232, ANNA); T(824, 258, "Anna's best reply:", { s: 24, b: true, c: ANNA.t }); T(824, 290, 'her largest number in a column', { s: 22 });
+    if (c > 3) { frameOf(760, 352, MARCO); T(824, 378, "Marco's best reply:", { s: 24, b: true, c: MARCO.t }); T(824, 410, 'his largest number in a row', { s: 22 }); }
+    if (c > 4) { frameOf(760, 482, ANNA); frameOf(760, 524, MARCO); T(824, 508, 'both in one cell:', { s: 24, b: true }); T(824, 540, 'alone, nobody can improve', { s: 22 }); }
+  } },
+  { title: 'Start anywhere', clicks: 2, play: { 2: [40, 90] }, draw(c, s, f) {
+    say(['In every cell an arrow shows who would like to move, and in which direction.', `From every corner, the best replies lead to ${REST} and ${REST}. There nobody wants to move.`][c - 1]);
+    const t = big({ show: () => false });
+    GRID.forEach((a, i) => GRID.forEach((m, j) => { const di = at_(R.anna[m]) - i, dj = at_(R.marco[a]) - j, x = t.cx(j), y = t.cy(i), u = Math.sign(di), v = Math.sign(dj), both = di && dj; fade(c > 1 ? .45 : 1, () => { if (di) arrow([[x - (both ? 22 : 0), y - u * 22], [x - (both ? 22 : 0), y + u * 26]], { c: ANNA.c, w: 5 }); if (dj) arrow([[x - v * 18 + (both ? 14 : 0), y], [x + v * 26 + (both ? 14 : 0), y]], { c: MARCO.c, w: 5, d: '9 7' }); }); }));
+    ring(t.x(at_(REST)) + 3, t.y(at_(REST)) + 3, 98, 86); T(t.cx(at_(REST)), t.cy(at_(REST)) + 9, 'rest', { s: 26, a: 'middle', b: true });
+    arrow([[790, 226], [790, 270]], { c: ANNA.c, w: 5 }); T(824, 258, 'Anna would like to move', { s: 22 }); arrow([[766, 320], [812, 320]], { c: MARCO.c, w: 5, d: '9 7' }); T(824, 328, 'Marco would like to move', { s: 22 });
+    if (c < 2) return;
+    const k = Math.min(3, Math.floor(f / 10)), e = (f % 10) / 9;
+    N.ways.forEach((w, q) => { const way = w.map(([a, m]) => [at_(a), at_(m)]), n = Math.min(k, way.length - 1); range(n).forEach(z => move(t, way[z], way[z + 1], 1, { w: 8 })); if (n < way.length - 1) move(t, way[n], way[n + 1], e, { w: 8 }); dot(t.cx(way[0][1]), t.cy(way[0][0]), { r: 11, f: INK }); });
+    dot(790, 392, { r: 11, f: INK }); T(824, 400, 'the start', { s: 22 });
+  } },
+  { title: 'To the centime', clicks: 4, play: { 4: [42, 90] }, draw(c, s, f) {
+    const M = START, [end, end2] = [N.centime.far[M], N.centime.far[REST]], mid = (COST + end) / 2, mid2 = (COST + end2) / 2;
+    say([`Now every centime counts, and the bars become a hill. It touches the ground at two prices.`, `The top lies in the middle between them: at ${francs(mid)} francs.`, `If Marco asks ${REST} francs, the right end comes closer, and the top moves with it.`, `Step by step, the prices come closer and closer to ${REST} and ${REST}.`][c - 1]);
+    const P = plot({ x: 90, y: 168, w: 470, h: 330, xr: [5, 15], yr: [0, 52], xt: range(11).map(k => 5 + k), yt: [0, 10, 20, 30, 40, 50], xl: "Anna's price, in francs", yl: "Anna's profit, in francs", s: 19 }), on = (m, e) => range(81).map(k => { const p = COST + (e - COST) * k / 80; return [p, profitAt(p, m)]; });
+    P.curve(on(M, end), { c: c > 2 ? PALE : ANNA.c, w: 5 }); T(P.x(mid) + 66, P.y(profitAt(mid, M)) + 2, `Marco asks ${M}`, { s: 20, c: c > 2 ? GREY : ANNA.t });
+    if (c < 3) { note(90, 584, 216, `**${COST} francs**: a box brings no profit.`, { to: [P.x(COST), 536], s: 21 }); note(348, 584, 216, `**${francs(end)} francs**: no customer comes.`, { to: [P.x(end), 536], s: 21 }); }
+    if (c > 1) { P.v(mid, { to: profitAt(mid, M), c: c > 2 ? PALE : INK, w: 2.5 }); dot(P.x(mid), P.y(profitAt(mid, M)), { f: c > 2 ? PALE : ANNA.c, r: 9 }); }
+    if (c === 2) { span(P.x(COST) + 3, P.x(mid) - 3, P.y(5), `${mid - COST} francs`, { above: true, s: 20 }); span(P.x(mid) + 3, P.x(end) - 3, P.y(5), `${end - mid} francs`, { above: true, s: 20 }); }
+    if (c > 2) {
+      P.curve(on(REST, end2), { c: ANNA.c, w: 5 }); P.v(mid2, { to: profitAt(mid2, REST), c: INK, w: 2.5 }); dot(P.x(mid2), P.y(profitAt(mid2, REST)), { c: WHITE, f: ANNA.c, r: 9 }); box(P.x(mid2) - 68, P.y(11) - 19, 136, 27, { c: 'none', w: 0 }); T(P.x(mid2), P.y(11), `Marco asks ${REST}`, { s: 20, a: 'middle', b: true, c: ANNA.t });
+      box(90, 572, 470, 112, { f: LIT, c: INK, r: 6 }); T(325, 614, `best reply = ${COST} + other price / 3`, { s: 26, a: 'middle', b: true }); T(325, 656, `to ${M}: ${francs(mid)} francs, to ${REST}: ${francs(mid2)} francs`, { s: 22, a: 'middle' });
+    }
+    if (c < 4) return;
+    const Q = plot({ x: 740, y: 168, w: 430, h: 430, xr: [8, 13], yr: [8, 13], xt: range(6).map(k => 8 + k), yt: range(6).map(k => 8 + k), xl: "Marco's price, in francs", yl: "Anna's price, in francs", s: 19 }), br = p => COST + p / 3, S = N.centime.stairs;
+    Q.curve([[8, br(8)], [13, br(13)]], { c: ANNA.c, w: 5 }); Q.curve([[br(8), 8], [br(13), 13]], { c: MARCO.c, w: 5, d: '12 8' }); T(Q.x(13) - 4, Q.y(9.3), "Anna's best replies", { s: 20, a: 'end', b: true, c: ANNA.t }); T(Q.x(br(12.6)) + 14, Q.y(12.6), "Marco's best replies", { s: 20, b: true, c: MARCO.t });
+    const pts = [[S[0], S[0]]]; range(6).forEach(k => pts.push(k % 2 ? [S[k + 1], pts[k][1]] : [pts[k][0], S[k + 1]])); const k = Math.min(6, Math.floor(f / 6)), e = (f % 6) / 5;
+    range(k).forEach(q => line(Q.x(pts[q][0]), Q.y(pts[q][1]), Q.x(pts[q + 1][0]), Q.y(pts[q + 1][1]), { w: 3.5 })); if (k < 6) line(Q.x(pts[k][0]), Q.y(pts[k][1]), Q.x(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * e), Q.y(pts[k][1] + (pts[k + 1][1] - pts[k][1]) * e), { w: 3.5 });
+    dot(Q.x(S[0]), Q.y(S[0]), { r: 9, f: INK }); T(Q.x(S[0]) + 14, Q.y(S[0]) + 7, 'start', { s: 20 }); if (k > 0) T(Q.x(S[0]) + 10, Q.y(S[1]) + 28, francs(S[1]), { s: 20, b: true }); if (k > 1) T(Q.x(S[2]) - 12, Q.y(S[1]) - 12, francs(S[2]), { s: 20, b: true, a: 'end' });
+    if (k > 5) { dot(Q.x(REST), Q.y(REST), { r: 9, f: HOT }); T(Q.x(REST) + 8, Q.y(REST) + 34, `${REST} and ${REST}`, { s: 22, b: true }); T(955, 696, `${S.slice(0, 6).map(francs).join(', ')}, ...`, { s: 22, a: 'middle' }); }
+  } },
+]);
+
+}
+{
+
+const ANNA = Object.assign({ name: 'Anna', icon: 'anna', role: 'data', side: -1, d: null }, ROLES.data);
+const MARCO = Object.assign({ name: 'Marco', icon: 'marco', role: 'theta', side: 1, d: '8 5' }, ROLES.theta);
+
+const moon = (x, y, r = 22) => path(`M${x + r * .35},${y - r * .94} A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35} A${r * .8},${r * .8} 0 0 1 ${x + r * .35},${y - r * .94} Z`, { f: LIT, w: 2.5 });
+const boxesAt = (own, other, r = N.rule) => Math.max(0, r.base - r.own * own + r.other * other);
+const profitAt = (own, other, r = N.rule) => (own - r.cost) * boxesAt(own, other, r);
+const francs = v => typeof v !== 'number' ? String(v) : Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : v.toFixed(2);
+const ease = t => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
+
+function film(ms, fn) {
+  const g = E('g', {}), frame = t => { const was = G; g.textContent = ''; G = g; try { fn(t); } finally { G = was; } }, t0 = performance.now(); if (STILL || !ms) { frame(1); return; }
+  const tick = () => { if (!g.isConnected) return; const t = clamp((performance.now() - t0) / ms, 0, 1); frame(t); if (t < 1) requestAnimationFrame(tick); }; tick();
+}
+
+function stand(x, y, h, who, o = {}) {
+  const own = o.owner || who;
+  at(x, y, h / 270, () => {
+    [-108, 108].forEach(d => box(d - 4, -232, 8, 232, { f: '#c9a77c', w: 1.5, r: 0 }));
+    icon(own.icon, 0, -4, 192);
+    box(-120, -92, 240, 92, { f: who.f, c: INK, w: 2.5, r: 4 }); box(-126, -100, 252, 14, { f: '#c9a77c', w: 2, r: 3 });
+    [-96, -62, 64, 98].forEach(d => icon('chocolates', d, -99, 32)); T(0, -32, o.name || own.name, { s: 36, a: 'middle', b: true, c: own.t });
+    const top = i => -104 + 26 * i, low = i => -130 + 32.5 * i, edge = 'a16.25,13 0 0 1 -32.5,0', striped = who.side > 0;
+    range(8).forEach(i => path(`M${top(i)},-264 H${top(i + 1)} L${low(i + 1)},-212 ${edge} Z`, { f: striped && i % 2 ? WHITE : who.c, c: striped ? INK : who.c, w: striped ? 1.5 : 1 }));
+    path(`M-104,-264 H104 L130,-212 ${(edge + ' ').repeat(8)} Z`, { w: 2.5 });
+  });
+}
+function board(x, y, h, who, price, o = {}) {
+  at(x, y, h / 124, () => {
+    path([[-38, 0], [-30, -24]], { w: 5 }); path([[38, 0], [30, -24]], { w: 5 }); box(-54, -122, 108, 106, { f: '#2d363c', c: who.c, w: 6, r: 6 });
+    const str = francs(price), s = str.length > 4 ? 34 : str.length > 2 ? 42 : 56;
+    if (!o.bare) T(0, -68 + s * .36, str, { s, a: 'middle', b: true, c: WHITE }); T(0, -28, 'francs', { s: 20, a: 'middle', c: WHITE });
+    if (o.old != null) { const b = T(0, -136, francs(o.old), { s: 34, a: 'middle', b: true, c: GREY }); line(b.x - 5, -142, b.x + b.w + 5, -154, { c: GREY, w: 3.5 }); }
+  });
+}
+
+function customer(x, y, h, o = {}) {
+  const c = o.c || GREY, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), u = h / 100;
+  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${u})`, opacity: o.op }, () => {
+    [1, -1].forEach(q => line(q * 7, -38, q * (7 + 1.5 * Math.abs(s)) + q * s * 13, -4, { c, w: 11 }));
+    path('M-19,-34 V-58 a19,16 0 0 1 38,0 V-34 Z', { f: c, c: WHITE, w: 1.5 }); E('circle', { cx: 0, cy: -87, r: 13, fill: c, stroke: WHITE, 'stroke-width': 1.5 });
+    if (o.box) box(-15, -55, 30, 22, { f: o.box.f, c: o.box.c, w: 3, r: 2 });
+  });
+}
+function stroll(a, b, t, h, o = {}) {
+  const e = ease(t), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; customer(x, y, h, t >= 1 || t <= 0 ? o : Object.assign({ step: Math.hypot(b[0] - a[0], b[1] - a[1]) * e / (1.1 * h) }, o));
+}
+
+const SQUARE = { y: 350, h: 222, stand: 147, board: 303, first: 424, per: 6, dx: 46, dy: 62, tall: 60 };
+const side = (who, x) => who.side < 0 ? x : 1280 - x;                         // the same place on the left and on the right
+const place = (who, i) => { const q = SQUARE, r = Math.floor(i / q.per); return [side(who, 64 + (i % q.per) * q.dx), q.first + r * q.dy]; }, DOOR = [640, 800];
+function crowd(who, n, o = {}) {
+  const from = o.from == null ? 1e9 : o.from, late = Math.max(1, Math.ceil(n) - from);
+  range(Math.ceil(n - .005)).forEach(i => {
+    const op = i + 1 > n + .005 ? .3 : null, k = (i - from) / late * .5, t = i < from ? 1 : ((o.t == null ? 1 : o.t) - k) / .5; if (t > 0) stroll(DOOR, place(who, i), t, SQUARE.tall, { op, box: t >= 1 ? who : null });
+  });
+}
+function square(o = {}) {
+  line(40, SQUARE.y, 356, SQUARE.y, { c: PALE, w: 3 }); line(924, SQUARE.y, 1240, SQUARE.y, { c: PALE, w: 3 });
+  [[ANNA, o.anna || {}], [MARCO, o.marco || {}]].forEach(([who, q]) => {
+    stand(side(who, SQUARE.stand), SQUARE.y, SQUARE.h, who, { owner: q.owner });
+    if (q.price != null) board(side(who, SQUARE.board), SQUARE.y, 112, who, q.price, q);
+    if (q.moon) moon(side(who, SQUARE.board), 148); if (q.n) crowd(who, q.n, q);
+  });
+}
+
+function hatch(c = '#9aa5af') {
+  const id = 'hatch' + c.replace(/\W/g, ''), p = E('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  E('path', { d: 'M0,0 H9 V9 H0 Z', fill: '#eef1f3' }, p); E('path', { d: 'M1,0 V9', stroke: c, 'stroke-width': 2.5 }, p); return `url(#${id})`;
+}
+function parcel(x, y, w, u, price, who, o = {}) {
+  const cost = o.cost == null ? N.rule.cost : o.cost, mid = y - cost * u, top = y - price * u;
+  box(x, mid, w, cost * u, { f: hatch(), r: 0, c: GREY }); box(x, top, w, mid - top, { f: who.f, c: who.c, r: 0, w: 3, d: who.d }); box(x, top, w, y - top, { f: 'none', r: 2, w: 2.5 });
+  if (o.bow !== false) [-1, 1].forEach(q => path(`M${x + w / 2},${top} c${q * 6},${-20} ${q * 30},${-20} ${q * 24},${-6} c${q * -4},${8} ${q * -16},${8} ${q * -24},${6} Z`, { f: WHITE, w: 2 }));
+  const s = o.s == null ? 28 : o.s, tag = (y1, y2, v, c, f) => { if (!s || y2 - y1 < s * .8) return; const str = francs(v), b = width(str, s, { b: true }) + 12, m = (y1 + y2) / 2; if (f) box(x + w / 2 - b / 2, m - s * .55, b, s * 1.1, { f: WHITE, c: 'none', w: 0, r: 4 }); T(x + w / 2, m + s * .36, str, { s, a: 'middle', b: true, c }); };
+  tag(top, mid, price - cost, who.t); tag(mid, y, cost, INK, true);
+  return { top, mid };
+}
+function profit(x, y, w, u, n, each, who, o = {}) {
+  const sum = n * each, t = o.t == null ? 1 : o.t, h = sum * u * t, top = y - h, s = o.s == null ? 24 : o.s;
+  if (o.pale) { box(x, top, w, h, { f: 'none', c: PALE, w: 2, d: '5 5', r: 0 }); if (s) T(x + w / 2, top - 8, num(sum, 1), { s, a: 'middle', b: true, c: PALE }); return top; }
+  if (h > 0) { box(x, top, w, h, { f: who.f, c: 'none', w: 0, r: 0 }); range(Math.max(0, Math.ceil(n * t) - 1)).forEach(i => { const q = y - (i + 1) * each * u; if (each * u > 2.5 && q > top) line(x, q, x + w, q, { c: who.c, w: 1 }); }); }
+  box(x, top, w, h, { f: 'none', c: who.c, w: 3, r: 0, d: who.d }); if (s && t >= 1) T(x + w / 2, top - (o.lift || 8), num(sum, 1), { s, a: 'middle', b: true, c: who.t });
+  return top;
+}
+
+function hill(o) {
+  const ps = o.prices, top = o.top || 50, step = o.w / ps.length, bw = step * .78, X = p => o.x + (p - ps[0] + .5) * step, Y = v => o.y + o.h - v / top * o.h, base = o.y + o.h, s = o.s || 20;
+  range(Math.floor(top / 10) + 1).forEach(k => { if (k) line(o.x, Y(10 * k), o.x + o.w, Y(10 * k), { c: HAIR, w: 1.5 }); T(o.x - 10, Y(10 * k) + 6, String(10 * k), { s: 18, a: 'end', c: GREY }); });
+  line(o.x, base, o.x + o.w, base); ps.forEach(p => T(X(p), base + 26, String(p), { s: 22, a: 'middle', b: o.ring === p }));
+  if (o.xl) T(o.x + o.w / 2, base + 56, o.xl, { s: 20, a: 'middle' }); if (o.yl) T(o.x - 36, o.y - 14, o.yl, { s: 20 });
+  const upto = o.upto == null ? ps.length : o.upto;
+  if (o.was != null) ps.forEach(p => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.was), p - N.rule.cost, o.who, { pale: true, s: 0 }));
+  ps.slice(0, upto).forEach((p, k) => group({}, () => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.other), p - N.rule.cost, o.who, { s, t: k === upto - 1 ? o.t : 1, lift: (o.marks || []).includes(p) ? 15 : 8 })));
+  (o.marks || []).forEach(p => { if (p >= ps[0] && p <= ps[ps.length - 1]) dot(X(p), Y(profitAt(p, o.other)), { r: 6.5, f: INK, c: WHITE, w: 2 }); });
+  if (o.ring != null) { const v = Y(profitAt(o.ring, o.other)); ring(X(o.ring) - bw / 2 - 2, v - s - 8, bw + 4, base - v + s + 8); }
+  return { x: X, y: Y, w: bw, base };
+}
+
+function payoffs(o) {
+  const n = o.rows.length, m = o.cols.length, X = j => o.x + j * o.cw, Y = i => o.y + i * o.ch, s = o.s || Math.min(28, o.ch * .32), yes = (f, i, j) => f && f(i, j), k = Math.min(o.cw, o.ch);
+  const spot = (i, j, who) => [X(j) + o.cw * (who.side < 0 ? .28 : .72), Y(i) + o.ch * (who.side < 0 ? .7 : .3)];
+  o.cols.forEach((v, j) => T(X(j) + o.cw / 2, o.y - 14, String(v), { s: o.hs || 26, a: 'middle', b: true, c: MARCO.t })); o.rows.forEach((v, i) => T(o.x - 14, Y(i) + o.ch / 2 + 9, String(v), { s: o.hs || 26, a: 'end', b: true, c: ANNA.t }));
+  if (o.head) T(o.x + m * o.cw / 2, o.y - 50, o.head, { s: 22, a: 'middle', c: MARCO.t }); if (o.left) T(o.x - (o.gap || 62), o.y + n * o.ch / 2, o.left, { s: 22, a: 'middle', c: ANNA.t, turn: -90 });
+  range(n).forEach(i => range(m).forEach(j => {
+    const on = !o.show || o.show(i, j); box(X(j), Y(i), o.cw, o.ch, { r: 0, c: PALE, w: 1.5, f: on && yes(o.lit, i, j) ? LIT : WHITE }); if (!on) return;
+    fade(yes(o.pale, i, j) ? .3 : 1, () => {
+      line(X(j) + 1, Y(i) + 1, X(j) + o.cw - 1, Y(i) + o.ch - 1, { c: PALE, w: 1.2 });
+      [ANNA, MARCO].forEach((who, q) => { const [a, b] = spot(i, j, who), frame = yes(q ? o.marco : o.anna, i, j); if (frame) box(a - k * .25, b - k * .2, k * .5, k * .4, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d }); T(a, b + s * .36, num(o.value(i, j)[q]), { s, a: 'middle', b: true, c: who.t }); });
+    });
+  }));
+  box(o.x, o.y, m * o.cw, n * o.ch, { f: 'none', w: 2.5, r: 0 });
+  return { cx: j => X(j) + o.cw / 2, cy: i => Y(i) + o.ch / 2, at: spot, x: X, y: Y, right: X(m), bottom: Y(n) };
+}
+
+const START = N.start, REST = N.rest, WIDE = N.first.prices, EVENINGS = N.evenings;
+if (N.first.profit.some((v, k) => v !== profitAt(WIDE[k], N.first.other)) || N.table.some((r, i) => r.some((v, j) => v[0] !== profitAt(N.grid[i], N.grid[j])))) console.error('stands.js and numbers.py do not agree');
+const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesAt(a, m) }, o.anna), marco: Object.assign({ price: m, n: boxesAt(m, a) }, o.marco) });
+const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
+function account(who, price, n, o = {}) {
+  const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  line(x - 14, MID.base, x + MID.w + 14, MID.base);
+  if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
+  if (o.day === null) return;
+  profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
+  T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
+}
+
+const COST = N.rule.cost, TWO = N.two, CARD = N.card, N12 = boxesAt(START, START), N9 = boxesAt(REST, REST);
+const small = o => payoffs(Object.assign({ x: 190, y: 226, cw: 232, ch: 184, s: 46, hs: 34, gap: 92 }, o));
+function says(y, who, str) { icon(who.icon, 740, y + 100, 104); const b = layout(str, 24, { w: 372 }).length; path(`M802,${y + 52} l-20,10 l20,10`, { f: who.f, c: who.c }); box(802, y, 400, 31 * b + 32, { f: who.f, c: who.c, r: 10, d: who.d }); line(802, y + 54, 802, y + 70, { c: who.f, w: 5 }); T(820, y + 42, str, { s: 24, w: 372 }); }
+function room(x, y, w, str) { const h = 150; box(x, y, w, h, { f: '#f3f5f7', w: 3, r: 0 }); customer(x + w / 2, y + h - 6, 112); range(6).forEach(k => line(x + w * (k + .5) / 6, y, x + w * (k + .5) / 6, y + h, { c: '#8a949d', w: 5 })); T(x + w / 2, y + h + 28, str, { s: 20, a: 'middle' }); }
+const stamps = (x, y, d, n) => range(6).forEach(k => E('circle', { cx: x + (k % 3) * d, cy: y + Math.floor(k / 3) * d, r: d * .36, fill: k < n ? INK : WHITE, stroke: INK, 'stroke-width': 1.5 }));
+const phone = (x, y) => { box(x - 20, y - 36, 40, 72, { f: '#2b3036', r: 7 }); box(x - 16, y - 28, 32, 54, { f: WHITE, c: 'none', w: 0, r: 2 }); stamps(x - 10, y - 10, 10, 4); }, paper = (x, y) => { box(x - 36, y - 24, 72, 48, { f: '#fff8e6', r: 3 }); stamps(x - 19, y - 9, 19, 4); };
+
+part('trap', [
+  { title: 'Better together', clicks: 2, draw(c) {
+    const was = N.earned[0][0], now = profitAt(REST, REST), u = 8, base = 580, group_ = (x, p, name) => {
+      [ANNA, MARCO].forEach((who, q) => profit(x - 84 + 88 * q, base, 80, u, boxesAt(p, p), p - COST, who, { s: 32 })); line(x - 98, base, x + 98, base); T(x, base + 34, name, { s: 24, a: 'middle', b: true }); T(x, base + 64, `${p} and ${p} francs`, { s: 22, a: 'middle' });
+    };
+    say([`On the first day, each of them earned ${was} francs. Now it is ${now}.`, `If both went back to ${START} francs, both would earn more. Why does nobody do it?`][c - 1]);
+    day(REST, REST); group_(510, START, 'the first day'); group_(770, REST, 'now');
+    if (c > 1) { path(`M770,300 C770,190 510,160 510,232`, { c: HOT, w: 5, d: '13 9' }); arrow([[510, 222], [510, 246]], { c: HOT, w: 5 }); T(640, 172, '?', { s: 64, a: 'middle', b: true, c: HOT }); }
+  } },
+  { title: 'Two prices only', clicks: 4, draw(c) {
+    const V = TWO.table, P = TWO.prices, A = (i, j) => c > 1 && i === 1 && (j === 0 || c > 2), M = (i, j) => c > 3 && j === 1;
+    say([`Now there are only two prices, ${P[0]} and ${P[1]}. Tonight both write, and nobody sees the other board.`, `Anna thinks: what if Marco writes ${P[0]}?`, `And what if he writes ${P[1]}? Both times, ${P[1]} is better for her.`, `Marco thinks the same. So both write ${P[1]}, although ${P[0]} and ${P[0]} would be better for both.`][c - 1]);
+    const t = small({ rows: P, cols: P, value: (i, j) => V[i][j], left: 'Anna writes', head: 'Marco writes', anna: A, marco: M, lit: (i, j) => c > 3 && i === 1 && j === 1, pale: (i, j) => (c === 2 && j !== 0) || (c === 3 && j !== 1) });
+    if (c > 1) says(214, ANNA, `If he writes ${P[0]}, I earn ${V[0][0][0]} or ${V[1][0][0]}.`); if (c > 2) says(342, ANNA, `If he writes ${P[1]}, I earn ${V[0][1][0]} or ${V[1][1][0]}.`); if (c > 3) says(470, MARCO, 'For me it is exactly the same.');
+    if (c > 3) { ring(t.x(1) + 4, t.y(1) + 4, 224, 176); box(t.x(0) + 8, t.y(0) + 8, 216, 168, { f: 'none', d: '4 8', w: 4, r: 6 }); T(t.x(0), t.bottom + 36, 'dotted: better for both', { s: 22 }); }
+  } },
+  { title: "The prisoner's dilemma", clicks: 3, draw(c) {
+    const V = TWO.table, P = TWO.prices;
+    say(['Such a trap is called a **prisoner\u2019s dilemma**: both do what is best for themselves, and both get less.', 'The name comes from a story: two prisoners are questioned, each in a room of its own.', `And the customers? They win: ${N.crowd.rest} of them buy at ${REST} francs, on the first day it was ${N.crowd.start} at ${START} francs.`][c - 1]);
+    const t = small({ rows: P, cols: P, value: (i, j) => V[i][j], left: 'Anna writes', head: 'Marco writes', anna: i => i === 1, marco: (i, j) => j === 1, lit: (i, j) => i === 1 && j === 1 }); box(t.x(0) + 8, t.y(0) + 8, 216, 168, { f: 'none', d: '4 8', w: 4, r: 6 }); ring(t.x(1) + 4, t.y(1) + 4, 224, 176);
+    if (c > 1) { room(740, 140, 190, 'silent or talk?'); room(1010, 140, 190, 'silent or talk?'); T(740, 360, 'Whatever the other one does: who talks sits for a shorter time. So both talk, and both sit longer than if both had been silent.', { s: 22, w: 470 }); }
+    if (c > 2) [[N.crowd.start, START, 530], [N.crowd.rest, REST, 640]].forEach(([n, p, y]) => { range(n).forEach(k => customer(872 + 20.5 * k, y, 52)); T(740, y - 14, `${p} francs`, { s: 24, b: true }); });
+  } },
+  { title: 'Not every game is a trap', clicks: 3, draw(c) {
+    const V = CARD.table, names = CARD.names, same = (i, j) => i === j;
+    say(['Anna and Marco plan one stamp card for both stands, in an app or on paper. It works only if both take the same.', 'Two cells have both frames. So there are two equilibria.', 'An equilibrium can be good or bad, and nobody leaves the bad one alone.'][c - 1]);
+    const t = small({ x: 230, y: 270, ch: 168, rows: names, cols: names, value: (i, j) => V[i][j], left: 'Anna takes', gap: 150, anna: (i, j) => c > 1 && same(i, j), marco: (i, j) => c > 1 && same(i, j), lit: (i, j) => c > 1 && same(i, j) });
+    T(462, 164, 'Marco takes', { s: 22, a: 'middle', c: MARCO.t }); phone(t.cx(0) + 62, 226); paper(t.cx(1) + 96, 240); phone(186, t.cy(0) + 56); paper(178, t.cy(1) + 48);
+    T(230, 644, 'In the cells: more profit a day, in francs. The numbers are an example.', { s: 20, c: GREY });
+    if (c > 1) { frameOf(780, 240); T(880, 262, 'Each choice is the best reply', { s: 24 }); T(880, 294, 'to the other one.', { s: 24 }); }
+    if (c > 2) { says(360, ANNA, `If I alone take the app, I get ${V[0][1][0]} francs instead of ${V[1][1][0]}.`); says(500, MARCO, 'We would have to change together.'); }
+  } },
+]);
+function frameOf(x, y) { box(x, y, 40, 32, { f: ANNA.f, c: ANNA.c, w: 3.5, r: 4 }); box(x + 46, y, 40, 32, { f: MARCO.f, c: MARCO.c, w: 3.5, r: 4, d: MARCO.d }); }
+
+}
+{
+
+const ANNA = Object.assign({ name: 'Anna', icon: 'anna', role: 'data', side: -1, d: null }, ROLES.data);
+const MARCO = Object.assign({ name: 'Marco', icon: 'marco', role: 'theta', side: 1, d: '8 5' }, ROLES.theta);
+
+const moon = (x, y, r = 22) => path(`M${x + r * .35},${y - r * .94} A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35} A${r * .8},${r * .8} 0 0 1 ${x + r * .35},${y - r * .94} Z`, { f: LIT, w: 2.5 });
+const boxesAt = (own, other, r = N.rule) => Math.max(0, r.base - r.own * own + r.other * other);
+const profitAt = (own, other, r = N.rule) => (own - r.cost) * boxesAt(own, other, r);
+const francs = v => typeof v !== 'number' ? String(v) : Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : v.toFixed(2);
+const ease = t => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
+
+function film(ms, fn) {
+  const g = E('g', {}), frame = t => { const was = G; g.textContent = ''; G = g; try { fn(t); } finally { G = was; } }, t0 = performance.now(); if (STILL || !ms) { frame(1); return; }
+  const tick = () => { if (!g.isConnected) return; const t = clamp((performance.now() - t0) / ms, 0, 1); frame(t); if (t < 1) requestAnimationFrame(tick); }; tick();
+}
+
+function stand(x, y, h, who, o = {}) {
+  const own = o.owner || who;
+  at(x, y, h / 270, () => {
+    [-108, 108].forEach(d => box(d - 4, -232, 8, 232, { f: '#c9a77c', w: 1.5, r: 0 }));
+    icon(own.icon, 0, -4, 192);
+    box(-120, -92, 240, 92, { f: who.f, c: INK, w: 2.5, r: 4 }); box(-126, -100, 252, 14, { f: '#c9a77c', w: 2, r: 3 });
+    [-96, -62, 64, 98].forEach(d => icon('chocolates', d, -99, 32)); T(0, -32, o.name || own.name, { s: 36, a: 'middle', b: true, c: own.t });
+    const top = i => -104 + 26 * i, low = i => -130 + 32.5 * i, edge = 'a16.25,13 0 0 1 -32.5,0', striped = who.side > 0;
+    range(8).forEach(i => path(`M${top(i)},-264 H${top(i + 1)} L${low(i + 1)},-212 ${edge} Z`, { f: striped && i % 2 ? WHITE : who.c, c: striped ? INK : who.c, w: striped ? 1.5 : 1 }));
+    path(`M-104,-264 H104 L130,-212 ${(edge + ' ').repeat(8)} Z`, { w: 2.5 });
+  });
+}
+function board(x, y, h, who, price, o = {}) {
+  at(x, y, h / 124, () => {
+    path([[-38, 0], [-30, -24]], { w: 5 }); path([[38, 0], [30, -24]], { w: 5 }); box(-54, -122, 108, 106, { f: '#2d363c', c: who.c, w: 6, r: 6 });
+    const str = francs(price), s = str.length > 4 ? 34 : str.length > 2 ? 42 : 56;
+    if (!o.bare) T(0, -68 + s * .36, str, { s, a: 'middle', b: true, c: WHITE }); T(0, -28, 'francs', { s: 20, a: 'middle', c: WHITE });
+    if (o.old != null) { const b = T(0, -136, francs(o.old), { s: 34, a: 'middle', b: true, c: GREY }); line(b.x - 5, -142, b.x + b.w + 5, -154, { c: GREY, w: 3.5 }); }
+  });
+}
+
+function customer(x, y, h, o = {}) {
+  const c = o.c || GREY, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), u = h / 100;
+  group({ transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${u})`, opacity: o.op }, () => {
+    [1, -1].forEach(q => line(q * 7, -38, q * (7 + 1.5 * Math.abs(s)) + q * s * 13, -4, { c, w: 11 }));
+    path('M-19,-34 V-58 a19,16 0 0 1 38,0 V-34 Z', { f: c, c: WHITE, w: 1.5 }); E('circle', { cx: 0, cy: -87, r: 13, fill: c, stroke: WHITE, 'stroke-width': 1.5 });
+    if (o.box) box(-15, -55, 30, 22, { f: o.box.f, c: o.box.c, w: 3, r: 2 });
+  });
+}
+function stroll(a, b, t, h, o = {}) {
+  const e = ease(t), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; customer(x, y, h, t >= 1 || t <= 0 ? o : Object.assign({ step: Math.hypot(b[0] - a[0], b[1] - a[1]) * e / (1.1 * h) }, o));
+}
+
+const SQUARE = { y: 350, h: 222, stand: 147, board: 303, first: 424, per: 6, dx: 46, dy: 62, tall: 60 };
+const side = (who, x) => who.side < 0 ? x : 1280 - x;                         // the same place on the left and on the right
+const place = (who, i) => { const q = SQUARE, r = Math.floor(i / q.per); return [side(who, 64 + (i % q.per) * q.dx), q.first + r * q.dy]; }, DOOR = [640, 800];
+function crowd(who, n, o = {}) {
+  const from = o.from == null ? 1e9 : o.from, late = Math.max(1, Math.ceil(n) - from);
+  range(Math.ceil(n - .005)).forEach(i => {
+    const op = i + 1 > n + .005 ? .3 : null, k = (i - from) / late * .5, t = i < from ? 1 : ((o.t == null ? 1 : o.t) - k) / .5; if (t > 0) stroll(DOOR, place(who, i), t, SQUARE.tall, { op, box: t >= 1 ? who : null });
+  });
+}
+function square(o = {}) {
+  line(40, SQUARE.y, 356, SQUARE.y, { c: PALE, w: 3 }); line(924, SQUARE.y, 1240, SQUARE.y, { c: PALE, w: 3 });
+  [[ANNA, o.anna || {}], [MARCO, o.marco || {}]].forEach(([who, q]) => {
+    stand(side(who, SQUARE.stand), SQUARE.y, SQUARE.h, who, { owner: q.owner });
+    if (q.price != null) board(side(who, SQUARE.board), SQUARE.y, 112, who, q.price, q);
+    if (q.moon) moon(side(who, SQUARE.board), 148); if (q.n) crowd(who, q.n, q);
+  });
+}
+
+function hatch(c = '#9aa5af') {
+  const id = 'hatch' + c.replace(/\W/g, ''), p = E('pattern', { id, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  E('path', { d: 'M0,0 H9 V9 H0 Z', fill: '#eef1f3' }, p); E('path', { d: 'M1,0 V9', stroke: c, 'stroke-width': 2.5 }, p); return `url(#${id})`;
+}
+function parcel(x, y, w, u, price, who, o = {}) {
+  const cost = o.cost == null ? N.rule.cost : o.cost, mid = y - cost * u, top = y - price * u;
+  box(x, mid, w, cost * u, { f: hatch(), r: 0, c: GREY }); box(x, top, w, mid - top, { f: who.f, c: who.c, r: 0, w: 3, d: who.d }); box(x, top, w, y - top, { f: 'none', r: 2, w: 2.5 });
+  if (o.bow !== false) [-1, 1].forEach(q => path(`M${x + w / 2},${top} c${q * 6},${-20} ${q * 30},${-20} ${q * 24},${-6} c${q * -4},${8} ${q * -16},${8} ${q * -24},${6} Z`, { f: WHITE, w: 2 }));
+  const s = o.s == null ? 28 : o.s, tag = (y1, y2, v, c, f) => { if (!s || y2 - y1 < s * .8) return; const str = francs(v), b = width(str, s, { b: true }) + 12, m = (y1 + y2) / 2; if (f) box(x + w / 2 - b / 2, m - s * .55, b, s * 1.1, { f: WHITE, c: 'none', w: 0, r: 4 }); T(x + w / 2, m + s * .36, str, { s, a: 'middle', b: true, c }); };
+  tag(top, mid, price - cost, who.t); tag(mid, y, cost, INK, true);
+  return { top, mid };
+}
+function profit(x, y, w, u, n, each, who, o = {}) {
+  const sum = n * each, t = o.t == null ? 1 : o.t, h = sum * u * t, top = y - h, s = o.s == null ? 24 : o.s;
+  if (o.pale) { box(x, top, w, h, { f: 'none', c: PALE, w: 2, d: '5 5', r: 0 }); if (s) T(x + w / 2, top - 8, num(sum, 1), { s, a: 'middle', b: true, c: PALE }); return top; }
+  if (h > 0) { box(x, top, w, h, { f: who.f, c: 'none', w: 0, r: 0 }); range(Math.max(0, Math.ceil(n * t) - 1)).forEach(i => { const q = y - (i + 1) * each * u; if (each * u > 2.5 && q > top) line(x, q, x + w, q, { c: who.c, w: 1 }); }); }
+  box(x, top, w, h, { f: 'none', c: who.c, w: 3, r: 0, d: who.d }); if (s && t >= 1) T(x + w / 2, top - (o.lift || 8), num(sum, 1), { s, a: 'middle', b: true, c: who.t });
+  return top;
+}
+
+function hill(o) {
+  const ps = o.prices, top = o.top || 50, step = o.w / ps.length, bw = step * .78, X = p => o.x + (p - ps[0] + .5) * step, Y = v => o.y + o.h - v / top * o.h, base = o.y + o.h, s = o.s || 20;
+  range(Math.floor(top / 10) + 1).forEach(k => { if (k) line(o.x, Y(10 * k), o.x + o.w, Y(10 * k), { c: HAIR, w: 1.5 }); T(o.x - 10, Y(10 * k) + 6, String(10 * k), { s: 18, a: 'end', c: GREY }); });
+  line(o.x, base, o.x + o.w, base); ps.forEach(p => T(X(p), base + 26, String(p), { s: 22, a: 'middle', b: o.ring === p }));
+  if (o.xl) T(o.x + o.w / 2, base + 56, o.xl, { s: 20, a: 'middle' }); if (o.yl) T(o.x - 36, o.y - 14, o.yl, { s: 20 });
+  const upto = o.upto == null ? ps.length : o.upto;
+  if (o.was != null) ps.forEach(p => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.was), p - N.rule.cost, o.who, { pale: true, s: 0 }));
+  ps.slice(0, upto).forEach((p, k) => group({}, () => profit(X(p) - bw / 2, base, bw, o.h / top, boxesAt(p, o.other), p - N.rule.cost, o.who, { s, t: k === upto - 1 ? o.t : 1, lift: (o.marks || []).includes(p) ? 15 : 8 })));
+  (o.marks || []).forEach(p => { if (p >= ps[0] && p <= ps[ps.length - 1]) dot(X(p), Y(profitAt(p, o.other)), { r: 6.5, f: INK, c: WHITE, w: 2 }); });
+  if (o.ring != null) { const v = Y(profitAt(o.ring, o.other)); ring(X(o.ring) - bw / 2 - 2, v - s - 8, bw + 4, base - v + s + 8); }
+  return { x: X, y: Y, w: bw, base };
+}
+
+function payoffs(o) {
+  const n = o.rows.length, m = o.cols.length, X = j => o.x + j * o.cw, Y = i => o.y + i * o.ch, s = o.s || Math.min(28, o.ch * .32), yes = (f, i, j) => f && f(i, j), k = Math.min(o.cw, o.ch);
+  const spot = (i, j, who) => [X(j) + o.cw * (who.side < 0 ? .28 : .72), Y(i) + o.ch * (who.side < 0 ? .7 : .3)];
+  o.cols.forEach((v, j) => T(X(j) + o.cw / 2, o.y - 14, String(v), { s: o.hs || 26, a: 'middle', b: true, c: MARCO.t })); o.rows.forEach((v, i) => T(o.x - 14, Y(i) + o.ch / 2 + 9, String(v), { s: o.hs || 26, a: 'end', b: true, c: ANNA.t }));
+  if (o.head) T(o.x + m * o.cw / 2, o.y - 50, o.head, { s: 22, a: 'middle', c: MARCO.t }); if (o.left) T(o.x - (o.gap || 62), o.y + n * o.ch / 2, o.left, { s: 22, a: 'middle', c: ANNA.t, turn: -90 });
+  range(n).forEach(i => range(m).forEach(j => {
+    const on = !o.show || o.show(i, j); box(X(j), Y(i), o.cw, o.ch, { r: 0, c: PALE, w: 1.5, f: on && yes(o.lit, i, j) ? LIT : WHITE }); if (!on) return;
+    fade(yes(o.pale, i, j) ? .3 : 1, () => {
+      line(X(j) + 1, Y(i) + 1, X(j) + o.cw - 1, Y(i) + o.ch - 1, { c: PALE, w: 1.2 });
+      [ANNA, MARCO].forEach((who, q) => { const [a, b] = spot(i, j, who), frame = yes(q ? o.marco : o.anna, i, j); if (frame) box(a - k * .25, b - k * .2, k * .5, k * .4, { f: who.f, c: who.c, w: 3.5, r: 4, d: who.d }); T(a, b + s * .36, num(o.value(i, j)[q]), { s, a: 'middle', b: true, c: who.t }); });
+    });
+  }));
+  box(o.x, o.y, m * o.cw, n * o.ch, { f: 'none', w: 2.5, r: 0 });
+  return { cx: j => X(j) + o.cw / 2, cy: i => Y(i) + o.ch / 2, at: spot, x: X, y: Y, right: X(m), bottom: Y(n) };
+}
+
+const START = N.start, REST = N.rest, WIDE = N.first.prices, EVENINGS = N.evenings;
+if (N.first.profit.some((v, k) => v !== profitAt(WIDE[k], N.first.other)) || N.table.some((r, i) => r.some((v, j) => v[0] !== profitAt(N.grid[i], N.grid[j])))) console.error('stands.js and numbers.py do not agree');
+const day = (a, m, o = {}) => square({ anna: Object.assign({ price: a, n: boxesAt(a, m) }, o.anna), marco: Object.assign({ price: m, n: boxesAt(m, a) }, o.marco) });
+const MID = { w: 104, x: who => side(who, 428) - (who.side > 0 ? 104 : 0), box: 306, base: 640, franc: 12, day: 5 };
+function account(who, price, n, o = {}) {
+  const x = MID.x(who), each = price - N.rule.cost, mid = x + MID.w / 2;
+  parcel(x, MID.box, MID.w, MID.franc, price, who); if (o.day === false) return;
+  line(x - 14, MID.base, x + MID.w + 14, MID.base);
+  if (o.old) profit(x, MID.base, MID.w, MID.day, o.old[0], o.old[1], who, { pale: true, s: o.day === null || o.old[0] * o.old[1] > n * each ? 24 : 0 });
+  if (o.day === null) return;
+  profit(x, MID.base, MID.w, MID.day, n, each, who, { s: 32, t: clamp(o.t == null ? 1 : o.t, 0, 1) });
+  T(mid, MID.base + 30, `${num(n, 1)} ${n === 1 ? 'box' : 'boxes'} \u00d7 ${francs(each)} francs`, { s: 22, a: 'middle' });
+}
+
+const COST = N.rule.cost, JOINT = N.joint, TWO = N.two, GO = N.merger;
+const both = p => 2 * profitAt(p, p);
+function pile(x, base, w, u, p, o = {}) { const h = profitAt(p, p) * u, n = boxesAt(p, p); profit(x, base, w, u, n, p - COST, ANNA, { s: 0 }); profit(x, base - h, w, u, n, p - COST, MARCO, { s: 0 }); if (o.s !== 0) T(x + w / 2, base - 2 * h - 9, num(both(p)), { s: o.s || 24, a: 'middle', b: true }); }
+if (JOINT.prices.some((p, k) => both(p) !== JOINT.profit[k])) console.error('stands.js and numbers.py do not agree');
+function cereal(x, y, h, c, name) { const w = h * .68; box(x - w / 2, y - h, w, h, { f: c, r: 3 }); E('ellipse', { cx: x, cy: y - h * .3, rx: w * .34, ry: h * .13, fill: WHITE, stroke: INK, 'stroke-width': 2 }); [[-.16, -.34], [.02, -.3], [.17, -.35], [-.05, -.37]].forEach(([a, b]) => E('circle', { cx: x + a * w, cy: y + b * h, r: h * .035, fill: '#c98a0a' })); T(x, y - h * .66, name, { s: 22, a: 'middle', b: true }); }
+
+part('use', [
+  { title: 'One owner for both stands', clicks: 3, play: { 2: [28, 80] }, draw(c, s, f) {
+    const guess = typed('owner', null), run = c === 2, k = run ? Math.min(6, Math.floor((f - 1) / 4)) : 6, p = c < 2 ? REST : run ? JOINT.prices[k] : JOINT.best;
+    say([`Anna buys Marco\u2019s stand. Now both boards are hers. Which price does she write on both?`, 'The same price on both boards, and the profit of both stands together.', `At ${JOINT.best} francs she earns most: ${both(JOINT.best)} francs instead of ${both(REST)}. Every customer pays a third more than before.`][c - 1]);
+    square({ anna: { price: p, n: boxesAt(p, p), bare: c < 2 }, marco: { price: p, n: boxesAt(p, p), owner: ANNA } });
+    if (c < 2) {
+      field({ id: 'owner', x: 254, y: 245, w: 98, value: REST, min: COST, max: 18, hint: 'Type a price from 6 to 18 francs.', now: true, go: true, role: 'data' });
+      pile(590, 600, 100, 6, REST, { s: 34 }); line(560, 600, 720, 600); T(640, 636, 'both stands together', { s: 24, a: 'middle', b: true }); T(640, 666, `at ${REST} francs`, { s: 22, a: 'middle' }); return;
+    }
+    const A = { x: 440, y: 176, w: 450, h: 370 }, step = A.w / JOINT.prices.length, w = step * .74, u = A.h / 80, base = A.y + A.h, X = v => A.x + (v - JOINT.prices[0] + .5) * step;
+    range(5).forEach(q => { line(A.x, base - 20 * q * u, A.x + A.w, base - 20 * q * u, { c: q ? HAIR : INK, w: q ? 1.5 : 2 }); T(A.x - 10, base - 20 * q * u + 6, String(20 * q), { s: 18, a: 'end', c: GREY }); });
+    T(A.x - 36, 156, 'profit of both stands, in francs', { s: 20 }); T(665, base + 56, 'price on both boards, in francs', { s: 20, a: 'middle' });
+    JOINT.prices.forEach((v, q) => { T(X(v), base + 26, String(v), { s: 22, a: 'middle', b: c > 2 && (v === REST || v === JOINT.best) }); if (q <= k) pile(X(v) - w / 2, base, w, u, v, { s: 22 }); });
+    if (guess !== null && guess >= JOINT.prices[0] - .5 && guess <= JOINT.prices[6] + .5) { const y = base + 84; dot(X(guess), y - 6, { r: 6.5, f: INK }); T(X(guess) + 14, y + 1, `your price: ${francs(guess)}`, { s: 20 }); }
+    if (c > 2) { const top = base - both(JOINT.best) * u - 32; ring(X(JOINT.best) - w / 2 - 2, top, w + 4, base - top); }
+  } },
+  { title: 'Before two companies merge', clicks: 3, draw(c) {
+    say(['Before two competitors merge, an authority asks what this will do to the prices. First: where do the customers go?', 'Second: where do the prices come to rest, with two owners and with one?', 'This is how it is done with real companies.'][c - 1]);
+    const head = (x, n, str) => { E('circle', { cx: x + 20, cy: 146, r: 19, fill: INK }); T(x + 20, 154, String(n), { s: 24, a: 'middle', b: true, c: WHITE }); T(x + 50, 154, str, { s: 24, b: true }); };
+    head(40, 1, 'Where do they go?'); board(98, 350, 112, ANNA, REST + 1, { old: REST }); stand(326, 350, 160, MARCO); line(40, 350, 404, 350, { c: PALE, w: 3 });
+    [176, 218].forEach((x, k) => customer(x, 348, 62, { c: GREY, step: .2 + .5 * k })); T(197, 270, `${GO.go}`, { s: 30, a: 'middle', b: true }); customer(98, 444, 62, { step: .2 }); T(140, 424, `${GO.leave - GO.go} buys nothing`, { s: 22 });
+    T(40, 494, `One franc more on Anna\u2019s board: ${GO.leave} customers leave her, and ${GO.go} of them go to Marco.`, { s: 22, w: 350 }); [0, 1, 2].forEach(k => icon('receipt', 66 + 52 * k, 652, 60)); T(206, 616, 'The receipts of', { s: 22 }); T(206, 644, 'the tills show it.', { s: 22 });
+    if (c > 1) {
+      head(450, 2, 'The equilibrium'); [[REST, 'two owners', 290], [JOINT.best, 'one owner', 470]].forEach(([p, str, y], k) => { board(510, y, 112, ANNA, p); board(636, y, 112, k ? ANNA : MARCO, p); T(706, y - 54, str, { s: 24, b: true }); });
+      T(450, 530, `The same customers, the same cost, and a third more on the board.`, { s: 22, w: 340 });
+    }
+    if (c > 2) {
+      head(860, 3, 'In use'); cereal(910, 290, 104, '#d5e5fb', 'A'); cereal(996, 290, 104, '#fbe2b0', 'B'); cereal(1082, 290, 104, '#c8f3e8', 'C');
+      T(860, 330, 'Breakfast cereals: Aviv Nevo did it with the data of supermarket tills, for five mergers. Two of them took place, and for these he compared his prediction with what happened.', { s: 21, w: 384 }); link(860, 500, 'RAND Journal of Economics, 2000', 'https://doi.org/10.2307/2600994', { s: 20 });
+      T(860, 552, 'The Merger Guidelines of the United States name both steps: diversion ratio and merger simulation.', { s: 21, w: 384 }); link(860, 642, 'Merger Guidelines, 2023, section 4.2', 'https://www.justice.gov/atr/merger-guidelines/tools/evaluating-competition', { s: 20 });
+    }
+  } },
+  { title: 'Summary', clicks: 4, draw(c) {
+    say(['A **best reply** is the top of the hill. Where the top is depends on what the other one does.', 'In an **equilibrium**, each choice is the best reply to the other one. Alone, nobody can improve.', 'An equilibrium need not be good for anybody: in the trap, both would like to be somewhere else.', 'And for your own work:'][c - 1]);
+    const name = (x, str) => T(x, 560, str, { s: 26, a: 'middle', b: true }), near = [REST - 1, REST, REST + 1];
+    hill({ x: 80, y: 190, w: 320, h: 270, who: ANNA, other: START, prices: N.grid, ring: N.first.best, xl: "Anna's price", s: 20 }); T(240, 152, `if Marco asks ${START}`, { s: 22, a: 'middle' }); name(240, 'best reply');
+    if (c > 1) { const t = payoffs({ x: 500, y: 196, cw: 100, ch: 88, rows: near, cols: near, value: (i, j) => [profitAt(near[i], near[j]), profitAt(near[j], near[i])], anna: (i, j) => N.replies.anna[near[j]] === near[i], marco: (i, j) => N.replies.marco[near[i]] === near[j], lit: (i, j) => i === 1 && j === 1 }); ring(t.x(1) + 3, t.y(1) + 3, 94, 82); name(650, 'equilibrium'); }
+    if (c > 2) { const t = payoffs({ x: 910, y: 196, cw: 150, ch: 132, rows: TWO.prices, cols: TWO.prices, value: (i, j) => TWO.table[i][j], anna: i => i === 1, marco: (i, j) => j === 1, lit: (i, j) => i === 1 && j === 1, s: 32 }); ring(t.x(1) + 3, t.y(1) + 3, 144, 126); box(t.x(0) + 7, t.y(0) + 7, 136, 118, { f: 'none', d: '4 8', w: 4, r: 6 }); name(1060, 'trap'); }
+    if (c > 3) { box(140, 600, 1000, 84, { f: LIT, c: INK, r: 10 }); T(640, 652, 'Before you change a price: what will the others reply, and where does it end?', { s: 27, a: 'middle', b: true }); }
+  } },
+]);
+
+}
+</script>
+</body>
+</html>
