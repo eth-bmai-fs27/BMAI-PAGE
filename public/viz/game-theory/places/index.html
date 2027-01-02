@@ -1860,7 +1860,7 @@ const [somebody, walks] = (() => {
   function whois(name) {
     if (known[name]) return known[name];
     let q = WHOIS[name]; const p = !q && typeof PEOPLE !== 'undefined' && PEOPLE[name];
-    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
+    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, tag: p && p.tag, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
     const she = /^(long|bob|bun|up|braid|curly)$/.test(q.h) && (typeof name !== 'number' || name !== 3 || true), skirt = q.wear === 'dress' || (q.wear === 'apron' && she);
     return known[name] = Object.assign({}, q, { she, skirt, C: ramp(q.c), L: ramp(q.legs || 'navy'), id: name });
   }
@@ -2029,6 +2029,7 @@ const [somebody, walks] = (() => {
     }
     if (q.wear === 'suit' && back) { line([T(180, 74), T(180, 40), T(180, 4), T(180, -9)], .8 * w, .6); ink(way([through([NR(90, 85, 8), NR(180, 82.6, 8.6), NR(-90, 85, 8)]), back_(through([NR(90, 78, 11), NR(180, 75, 12), NR(-90, 78, 11)]))]), slant(C, .2), LN, e); }
     if (q.badge && !back) { const b = T(-38, 56), P_ = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.3 : 5.6, a = i * 36; P_.push([b[0] + r * sin(a) * Math.max(.5, act_ + .2), b[1] - r * cos(a)]); } poly(P_, TONE.gold[3], LN, e); const c = T(64, 74, 22, 10), d = T(40, 77, 14, 9); line([c, mid(c, d), d], 2.6 * w, 1, TONE.gold[3]); }
+    if (q.tag && !back) { const b = T(-6, 50), m = [8.4 * Math.max(.72, act_ + .1), 8.4]; poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => add(b, [u * m[0], v * m[1]])), '#FFFFFF', LN, .9 * w); z.push(`<text x="${c2(face * b[0])}" y="${c2(b[1] + 5.1)}" text-anchor="middle" font-family='${FONT.sans}' font-weight="700" font-size="14.5" fill="${INK_}">${q.tag}</text>`); }
     if (q.skirt && !back) ink(way([through([NR(84, 83, 6.4), NR(40, 77, 9), NR(0, 72, 10.4), NR(-40, 77, 9), NR(-84, 83, 6.4)]), back_(through([NR(84, 85.4, 5.6), NR(40, 81, 7.4), NR(0, 77, 8.4), NR(-40, 81, 7.4), NR(-84, 85.4, 5.6)]))]), q.wear === 'apron' ? '#FFFFFF' : C[3], LN, e);
     if (q.wear === 'apron' && q.skirt) {
       const wh = slant(TONE.white, .5), pn = panel(K_, 62, .02, .86); if (!(back && p.th > 125)) ink(way(pn), wh, LN, w);
@@ -2069,6 +2070,39 @@ const [somebody, walks] = (() => {
     return somebody(name, mx(x0, x1, v), y, h, on < 1 ? [o.from || 'stand', 'walk', soft(on)] : off < 1 ? ['walk', o.to || 'stand', 1 - soft(off)] : 'walk', Object.assign({}, o, { face, step: .3 + n * v, stride }));
   }
   return [somebody, walks];
+})();
+
+(() => {
+  const EX = [1, 0, 0], EY = [0, 1, 0], UP = [0, 0, 1], LINE = '#6F90CB', rect = (x, y, w, h, c, more = '') => `<path d="M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z" fill="${c}"${more}/>`, line_ = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}"${more}/>`;
+  const glass = (x, y, w, h, lit) => rect(x, y, w, h, lit ? '#FFE3A0' : '#3E7BD6', ` stroke="${INK}" stroke-width=".7"`) + `<path d="M${r2(x + .5)},${r2(y + h - .5)}h${r2(w * .42)}l${r2(-w * .3)},${r2(-h + 1)}h${r2(-w * .12)}Z" fill="#FFFFFF" opacity="${lit ? .45 : .24}"/>`;
+  const door = (x, w, h, c) => rect(x, 0, w, h, c, ` stroke="${INK}" stroke-width=".7"`) + rect(x + w * .18, h * .5, w * .64, h * .38, '#FFE3A0', ` stroke="${INK}" stroke-width=".4"`) + `<circle cx="${r2(x + w * .84)}" cy="${r2(h * .4)}" r=".9" fill="#FAD888"/>`;
+  const scene = w => AXO.scene({ az: 24, el: 12, s: 1, y: -9.7, w, sun: .24, sh: .15 }), CREAM = ['#B9A06A', '#D9C48F', '#F0E2BC', '#FBF5E2', '#FFFFFF'];
+  Object.assign(THINGS, {
+    shop: { tall: 84, svg: (w, fine) => {
+      const S = scene(w), n = 8, x0 = -43, x1 = 43, X = i => x0 + (x1 - x0) * i / n;
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 62, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 9, 44, 26, 1) + [0, 1].map(r => range(fine ? 5 : 3).map(i => { const q = fine ? 8.2 : 13.6, a = 7.4 + i * q, b = 9.6 + 12 * r; return rect(a, b, q * .76, 7.4, ['#B93458', '#7A2B3B', '#DDA13A'][(i + r) % 3], ` stroke="${INK}" stroke-width=".4"`) + rect(a, b + 3, q * .76, 1.4, '#FFF6DC'); }).join('')).join('') + line_('M5.4,21H48.6', INK, .8) + door(56, 17, 34, '#8A5230') + (fine ? line_('M0,57H80', '#9DB6E4', .6) : ''));
+      S.box(-42, -22, 65, 84, 44, 5, 'card', { cast: 0 }); S.box(-26, -23.4, 53, 52, 1.6, 11, 'rose', { cast: 0 }); if (fine) S.on([-26, -23.5, 53], EX, UP, line_('M1.6,1.6H50.4V9.4H1.6Z', '#FFDCE7', .7) + [0, 1, 2, 3, 4].map(i => rect(8 + 7.6 * i, 3.8, 5.4, 3.4, '#FFFFFF')).join(''));
+      range(n).forEach(i => S.face([[X(i), -20, 51], [X(i + 1), -20, 51], [X(i + 1), -37, 41], [X(i), -37, 41]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .86 : .62 }));
+      range(n).forEach(i => S.face([[X(i), -37, 41], [X(i + 1), -37, 41], [X(i + 1), -37, 35.6], [X(i), -37, 35.6]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .66 : .44 })); S.face([[x1, -20, 51], [x1, -37, 41], [x1, -20, 41]], 'rose', { both: 1, t: .3 });
+      return S.svg();
+    } },
+    workshop: { tall: 86, svg: (w, fine) => {
+      const S = scene(w), W = 92, a = W / 4;
+      S.box(-48, -25, 0, 96, 52, 2.4, 'card'); S.cyl([-32, 15, 2], 'z', 5, 78, 'clay', { cast: 0 }); S.cyl([-32, 15, 76], 'z', 6.2, 4, 'card', { cast: 0 }); S.box(-46, -22, 2.4, W, 44, 36, 'white', { cast: 0 });
+      S.on([-46, -22.05, 2.4], EX, UP, rect(0, 0, W, 4, '#9DB6E4') + rect(8, 0, 36, 27, '#6781B3', ` stroke="${INK}" stroke-width=".7"`) + line_(range(fine ? 8 : 4).map(i => `M8,${r2((i + 1) * 27 / (fine ? 9 : 5))}h36`).join(''), '#CBD9F2', .8) + glass(52, 11, 15, 15, 1) + glass(71, 11, 15, 15) + line_('M59.5,11V26M52,18.5H67M78.5,11V26M71,18.5H86', INK, .5));
+      range(4).forEach(i => { const x = -46 + a * i; S.prism([x, -22, 38.4], 'y', [[0, 0], [a, 0], [a, 17]], 44, 'steel', { cast: 0 }); S.face([[x + a, -22, 38.4], [x + a, 22, 38.4], [x + a, 22, 55.4], [x + a, -22, 55.4]], 'sky', { both: 1, t: .7 }); if (fine) range(3).forEach(k => S.line([[x + a, -11 + 11 * k, 38.4], [x + a, -11 + 11 * k, 55.4]], LINE, .7 * w)); S.face([[x, -22.05, 38.4], [x + a, -22.05, 38.4], [x + a, -22.05, 55.4]], 'white', { both: 1, t: .7 }); });
+      return S.svg();
+    } },
+    kitchen: { tall: 92, svg: (w, fine) => {
+      const S = scene(w), pan = (x, r) => `<circle cx="${x}" cy="${r2(20.4 - r)}" r="${r}" fill="#C78654" stroke="${INK}" stroke-width=".6"/><circle cx="${r2(x - r * .25)}" cy="${r2(20.4 - r * .75)}" r="${r2(r * .5)}" fill="#F0C49C"/>` + line_(`M${x},20.2V24.4`, INK, 1);
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 40, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 10, 45, 19, 1) + rect(5, 10, 45, 3, '#9AB1DB') + line_('M7,24.4H48', INK, .9) + (fine ? [[13, 4.6], [23, 3.6], [32, 5], [42.4, 3.8]] : [[16, 5], [36, 5]]).map(q => pan(...q)).join('') + door(57, 16, 30, '#2A66C9'));
+      S.box(-42, -22, 43, 84, 44, 4, 'card', { cast: 0 }); S.cyl([29, 8, 47], 'z', 4, 22, 'steel', { cast: 0 }); S.cyl([29, 8, 68], 'z', 5.6, 2.6, 'steel', { cast: 0 });
+      const P = [-8, 0, 47]; S.lathe(P, 'z', [[0, 17], [1.6, 19], [21, 19], [22, 20.4], [23.6, 20.4]], 'clay', { k: 'metal', on: 47, sh: .2 }); S.lathe([P[0], P[1], 70.6], 'z', [[0, 19.6], [2, 17.4], [5, 11], [6.8, 4], [7, 0]], 'clay', { k: 'metal', cast: 0 }); S.cyl([P[0], P[1], 77.4], 'z', 2, 3, 'navy', { cast: 0 }); S.cyl([P[0], P[1], 80], 'z', 4, 2.6, 'navy', { cast: 0 });
+      [-1, 1].forEach(s => S.box(P[0] + (s > 0 ? 18.6 : -24.6), -3, 62, 6, 6, 2.4, 'navy', { cast: 0 })); return S.svg();
+    } },
+  });
 })();
 
 
@@ -2277,32 +2311,16 @@ TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
 TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK }, { name: 'office', letter: '', c: '#8fa3c0', t: INK, on: INK });
-const LOOKS = [['#F2CBA9', '#4a2c1d', 'long'], ['#C98E66', '#1d1f27', 'short'], ['#F6D7BC', '#a0481f', 'bun'], ['#8D5A3B', '#14161c', 'curly'], ['#F2CBA9', '#8b95a3', 'short'], ['#E8BC98', '#5b6470', 'bun'], ['#F2CBA9', '#6b4426', 'short'], ['#F6D7BC', '#77808d', 'short']];
-const CUTS = { long: 'M-13.4,-73C-15.5,-88 -7,-92.6 0,-92.6S15.5,-88 13.4,-73C11.4,-80 8.4,-83 5.4,-85C0,-80.6 -7,-79 -13.4,-73Z', short: 'M-13.4,-76C-16,-89 -7,-93.4 1,-93.4C10,-93.4 16,-88 13.4,-76C12,-82 10,-84 7,-85C2,-83 -6,-83 -10,-85C-12,-82 -13,-79 -13.4,-76Z', bun: 'M-13.4,-74C-16,-88 -7,-92 0,-92S16,-88 13.4,-74C11,-82 6,-86 0,-86S-11,-82 -13.4,-74Z', curly: 'M-13,-75C-19,-77 -19,-86 -13,-87.5C-13,-94 -5,-96 -1,-92.6C3,-96.6 13,-94 12.6,-88C19,-87 19,-78 13,-75C12,-82 9,-84 6,-83C3,-86.6 -2,-86.6 -4,-83C-8,-86.6 -12,-82 -13,-75Z' };
-function faceOf(i, flat) {
-  const [skin, hair, cut] = LOOKS[i], { P, E: O, L } = ART, w = 1.2, z = [];
-  if (cut === 'long') z.push(P('M-16.4,-56C-20,-72 -18,-96 0,-96S20,-72 16.4,-56Q9,-53 8,-62H-8Q-9,-53 -16.4,-56Z', hair, { w }));
-  if (cut === 'bun') z.push(O(0, -94, 7.4, 6, hair, { w }));
-  z.push(P('M-5,-65V-56Q0,-52 5,-56V-65Z', skin, { w: .8 }), O(0, -75, 13, 15, skin, { w }), P(CUTS[cut], hair, { w }));
-  [-4.8, 4.8].forEach(x => z.push(O(x, -75.4, 1.8, flat ? 1.1 : 2.1, INK, { s: 0 }), L(`M${r2(x - 3)},${flat ? -79.4 : -80.4}H${r2(x + 3)}`, INK, 1.1)));
-  z.push(L(flat ? 'M-4.6,-66.4H4.6' : 'M-5.2,-68.6Q0,-63.8 5.2,-68.6', INK, 1.5));
-  return z.join('');
-}
+Object.assign(PEOPLE, {
+  ada: { who: 'lady0', wear: 'dress', col: TEAM[0].c, tag: 'A' }, ben: { who: 'man0', wear: 'shirt', col: TEAM[1].c, tag: 'B' }, cleo: { who: 'lady2', wear: 'shirt', col: TEAM[2].c, tag: 'C' }, david: { who: 3, wear: 'shirt', col: TEAM[3].c, tag: 'D' },
+  who_x: { who: 'man1', wear: 'shirt', col: TEAM[4].c, tag: 'X' }, who_y: { who: 'lady1', wear: 'shirt', col: TEAM[5].c, tag: 'Y' }, student: { who: 'me', wear: 'coat', col: '#F4F8FF' }, office: { who: 'miss', wear: 'suit', col: '#43588A' },
+});
+const NAMES = ['ada', 'ben', 'cleo', 'david', 'who_x', 'who_y', 'student', 'office'], HOUSES4 = ['shop', 'workshop', 'kitchen', 'museum'];
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = faceOf(i, o.mood === 'flat'), skin = LOOKS[i][0];
-  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
-  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
-  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
-    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + head, { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
-  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
+  const flat = o.mood === 'flat', pose = o.pose || (o.step != null ? 'walk' : flat ? 'droop' : o.hand ? 'glad' : 'stand');
+  return somebody(NAMES[i], x, y, h, pose, Object.assign({}, o, flat && o.step != null ? { low: 1 } : {}));
 }
-function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
-  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
-  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
-  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
-  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
-}
+const front = (d, x, y, h, o = {}) => icon(HOUSES4[d], x, y, h, o);
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
 
@@ -2670,7 +2688,7 @@ const [somebody, walks] = (() => {
   function whois(name) {
     if (known[name]) return known[name];
     let q = WHOIS[name]; const p = !q && typeof PEOPLE !== 'undefined' && PEOPLE[name];
-    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
+    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, tag: p && p.tag, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
     const she = /^(long|bob|bun|up|braid|curly)$/.test(q.h) && (typeof name !== 'number' || name !== 3 || true), skirt = q.wear === 'dress' || (q.wear === 'apron' && she);
     return known[name] = Object.assign({}, q, { she, skirt, C: ramp(q.c), L: ramp(q.legs || 'navy'), id: name });
   }
@@ -2839,6 +2857,7 @@ const [somebody, walks] = (() => {
     }
     if (q.wear === 'suit' && back) { line([T(180, 74), T(180, 40), T(180, 4), T(180, -9)], .8 * w, .6); ink(way([through([NR(90, 85, 8), NR(180, 82.6, 8.6), NR(-90, 85, 8)]), back_(through([NR(90, 78, 11), NR(180, 75, 12), NR(-90, 78, 11)]))]), slant(C, .2), LN, e); }
     if (q.badge && !back) { const b = T(-38, 56), P_ = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.3 : 5.6, a = i * 36; P_.push([b[0] + r * sin(a) * Math.max(.5, act_ + .2), b[1] - r * cos(a)]); } poly(P_, TONE.gold[3], LN, e); const c = T(64, 74, 22, 10), d = T(40, 77, 14, 9); line([c, mid(c, d), d], 2.6 * w, 1, TONE.gold[3]); }
+    if (q.tag && !back) { const b = T(-6, 50), m = [8.4 * Math.max(.72, act_ + .1), 8.4]; poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => add(b, [u * m[0], v * m[1]])), '#FFFFFF', LN, .9 * w); z.push(`<text x="${c2(face * b[0])}" y="${c2(b[1] + 5.1)}" text-anchor="middle" font-family='${FONT.sans}' font-weight="700" font-size="14.5" fill="${INK_}">${q.tag}</text>`); }
     if (q.skirt && !back) ink(way([through([NR(84, 83, 6.4), NR(40, 77, 9), NR(0, 72, 10.4), NR(-40, 77, 9), NR(-84, 83, 6.4)]), back_(through([NR(84, 85.4, 5.6), NR(40, 81, 7.4), NR(0, 77, 8.4), NR(-40, 81, 7.4), NR(-84, 85.4, 5.6)]))]), q.wear === 'apron' ? '#FFFFFF' : C[3], LN, e);
     if (q.wear === 'apron' && q.skirt) {
       const wh = slant(TONE.white, .5), pn = panel(K_, 62, .02, .86); if (!(back && p.th > 125)) ink(way(pn), wh, LN, w);
@@ -2879,6 +2898,39 @@ const [somebody, walks] = (() => {
     return somebody(name, mx(x0, x1, v), y, h, on < 1 ? [o.from || 'stand', 'walk', soft(on)] : off < 1 ? ['walk', o.to || 'stand', 1 - soft(off)] : 'walk', Object.assign({}, o, { face, step: .3 + n * v, stride }));
   }
   return [somebody, walks];
+})();
+
+(() => {
+  const EX = [1, 0, 0], EY = [0, 1, 0], UP = [0, 0, 1], LINE = '#6F90CB', rect = (x, y, w, h, c, more = '') => `<path d="M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z" fill="${c}"${more}/>`, line_ = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}"${more}/>`;
+  const glass = (x, y, w, h, lit) => rect(x, y, w, h, lit ? '#FFE3A0' : '#3E7BD6', ` stroke="${INK}" stroke-width=".7"`) + `<path d="M${r2(x + .5)},${r2(y + h - .5)}h${r2(w * .42)}l${r2(-w * .3)},${r2(-h + 1)}h${r2(-w * .12)}Z" fill="#FFFFFF" opacity="${lit ? .45 : .24}"/>`;
+  const door = (x, w, h, c) => rect(x, 0, w, h, c, ` stroke="${INK}" stroke-width=".7"`) + rect(x + w * .18, h * .5, w * .64, h * .38, '#FFE3A0', ` stroke="${INK}" stroke-width=".4"`) + `<circle cx="${r2(x + w * .84)}" cy="${r2(h * .4)}" r=".9" fill="#FAD888"/>`;
+  const scene = w => AXO.scene({ az: 24, el: 12, s: 1, y: -9.7, w, sun: .24, sh: .15 }), CREAM = ['#B9A06A', '#D9C48F', '#F0E2BC', '#FBF5E2', '#FFFFFF'];
+  Object.assign(THINGS, {
+    shop: { tall: 84, svg: (w, fine) => {
+      const S = scene(w), n = 8, x0 = -43, x1 = 43, X = i => x0 + (x1 - x0) * i / n;
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 62, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 9, 44, 26, 1) + [0, 1].map(r => range(fine ? 5 : 3).map(i => { const q = fine ? 8.2 : 13.6, a = 7.4 + i * q, b = 9.6 + 12 * r; return rect(a, b, q * .76, 7.4, ['#B93458', '#7A2B3B', '#DDA13A'][(i + r) % 3], ` stroke="${INK}" stroke-width=".4"`) + rect(a, b + 3, q * .76, 1.4, '#FFF6DC'); }).join('')).join('') + line_('M5.4,21H48.6', INK, .8) + door(56, 17, 34, '#8A5230') + (fine ? line_('M0,57H80', '#9DB6E4', .6) : ''));
+      S.box(-42, -22, 65, 84, 44, 5, 'card', { cast: 0 }); S.box(-26, -23.4, 53, 52, 1.6, 11, 'rose', { cast: 0 }); if (fine) S.on([-26, -23.5, 53], EX, UP, line_('M1.6,1.6H50.4V9.4H1.6Z', '#FFDCE7', .7) + [0, 1, 2, 3, 4].map(i => rect(8 + 7.6 * i, 3.8, 5.4, 3.4, '#FFFFFF')).join(''));
+      range(n).forEach(i => S.face([[X(i), -20, 51], [X(i + 1), -20, 51], [X(i + 1), -37, 41], [X(i), -37, 41]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .86 : .62 }));
+      range(n).forEach(i => S.face([[X(i), -37, 41], [X(i + 1), -37, 41], [X(i + 1), -37, 35.6], [X(i), -37, 35.6]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .66 : .44 })); S.face([[x1, -20, 51], [x1, -37, 41], [x1, -20, 41]], 'rose', { both: 1, t: .3 });
+      return S.svg();
+    } },
+    workshop: { tall: 86, svg: (w, fine) => {
+      const S = scene(w), W = 92, a = W / 4;
+      S.box(-48, -25, 0, 96, 52, 2.4, 'card'); S.cyl([-32, 15, 2], 'z', 5, 78, 'clay', { cast: 0 }); S.cyl([-32, 15, 76], 'z', 6.2, 4, 'card', { cast: 0 }); S.box(-46, -22, 2.4, W, 44, 36, 'white', { cast: 0 });
+      S.on([-46, -22.05, 2.4], EX, UP, rect(0, 0, W, 4, '#9DB6E4') + rect(8, 0, 36, 27, '#6781B3', ` stroke="${INK}" stroke-width=".7"`) + line_(range(fine ? 8 : 4).map(i => `M8,${r2((i + 1) * 27 / (fine ? 9 : 5))}h36`).join(''), '#CBD9F2', .8) + glass(52, 11, 15, 15, 1) + glass(71, 11, 15, 15) + line_('M59.5,11V26M52,18.5H67M78.5,11V26M71,18.5H86', INK, .5));
+      range(4).forEach(i => { const x = -46 + a * i; S.prism([x, -22, 38.4], 'y', [[0, 0], [a, 0], [a, 17]], 44, 'steel', { cast: 0 }); S.face([[x + a, -22, 38.4], [x + a, 22, 38.4], [x + a, 22, 55.4], [x + a, -22, 55.4]], 'sky', { both: 1, t: .7 }); if (fine) range(3).forEach(k => S.line([[x + a, -11 + 11 * k, 38.4], [x + a, -11 + 11 * k, 55.4]], LINE, .7 * w)); S.face([[x, -22.05, 38.4], [x + a, -22.05, 38.4], [x + a, -22.05, 55.4]], 'white', { both: 1, t: .7 }); });
+      return S.svg();
+    } },
+    kitchen: { tall: 92, svg: (w, fine) => {
+      const S = scene(w), pan = (x, r) => `<circle cx="${x}" cy="${r2(20.4 - r)}" r="${r}" fill="#C78654" stroke="${INK}" stroke-width=".6"/><circle cx="${r2(x - r * .25)}" cy="${r2(20.4 - r * .75)}" r="${r2(r * .5)}" fill="#F0C49C"/>` + line_(`M${x},20.2V24.4`, INK, 1);
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 40, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 10, 45, 19, 1) + rect(5, 10, 45, 3, '#9AB1DB') + line_('M7,24.4H48', INK, .9) + (fine ? [[13, 4.6], [23, 3.6], [32, 5], [42.4, 3.8]] : [[16, 5], [36, 5]]).map(q => pan(...q)).join('') + door(57, 16, 30, '#2A66C9'));
+      S.box(-42, -22, 43, 84, 44, 4, 'card', { cast: 0 }); S.cyl([29, 8, 47], 'z', 4, 22, 'steel', { cast: 0 }); S.cyl([29, 8, 68], 'z', 5.6, 2.6, 'steel', { cast: 0 });
+      const P = [-8, 0, 47]; S.lathe(P, 'z', [[0, 17], [1.6, 19], [21, 19], [22, 20.4], [23.6, 20.4]], 'clay', { k: 'metal', on: 47, sh: .2 }); S.lathe([P[0], P[1], 70.6], 'z', [[0, 19.6], [2, 17.4], [5, 11], [6.8, 4], [7, 0]], 'clay', { k: 'metal', cast: 0 }); S.cyl([P[0], P[1], 77.4], 'z', 2, 3, 'navy', { cast: 0 }); S.cyl([P[0], P[1], 80], 'z', 4, 2.6, 'navy', { cast: 0 });
+      [-1, 1].forEach(s => S.box(P[0] + (s > 0 ? 18.6 : -24.6), -3, 62, 6, 6, 2.4, 'navy', { cast: 0 })); return S.svg();
+    } },
+  });
 })();
 
 
@@ -3087,32 +3139,16 @@ TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
 TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK }, { name: 'office', letter: '', c: '#8fa3c0', t: INK, on: INK });
-const LOOKS = [['#F2CBA9', '#4a2c1d', 'long'], ['#C98E66', '#1d1f27', 'short'], ['#F6D7BC', '#a0481f', 'bun'], ['#8D5A3B', '#14161c', 'curly'], ['#F2CBA9', '#8b95a3', 'short'], ['#E8BC98', '#5b6470', 'bun'], ['#F2CBA9', '#6b4426', 'short'], ['#F6D7BC', '#77808d', 'short']];
-const CUTS = { long: 'M-13.4,-73C-15.5,-88 -7,-92.6 0,-92.6S15.5,-88 13.4,-73C11.4,-80 8.4,-83 5.4,-85C0,-80.6 -7,-79 -13.4,-73Z', short: 'M-13.4,-76C-16,-89 -7,-93.4 1,-93.4C10,-93.4 16,-88 13.4,-76C12,-82 10,-84 7,-85C2,-83 -6,-83 -10,-85C-12,-82 -13,-79 -13.4,-76Z', bun: 'M-13.4,-74C-16,-88 -7,-92 0,-92S16,-88 13.4,-74C11,-82 6,-86 0,-86S-11,-82 -13.4,-74Z', curly: 'M-13,-75C-19,-77 -19,-86 -13,-87.5C-13,-94 -5,-96 -1,-92.6C3,-96.6 13,-94 12.6,-88C19,-87 19,-78 13,-75C12,-82 9,-84 6,-83C3,-86.6 -2,-86.6 -4,-83C-8,-86.6 -12,-82 -13,-75Z' };
-function faceOf(i, flat) {
-  const [skin, hair, cut] = LOOKS[i], { P, E: O, L } = ART, w = 1.2, z = [];
-  if (cut === 'long') z.push(P('M-16.4,-56C-20,-72 -18,-96 0,-96S20,-72 16.4,-56Q9,-53 8,-62H-8Q-9,-53 -16.4,-56Z', hair, { w }));
-  if (cut === 'bun') z.push(O(0, -94, 7.4, 6, hair, { w }));
-  z.push(P('M-5,-65V-56Q0,-52 5,-56V-65Z', skin, { w: .8 }), O(0, -75, 13, 15, skin, { w }), P(CUTS[cut], hair, { w }));
-  [-4.8, 4.8].forEach(x => z.push(O(x, -75.4, 1.8, flat ? 1.1 : 2.1, INK, { s: 0 }), L(`M${r2(x - 3)},${flat ? -79.4 : -80.4}H${r2(x + 3)}`, INK, 1.1)));
-  z.push(L(flat ? 'M-4.6,-66.4H4.6' : 'M-5.2,-68.6Q0,-63.8 5.2,-68.6', INK, 1.5));
-  return z.join('');
-}
+Object.assign(PEOPLE, {
+  ada: { who: 'lady0', wear: 'dress', col: TEAM[0].c, tag: 'A' }, ben: { who: 'man0', wear: 'shirt', col: TEAM[1].c, tag: 'B' }, cleo: { who: 'lady2', wear: 'shirt', col: TEAM[2].c, tag: 'C' }, david: { who: 3, wear: 'shirt', col: TEAM[3].c, tag: 'D' },
+  who_x: { who: 'man1', wear: 'shirt', col: TEAM[4].c, tag: 'X' }, who_y: { who: 'lady1', wear: 'shirt', col: TEAM[5].c, tag: 'Y' }, student: { who: 'me', wear: 'coat', col: '#F4F8FF' }, office: { who: 'miss', wear: 'suit', col: '#43588A' },
+});
+const NAMES = ['ada', 'ben', 'cleo', 'david', 'who_x', 'who_y', 'student', 'office'], HOUSES4 = ['shop', 'workshop', 'kitchen', 'museum'];
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = faceOf(i, o.mood === 'flat'), skin = LOOKS[i][0];
-  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
-  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
-  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
-    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + head, { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
-  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
+  const flat = o.mood === 'flat', pose = o.pose || (o.step != null ? 'walk' : flat ? 'droop' : o.hand ? 'glad' : 'stand');
+  return somebody(NAMES[i], x, y, h, pose, Object.assign({}, o, flat && o.step != null ? { low: 1 } : {}));
 }
-function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
-  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
-  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
-  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
-  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
-}
+const front = (d, x, y, h, o = {}) => icon(HOUSES4[d], x, y, h, o);
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
 
@@ -3478,7 +3514,7 @@ const [somebody, walks] = (() => {
   function whois(name) {
     if (known[name]) return known[name];
     let q = WHOIS[name]; const p = !q && typeof PEOPLE !== 'undefined' && PEOPLE[name];
-    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
+    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, tag: p && p.tag, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
     const she = /^(long|bob|bun|up|braid|curly)$/.test(q.h) && (typeof name !== 'number' || name !== 3 || true), skirt = q.wear === 'dress' || (q.wear === 'apron' && she);
     return known[name] = Object.assign({}, q, { she, skirt, C: ramp(q.c), L: ramp(q.legs || 'navy'), id: name });
   }
@@ -3647,6 +3683,7 @@ const [somebody, walks] = (() => {
     }
     if (q.wear === 'suit' && back) { line([T(180, 74), T(180, 40), T(180, 4), T(180, -9)], .8 * w, .6); ink(way([through([NR(90, 85, 8), NR(180, 82.6, 8.6), NR(-90, 85, 8)]), back_(through([NR(90, 78, 11), NR(180, 75, 12), NR(-90, 78, 11)]))]), slant(C, .2), LN, e); }
     if (q.badge && !back) { const b = T(-38, 56), P_ = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.3 : 5.6, a = i * 36; P_.push([b[0] + r * sin(a) * Math.max(.5, act_ + .2), b[1] - r * cos(a)]); } poly(P_, TONE.gold[3], LN, e); const c = T(64, 74, 22, 10), d = T(40, 77, 14, 9); line([c, mid(c, d), d], 2.6 * w, 1, TONE.gold[3]); }
+    if (q.tag && !back) { const b = T(-6, 50), m = [8.4 * Math.max(.72, act_ + .1), 8.4]; poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => add(b, [u * m[0], v * m[1]])), '#FFFFFF', LN, .9 * w); z.push(`<text x="${c2(face * b[0])}" y="${c2(b[1] + 5.1)}" text-anchor="middle" font-family='${FONT.sans}' font-weight="700" font-size="14.5" fill="${INK_}">${q.tag}</text>`); }
     if (q.skirt && !back) ink(way([through([NR(84, 83, 6.4), NR(40, 77, 9), NR(0, 72, 10.4), NR(-40, 77, 9), NR(-84, 83, 6.4)]), back_(through([NR(84, 85.4, 5.6), NR(40, 81, 7.4), NR(0, 77, 8.4), NR(-40, 81, 7.4), NR(-84, 85.4, 5.6)]))]), q.wear === 'apron' ? '#FFFFFF' : C[3], LN, e);
     if (q.wear === 'apron' && q.skirt) {
       const wh = slant(TONE.white, .5), pn = panel(K_, 62, .02, .86); if (!(back && p.th > 125)) ink(way(pn), wh, LN, w);
@@ -3687,6 +3724,39 @@ const [somebody, walks] = (() => {
     return somebody(name, mx(x0, x1, v), y, h, on < 1 ? [o.from || 'stand', 'walk', soft(on)] : off < 1 ? ['walk', o.to || 'stand', 1 - soft(off)] : 'walk', Object.assign({}, o, { face, step: .3 + n * v, stride }));
   }
   return [somebody, walks];
+})();
+
+(() => {
+  const EX = [1, 0, 0], EY = [0, 1, 0], UP = [0, 0, 1], LINE = '#6F90CB', rect = (x, y, w, h, c, more = '') => `<path d="M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z" fill="${c}"${more}/>`, line_ = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}"${more}/>`;
+  const glass = (x, y, w, h, lit) => rect(x, y, w, h, lit ? '#FFE3A0' : '#3E7BD6', ` stroke="${INK}" stroke-width=".7"`) + `<path d="M${r2(x + .5)},${r2(y + h - .5)}h${r2(w * .42)}l${r2(-w * .3)},${r2(-h + 1)}h${r2(-w * .12)}Z" fill="#FFFFFF" opacity="${lit ? .45 : .24}"/>`;
+  const door = (x, w, h, c) => rect(x, 0, w, h, c, ` stroke="${INK}" stroke-width=".7"`) + rect(x + w * .18, h * .5, w * .64, h * .38, '#FFE3A0', ` stroke="${INK}" stroke-width=".4"`) + `<circle cx="${r2(x + w * .84)}" cy="${r2(h * .4)}" r=".9" fill="#FAD888"/>`;
+  const scene = w => AXO.scene({ az: 24, el: 12, s: 1, y: -9.7, w, sun: .24, sh: .15 }), CREAM = ['#B9A06A', '#D9C48F', '#F0E2BC', '#FBF5E2', '#FFFFFF'];
+  Object.assign(THINGS, {
+    shop: { tall: 84, svg: (w, fine) => {
+      const S = scene(w), n = 8, x0 = -43, x1 = 43, X = i => x0 + (x1 - x0) * i / n;
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 62, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 9, 44, 26, 1) + [0, 1].map(r => range(fine ? 5 : 3).map(i => { const q = fine ? 8.2 : 13.6, a = 7.4 + i * q, b = 9.6 + 12 * r; return rect(a, b, q * .76, 7.4, ['#B93458', '#7A2B3B', '#DDA13A'][(i + r) % 3], ` stroke="${INK}" stroke-width=".4"`) + rect(a, b + 3, q * .76, 1.4, '#FFF6DC'); }).join('')).join('') + line_('M5.4,21H48.6', INK, .8) + door(56, 17, 34, '#8A5230') + (fine ? line_('M0,57H80', '#9DB6E4', .6) : ''));
+      S.box(-42, -22, 65, 84, 44, 5, 'card', { cast: 0 }); S.box(-26, -23.4, 53, 52, 1.6, 11, 'rose', { cast: 0 }); if (fine) S.on([-26, -23.5, 53], EX, UP, line_('M1.6,1.6H50.4V9.4H1.6Z', '#FFDCE7', .7) + [0, 1, 2, 3, 4].map(i => rect(8 + 7.6 * i, 3.8, 5.4, 3.4, '#FFFFFF')).join(''));
+      range(n).forEach(i => S.face([[X(i), -20, 51], [X(i + 1), -20, 51], [X(i + 1), -37, 41], [X(i), -37, 41]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .86 : .62 }));
+      range(n).forEach(i => S.face([[X(i), -37, 41], [X(i + 1), -37, 41], [X(i + 1), -37, 35.6], [X(i), -37, 35.6]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .66 : .44 })); S.face([[x1, -20, 51], [x1, -37, 41], [x1, -20, 41]], 'rose', { both: 1, t: .3 });
+      return S.svg();
+    } },
+    workshop: { tall: 86, svg: (w, fine) => {
+      const S = scene(w), W = 92, a = W / 4;
+      S.box(-48, -25, 0, 96, 52, 2.4, 'card'); S.cyl([-32, 15, 2], 'z', 5, 78, 'clay', { cast: 0 }); S.cyl([-32, 15, 76], 'z', 6.2, 4, 'card', { cast: 0 }); S.box(-46, -22, 2.4, W, 44, 36, 'white', { cast: 0 });
+      S.on([-46, -22.05, 2.4], EX, UP, rect(0, 0, W, 4, '#9DB6E4') + rect(8, 0, 36, 27, '#6781B3', ` stroke="${INK}" stroke-width=".7"`) + line_(range(fine ? 8 : 4).map(i => `M8,${r2((i + 1) * 27 / (fine ? 9 : 5))}h36`).join(''), '#CBD9F2', .8) + glass(52, 11, 15, 15, 1) + glass(71, 11, 15, 15) + line_('M59.5,11V26M52,18.5H67M78.5,11V26M71,18.5H86', INK, .5));
+      range(4).forEach(i => { const x = -46 + a * i; S.prism([x, -22, 38.4], 'y', [[0, 0], [a, 0], [a, 17]], 44, 'steel', { cast: 0 }); S.face([[x + a, -22, 38.4], [x + a, 22, 38.4], [x + a, 22, 55.4], [x + a, -22, 55.4]], 'sky', { both: 1, t: .7 }); if (fine) range(3).forEach(k => S.line([[x + a, -11 + 11 * k, 38.4], [x + a, -11 + 11 * k, 55.4]], LINE, .7 * w)); S.face([[x, -22.05, 38.4], [x + a, -22.05, 38.4], [x + a, -22.05, 55.4]], 'white', { both: 1, t: .7 }); });
+      return S.svg();
+    } },
+    kitchen: { tall: 92, svg: (w, fine) => {
+      const S = scene(w), pan = (x, r) => `<circle cx="${x}" cy="${r2(20.4 - r)}" r="${r}" fill="#C78654" stroke="${INK}" stroke-width=".6"/><circle cx="${r2(x - r * .25)}" cy="${r2(20.4 - r * .75)}" r="${r2(r * .5)}" fill="#F0C49C"/>` + line_(`M${x},20.2V24.4`, INK, 1);
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 40, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 10, 45, 19, 1) + rect(5, 10, 45, 3, '#9AB1DB') + line_('M7,24.4H48', INK, .9) + (fine ? [[13, 4.6], [23, 3.6], [32, 5], [42.4, 3.8]] : [[16, 5], [36, 5]]).map(q => pan(...q)).join('') + door(57, 16, 30, '#2A66C9'));
+      S.box(-42, -22, 43, 84, 44, 4, 'card', { cast: 0 }); S.cyl([29, 8, 47], 'z', 4, 22, 'steel', { cast: 0 }); S.cyl([29, 8, 68], 'z', 5.6, 2.6, 'steel', { cast: 0 });
+      const P = [-8, 0, 47]; S.lathe(P, 'z', [[0, 17], [1.6, 19], [21, 19], [22, 20.4], [23.6, 20.4]], 'clay', { k: 'metal', on: 47, sh: .2 }); S.lathe([P[0], P[1], 70.6], 'z', [[0, 19.6], [2, 17.4], [5, 11], [6.8, 4], [7, 0]], 'clay', { k: 'metal', cast: 0 }); S.cyl([P[0], P[1], 77.4], 'z', 2, 3, 'navy', { cast: 0 }); S.cyl([P[0], P[1], 80], 'z', 4, 2.6, 'navy', { cast: 0 });
+      [-1, 1].forEach(s => S.box(P[0] + (s > 0 ? 18.6 : -24.6), -3, 62, 6, 6, 2.4, 'navy', { cast: 0 })); return S.svg();
+    } },
+  });
 })();
 
 
@@ -3895,32 +3965,16 @@ TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
 TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK }, { name: 'office', letter: '', c: '#8fa3c0', t: INK, on: INK });
-const LOOKS = [['#F2CBA9', '#4a2c1d', 'long'], ['#C98E66', '#1d1f27', 'short'], ['#F6D7BC', '#a0481f', 'bun'], ['#8D5A3B', '#14161c', 'curly'], ['#F2CBA9', '#8b95a3', 'short'], ['#E8BC98', '#5b6470', 'bun'], ['#F2CBA9', '#6b4426', 'short'], ['#F6D7BC', '#77808d', 'short']];
-const CUTS = { long: 'M-13.4,-73C-15.5,-88 -7,-92.6 0,-92.6S15.5,-88 13.4,-73C11.4,-80 8.4,-83 5.4,-85C0,-80.6 -7,-79 -13.4,-73Z', short: 'M-13.4,-76C-16,-89 -7,-93.4 1,-93.4C10,-93.4 16,-88 13.4,-76C12,-82 10,-84 7,-85C2,-83 -6,-83 -10,-85C-12,-82 -13,-79 -13.4,-76Z', bun: 'M-13.4,-74C-16,-88 -7,-92 0,-92S16,-88 13.4,-74C11,-82 6,-86 0,-86S-11,-82 -13.4,-74Z', curly: 'M-13,-75C-19,-77 -19,-86 -13,-87.5C-13,-94 -5,-96 -1,-92.6C3,-96.6 13,-94 12.6,-88C19,-87 19,-78 13,-75C12,-82 9,-84 6,-83C3,-86.6 -2,-86.6 -4,-83C-8,-86.6 -12,-82 -13,-75Z' };
-function faceOf(i, flat) {
-  const [skin, hair, cut] = LOOKS[i], { P, E: O, L } = ART, w = 1.2, z = [];
-  if (cut === 'long') z.push(P('M-16.4,-56C-20,-72 -18,-96 0,-96S20,-72 16.4,-56Q9,-53 8,-62H-8Q-9,-53 -16.4,-56Z', hair, { w }));
-  if (cut === 'bun') z.push(O(0, -94, 7.4, 6, hair, { w }));
-  z.push(P('M-5,-65V-56Q0,-52 5,-56V-65Z', skin, { w: .8 }), O(0, -75, 13, 15, skin, { w }), P(CUTS[cut], hair, { w }));
-  [-4.8, 4.8].forEach(x => z.push(O(x, -75.4, 1.8, flat ? 1.1 : 2.1, INK, { s: 0 }), L(`M${r2(x - 3)},${flat ? -79.4 : -80.4}H${r2(x + 3)}`, INK, 1.1)));
-  z.push(L(flat ? 'M-4.6,-66.4H4.6' : 'M-5.2,-68.6Q0,-63.8 5.2,-68.6', INK, 1.5));
-  return z.join('');
-}
+Object.assign(PEOPLE, {
+  ada: { who: 'lady0', wear: 'dress', col: TEAM[0].c, tag: 'A' }, ben: { who: 'man0', wear: 'shirt', col: TEAM[1].c, tag: 'B' }, cleo: { who: 'lady2', wear: 'shirt', col: TEAM[2].c, tag: 'C' }, david: { who: 3, wear: 'shirt', col: TEAM[3].c, tag: 'D' },
+  who_x: { who: 'man1', wear: 'shirt', col: TEAM[4].c, tag: 'X' }, who_y: { who: 'lady1', wear: 'shirt', col: TEAM[5].c, tag: 'Y' }, student: { who: 'me', wear: 'coat', col: '#F4F8FF' }, office: { who: 'miss', wear: 'suit', col: '#43588A' },
+});
+const NAMES = ['ada', 'ben', 'cleo', 'david', 'who_x', 'who_y', 'student', 'office'], HOUSES4 = ['shop', 'workshop', 'kitchen', 'museum'];
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = faceOf(i, o.mood === 'flat'), skin = LOOKS[i][0];
-  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
-  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
-  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
-    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + head, { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
-  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
+  const flat = o.mood === 'flat', pose = o.pose || (o.step != null ? 'walk' : flat ? 'droop' : o.hand ? 'glad' : 'stand');
+  return somebody(NAMES[i], x, y, h, pose, Object.assign({}, o, flat && o.step != null ? { low: 1 } : {}));
 }
-function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
-  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
-  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
-  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
-  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
-}
+const front = (d, x, y, h, o = {}) => icon(HOUSES4[d], x, y, h, o);
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
 
@@ -4283,7 +4337,7 @@ const [somebody, walks] = (() => {
   function whois(name) {
     if (known[name]) return known[name];
     let q = WHOIS[name]; const p = !q && typeof PEOPLE !== 'undefined' && PEOPLE[name];
-    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
+    if (!q) { const k = p ? p.who : name, w = typeof k === 'number' ? Q.TEAM[((k % 11) + 11) % 11] : Q.WHO[k] || Q.WHO.man0; q = { h: w.h, t: w.t, c: (p && p.col) || w.c, beard: w.beard, tag: p && p.tag, wear: (p && p.wear) || (w.k ? TEAMWEAR[w.k] : w.w === 'suit' ? 'suit' : 'shirt'), legs: p && p.legs }; }
     const she = /^(long|bob|bun|up|braid|curly)$/.test(q.h) && (typeof name !== 'number' || name !== 3 || true), skirt = q.wear === 'dress' || (q.wear === 'apron' && she);
     return known[name] = Object.assign({}, q, { she, skirt, C: ramp(q.c), L: ramp(q.legs || 'navy'), id: name });
   }
@@ -4452,6 +4506,7 @@ const [somebody, walks] = (() => {
     }
     if (q.wear === 'suit' && back) { line([T(180, 74), T(180, 40), T(180, 4), T(180, -9)], .8 * w, .6); ink(way([through([NR(90, 85, 8), NR(180, 82.6, 8.6), NR(-90, 85, 8)]), back_(through([NR(90, 78, 11), NR(180, 75, 12), NR(-90, 78, 11)]))]), slant(C, .2), LN, e); }
     if (q.badge && !back) { const b = T(-38, 56), P_ = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.3 : 5.6, a = i * 36; P_.push([b[0] + r * sin(a) * Math.max(.5, act_ + .2), b[1] - r * cos(a)]); } poly(P_, TONE.gold[3], LN, e); const c = T(64, 74, 22, 10), d = T(40, 77, 14, 9); line([c, mid(c, d), d], 2.6 * w, 1, TONE.gold[3]); }
+    if (q.tag && !back) { const b = T(-6, 50), m = [8.4 * Math.max(.72, act_ + .1), 8.4]; poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => add(b, [u * m[0], v * m[1]])), '#FFFFFF', LN, .9 * w); z.push(`<text x="${c2(face * b[0])}" y="${c2(b[1] + 5.1)}" text-anchor="middle" font-family='${FONT.sans}' font-weight="700" font-size="14.5" fill="${INK_}">${q.tag}</text>`); }
     if (q.skirt && !back) ink(way([through([NR(84, 83, 6.4), NR(40, 77, 9), NR(0, 72, 10.4), NR(-40, 77, 9), NR(-84, 83, 6.4)]), back_(through([NR(84, 85.4, 5.6), NR(40, 81, 7.4), NR(0, 77, 8.4), NR(-40, 81, 7.4), NR(-84, 85.4, 5.6)]))]), q.wear === 'apron' ? '#FFFFFF' : C[3], LN, e);
     if (q.wear === 'apron' && q.skirt) {
       const wh = slant(TONE.white, .5), pn = panel(K_, 62, .02, .86); if (!(back && p.th > 125)) ink(way(pn), wh, LN, w);
@@ -4492,6 +4547,39 @@ const [somebody, walks] = (() => {
     return somebody(name, mx(x0, x1, v), y, h, on < 1 ? [o.from || 'stand', 'walk', soft(on)] : off < 1 ? ['walk', o.to || 'stand', 1 - soft(off)] : 'walk', Object.assign({}, o, { face, step: .3 + n * v, stride }));
   }
   return [somebody, walks];
+})();
+
+(() => {
+  const EX = [1, 0, 0], EY = [0, 1, 0], UP = [0, 0, 1], LINE = '#6F90CB', rect = (x, y, w, h, c, more = '') => `<path d="M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z" fill="${c}"${more}/>`, line_ = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}"${more}/>`;
+  const glass = (x, y, w, h, lit) => rect(x, y, w, h, lit ? '#FFE3A0' : '#3E7BD6', ` stroke="${INK}" stroke-width=".7"`) + `<path d="M${r2(x + .5)},${r2(y + h - .5)}h${r2(w * .42)}l${r2(-w * .3)},${r2(-h + 1)}h${r2(-w * .12)}Z" fill="#FFFFFF" opacity="${lit ? .45 : .24}"/>`;
+  const door = (x, w, h, c) => rect(x, 0, w, h, c, ` stroke="${INK}" stroke-width=".7"`) + rect(x + w * .18, h * .5, w * .64, h * .38, '#FFE3A0', ` stroke="${INK}" stroke-width=".4"`) + `<circle cx="${r2(x + w * .84)}" cy="${r2(h * .4)}" r=".9" fill="#FAD888"/>`;
+  const scene = w => AXO.scene({ az: 24, el: 12, s: 1, y: -9.7, w, sun: .24, sh: .15 }), CREAM = ['#B9A06A', '#D9C48F', '#F0E2BC', '#FBF5E2', '#FFFFFF'];
+  Object.assign(THINGS, {
+    shop: { tall: 84, svg: (w, fine) => {
+      const S = scene(w), n = 8, x0 = -43, x1 = 43, X = i => x0 + (x1 - x0) * i / n;
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 62, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 9, 44, 26, 1) + [0, 1].map(r => range(fine ? 5 : 3).map(i => { const q = fine ? 8.2 : 13.6, a = 7.4 + i * q, b = 9.6 + 12 * r; return rect(a, b, q * .76, 7.4, ['#B93458', '#7A2B3B', '#DDA13A'][(i + r) % 3], ` stroke="${INK}" stroke-width=".4"`) + rect(a, b + 3, q * .76, 1.4, '#FFF6DC'); }).join('')).join('') + line_('M5.4,21H48.6', INK, .8) + door(56, 17, 34, '#8A5230') + (fine ? line_('M0,57H80', '#9DB6E4', .6) : ''));
+      S.box(-42, -22, 65, 84, 44, 5, 'card', { cast: 0 }); S.box(-26, -23.4, 53, 52, 1.6, 11, 'rose', { cast: 0 }); if (fine) S.on([-26, -23.5, 53], EX, UP, line_('M1.6,1.6H50.4V9.4H1.6Z', '#FFDCE7', .7) + [0, 1, 2, 3, 4].map(i => rect(8 + 7.6 * i, 3.8, 5.4, 3.4, '#FFFFFF')).join(''));
+      range(n).forEach(i => S.face([[X(i), -20, 51], [X(i + 1), -20, 51], [X(i + 1), -37, 41], [X(i), -37, 41]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .86 : .62 }));
+      range(n).forEach(i => S.face([[X(i), -37, 41], [X(i + 1), -37, 41], [X(i + 1), -37, 35.6], [X(i), -37, 35.6]], i % 2 ? 'white' : 'rose', { both: 1, t: i % 2 ? .66 : .44 })); S.face([[x1, -20, 51], [x1, -37, 41], [x1, -20, 41]], 'rose', { both: 1, t: .3 });
+      return S.svg();
+    } },
+    workshop: { tall: 86, svg: (w, fine) => {
+      const S = scene(w), W = 92, a = W / 4;
+      S.box(-48, -25, 0, 96, 52, 2.4, 'card'); S.cyl([-32, 15, 2], 'z', 5, 78, 'clay', { cast: 0 }); S.cyl([-32, 15, 76], 'z', 6.2, 4, 'card', { cast: 0 }); S.box(-46, -22, 2.4, W, 44, 36, 'white', { cast: 0 });
+      S.on([-46, -22.05, 2.4], EX, UP, rect(0, 0, W, 4, '#9DB6E4') + rect(8, 0, 36, 27, '#6781B3', ` stroke="${INK}" stroke-width=".7"`) + line_(range(fine ? 8 : 4).map(i => `M8,${r2((i + 1) * 27 / (fine ? 9 : 5))}h36`).join(''), '#CBD9F2', .8) + glass(52, 11, 15, 15, 1) + glass(71, 11, 15, 15) + line_('M59.5,11V26M52,18.5H67M78.5,11V26M71,18.5H86', INK, .5));
+      range(4).forEach(i => { const x = -46 + a * i; S.prism([x, -22, 38.4], 'y', [[0, 0], [a, 0], [a, 17]], 44, 'steel', { cast: 0 }); S.face([[x + a, -22, 38.4], [x + a, 22, 38.4], [x + a, 22, 55.4], [x + a, -22, 55.4]], 'sky', { both: 1, t: .7 }); if (fine) range(3).forEach(k => S.line([[x + a, -11 + 11 * k, 38.4], [x + a, -11 + 11 * k, 55.4]], LINE, .7 * w)); S.face([[x, -22.05, 38.4], [x + a, -22.05, 38.4], [x + a, -22.05, 55.4]], 'white', { both: 1, t: .7 }); });
+      return S.svg();
+    } },
+    kitchen: { tall: 92, svg: (w, fine) => {
+      const S = scene(w), pan = (x, r) => `<circle cx="${x}" cy="${r2(20.4 - r)}" r="${r}" fill="#C78654" stroke="${INK}" stroke-width=".6"/><circle cx="${r2(x - r * .25)}" cy="${r2(20.4 - r * .75)}" r="${r2(r * .5)}" fill="#F0C49C"/>` + line_(`M${x},20.2V24.4`, INK, 1);
+      S.box(-44, -25, 0, 88, 50, 3, 'card'); S.box(-40, -20, 3, 80, 40, 40, 'white', { cast: 0 });
+      S.on([-40, -20.05, 3], EX, UP, rect(0, 0, 80, 5, '#9DB6E4') + glass(5, 10, 45, 19, 1) + rect(5, 10, 45, 3, '#9AB1DB') + line_('M7,24.4H48', INK, .9) + (fine ? [[13, 4.6], [23, 3.6], [32, 5], [42.4, 3.8]] : [[16, 5], [36, 5]]).map(q => pan(...q)).join('') + door(57, 16, 30, '#2A66C9'));
+      S.box(-42, -22, 43, 84, 44, 4, 'card', { cast: 0 }); S.cyl([29, 8, 47], 'z', 4, 22, 'steel', { cast: 0 }); S.cyl([29, 8, 68], 'z', 5.6, 2.6, 'steel', { cast: 0 });
+      const P = [-8, 0, 47]; S.lathe(P, 'z', [[0, 17], [1.6, 19], [21, 19], [22, 20.4], [23.6, 20.4]], 'clay', { k: 'metal', on: 47, sh: .2 }); S.lathe([P[0], P[1], 70.6], 'z', [[0, 19.6], [2, 17.4], [5, 11], [6.8, 4], [7, 0]], 'clay', { k: 'metal', cast: 0 }); S.cyl([P[0], P[1], 77.4], 'z', 2, 3, 'navy', { cast: 0 }); S.cyl([P[0], P[1], 80], 'z', 4, 2.6, 'navy', { cast: 0 });
+      [-1, 1].forEach(s => S.box(P[0] + (s > 0 ? 18.6 : -24.6), -3, 62, 6, 6, 2.4, 'navy', { cast: 0 })); return S.svg();
+    } },
+  });
 })();
 
 
@@ -4700,32 +4788,16 @@ TEAM.push({ name: 'X', letter: 'X', c: '#c3ccd4', t: GREY, on: INK }, { name: 'Y
 const DEPTS = N.departments, four = range(4), at_ = plan => four.map(d => plan.indexOf(d)), same = (a, b) => a.every((v, i) => v === b[i]), nth = k => ['first', 'second', 'third', 'fourth'][k - 1], th = k => ['1st', '2nd', '3rd', '4th'][k - 1];
 
 TEAM.push({ name: 'student', letter: '+', c: '#ffffff', t: INK, on: INK }, { name: 'office', letter: '', c: '#8fa3c0', t: INK, on: INK });
-const LOOKS = [['#F2CBA9', '#4a2c1d', 'long'], ['#C98E66', '#1d1f27', 'short'], ['#F6D7BC', '#a0481f', 'bun'], ['#8D5A3B', '#14161c', 'curly'], ['#F2CBA9', '#8b95a3', 'short'], ['#E8BC98', '#5b6470', 'bun'], ['#F2CBA9', '#6b4426', 'short'], ['#F6D7BC', '#77808d', 'short']];
-const CUTS = { long: 'M-13.4,-73C-15.5,-88 -7,-92.6 0,-92.6S15.5,-88 13.4,-73C11.4,-80 8.4,-83 5.4,-85C0,-80.6 -7,-79 -13.4,-73Z', short: 'M-13.4,-76C-16,-89 -7,-93.4 1,-93.4C10,-93.4 16,-88 13.4,-76C12,-82 10,-84 7,-85C2,-83 -6,-83 -10,-85C-12,-82 -13,-79 -13.4,-76Z', bun: 'M-13.4,-74C-16,-88 -7,-92 0,-92S16,-88 13.4,-74C11,-82 6,-86 0,-86S-11,-82 -13.4,-74Z', curly: 'M-13,-75C-19,-77 -19,-86 -13,-87.5C-13,-94 -5,-96 -1,-92.6C3,-96.6 13,-94 12.6,-88C19,-87 19,-78 13,-75C12,-82 9,-84 6,-83C3,-86.6 -2,-86.6 -4,-83C-8,-86.6 -12,-82 -13,-75Z' };
-function faceOf(i, flat) {
-  const [skin, hair, cut] = LOOKS[i], { P, E: O, L } = ART, w = 1.2, z = [];
-  if (cut === 'long') z.push(P('M-16.4,-56C-20,-72 -18,-96 0,-96S20,-72 16.4,-56Q9,-53 8,-62H-8Q-9,-53 -16.4,-56Z', hair, { w }));
-  if (cut === 'bun') z.push(O(0, -94, 7.4, 6, hair, { w }));
-  z.push(P('M-5,-65V-56Q0,-52 5,-56V-65Z', skin, { w: .8 }), O(0, -75, 13, 15, skin, { w }), P(CUTS[cut], hair, { w }));
-  [-4.8, 4.8].forEach(x => z.push(O(x, -75.4, 1.8, flat ? 1.1 : 2.1, INK, { s: 0 }), L(`M${r2(x - 3)},${flat ? -79.4 : -80.4}H${r2(x + 3)}`, INK, 1.1)));
-  z.push(L(flat ? 'M-4.6,-66.4H4.6' : 'M-5.2,-68.6Q0,-63.8 5.2,-68.6', INK, 1.5));
-  return z.join('');
-}
+Object.assign(PEOPLE, {
+  ada: { who: 'lady0', wear: 'dress', col: TEAM[0].c, tag: 'A' }, ben: { who: 'man0', wear: 'shirt', col: TEAM[1].c, tag: 'B' }, cleo: { who: 'lady2', wear: 'shirt', col: TEAM[2].c, tag: 'C' }, david: { who: 3, wear: 'shirt', col: TEAM[3].c, tag: 'D' },
+  who_x: { who: 'man1', wear: 'shirt', col: TEAM[4].c, tag: 'X' }, who_y: { who: 'lady1', wear: 'shirt', col: TEAM[5].c, tag: 'Y' }, student: { who: 'me', wear: 'coat', col: '#F4F8FF' }, office: { who: 'miss', wear: 'suit', col: '#43588A' },
+});
+const NAMES = ['ada', 'ben', 'cleo', 'david', 'who_x', 'who_y', 'student', 'office'], HOUSES4 = ['shop', 'workshop', 'kitchen', 'museum'];
 function trainee(i, x, y, h, o = {}) {
-  const q = TEAM[i], { P, E: O, L } = ART, s = o.step == null ? 0 : Math.sin(2 * Math.PI * o.step), w = clamp(190 / h, 1.3, 2.6), head = faceOf(i, o.mood === 'flat'), skin = LOOKS[i][0];
-  const foot = k => r2(k * (6.6 + 1.5 * Math.abs(s)) + k * s * 10), leg = k => { const d = `M${k * 6.4},-31L${foot(k)},-5`; return L(d, INK, 9.4 + 1.4 * w) + L(d, '#2F4F93', 9.4) + O(foot(k) + 1.4, -2.9, 6.8, 3.2, '#14213D', { s: 0 }); };
-  const arm = (d, [a, b]) => O(a, b, 4, 4, skin, { s: INK, w: .7 * w }) + L(d, INK, 7.6 + 1.4 * w) + L(d, q.c, 7.6), left = [-20.6, r2(-36 - 3 * s)], right = o.hand ? [25.4, -84] : [20.6, r2(-36 + 3 * s)];
-  const g = drawn(leg(-1) + leg(1) + arm(`M-13.5,-53L-20,${r2(-40 - 3 * s)}`, left) + arm(o.hand ? 'M13.5,-53L24.4,-61L25.2,-79' : `M13.5,-53L20,${r2(-40 + 3 * s)}`, right)
-    + P('M-17.6,-28C-18.6,-42 -17.6,-55 -9,-59.5Q0,-56 9,-59.5C17.6,-55 18.6,-42 17.6,-28Q0,-25.6 -17.6,-28Z', q.c, { sh: 'Sh', w }) + head, { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
-  const G0 = G; G = g; T(0, -33.5, q.letter, { s: 21, a: 'middle', b: true, c: q.on }); G = G0;
+  const flat = o.mood === 'flat', pose = o.pose || (o.step != null ? 'walk' : flat ? 'droop' : o.hand ? 'glad' : 'stand');
+  return somebody(NAMES[i], x, y, h, pose, Object.assign({}, o, flat && o.step != null ? { low: 1 } : {}));
 }
-function front(d, x, y, h) {
-  if (d === 3) return icon('museum', x, y + h * .01, h); const { P, E: O, L, B } = ART, w = clamp(170 / h, 1.7, 4), W = (a, b, c, e) => P(B(a, b, c, e, 2), '#BFD8F8', { sh: 'Up', w: .8 * w }), door = P('M60,56H79V92H60Z', '#8A5230', { sh: 'Sh', w: .8 * w }) + O(75, 75, 1.7, 1.7, '#FFD98A', { s: 0 }), z = [];
-  if (d === 0) { z.push(P('M14,30H86V92H14Z', '#F7FAFF', { sh: 'Up', w }), W(20, 52, 31, 27), [[27, 68], [35.5, 68], [44, 68]].map(([a, b]) => P(B(a - 3.6, b - 4, 7.2, 8, 1), '#B4455A', { w: .5 * w }) + L(`M${a},${b - 4}V${b + 4}`, '#FFD98A', 1.3)).join(''), door, P(`M10,12H90L95,36${'a7.5,6 0 0 1 -15,0'.repeat(6)}Z`, WHITE, { w }), [0, 2, 4].map(k => P(`M${r2(10 + 40 * k / 3)},12L${r2(10 + 40 * (k + 1) / 3)},12L${20 + 15 * k},36a7.5,6 0 0 1 -15,0Z`, '#C8455F', { sh: 'Dn', w: .6 * w })).join('')); }
-  if (d === 1) { z.push(P('M10,92V36L30,14V36L50,14V36L70,14V36L90,14V92Z', '#DCE7F9', { sh: 'Up', w }), four.map(k => P(`M${10 + 20 * k},36L${30 + 20 * k},14V36Z`, '#5E82C4', { sh: 'Sh', w: .7 * w })).join(''), P(B(37, 58, 46, 34, 1), '#B9CDF1', { sh: 'Cy', w: .8 * w }), L('M38,66.5H82M38,75H82M38,83.5H82', '#5F7FBA', 1.5)); range(8).forEach(k => { const a = k * Math.PI / 4; z.push(L(`M${r2(23 + 5 * Math.cos(a))},${r2(54 + 5 * Math.sin(a))}L${r2(23 + 9 * Math.cos(a))},${r2(54 + 9 * Math.sin(a))}`, INK, 3.2)); }); z.push(O(23, 54, 5.4, 5.4, '#F2B544', { sh: 'Ro', w: .9 * w })); }
-  if (d === 2) z.push(P('M14,42H86V92H14Z', '#FFF3DC', { sh: 'Up', w }), P('M30,42V29C17,29 15,11 31,11C35,-1 65,-1 69,11C85,11 83,29 70,29V42Z', WHITE, { sh: 'Up', w }), L('M30.5,33.5H69.5', '#8EABDD', 2), L('M42,29V20M50,29V19M58,29V20', '#B9CDF1', 2), W(20, 54, 31, 25), P('M26,65H45V76H26Z', '#4A5E86', { sh: 'Cy', w: .5 * w }), L('M23.5,66.5H47.5', INK, 2.4), L('M31,62q2,-1.8 0,-3.6M38,62q2,-1.8 0,-3.6', '#5F7FBA', 1.5), door);
-  return drawn(z.join(''), { transform: `translate(${r2(x - h * .52)},${r2(y - h * .955)}) scale(${r2(h / 96 * 1000) / 1000})` });
-}
+const front = (d, x, y, h, o = {}) => icon(HOUSES4[d], x, y, h, o);
 const plate = (d, x, y, a = 24) => front(d, x, y + a * .6, a * 1.25);
 const mark = (i, x, y, r = 12) => { const q = TEAM[i]; E('circle', { cx: x, cy: y, r, fill: q.c }); T(x, y + r * .5, q.letter, { s: Math.max(15.5, r * 1.36), a: 'middle', b: true, c: q.on }); };
 
