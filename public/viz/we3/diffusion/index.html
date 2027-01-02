@@ -1869,7 +1869,7 @@ part('back', [
   } },
   { title: 'Four ways back', clicks: 4, draw(c) {
     const B = N.back, P = B.plain, one = canvas(B.start[0]), a = 120, n = P.without.length, ends = B.walks.map(w => w.x[STOPS.length - 1].map(v => v > 0 ? 1 : -1));
-    say(['What we know by now: one jump gives the old picture, or a grey blur.', 'Small steps again, but without the fresh noise @z. What comes out?', n > 1 ? `Only ${n} different pictures, whatever white noise we begin with.` : `Always the same picture, whatever white noise we begin with${P.nearest ? `: the ${TOY.one} closest to the average` : ''}.`, 'Only one of the four ways leads to many different pictures: small steps with fresh noise.'][c - 1]);
+    say(['What we know by now: one jump gives the old picture, or a grey blur.', 'Small steps again, but without the fresh noise @z. What comes out?', n > 1 ? `Only ${n} different pictures, from ${P.walks} different white noises.` : `Always the same picture, from ${P.walks} different white noises${P.nearest ? `: the ${TOY.one} closest to the average` : ''}.`, 'Only one of the four ways leads to many different pictures: small steps with fresh noise.'][c - 1]);
     [['one jump, with the noise that went in', X3, [HERO], 'the old picture'], ['one jump from white noise', one, [B.jump[0]], 'always the same grey blur'],
       ['1,000 small steps without fresh noise', one, [unfold(P.without[0])], n > 1 ? `only ${n} different pictures` : 'always the same picture', n > 1 ? `from ${P.walks} different white noises` : `${P.walks} different white noises, ${P.walks} times this picture`],
       ['1,000 small steps with fresh noise', one, ends, 'many different pictures', `the same ${P.walks} white noises, ${P.with} different pictures`]].forEach(([how, from, to, what, count], k) => {
@@ -2766,7 +2766,7 @@ part('create', [
     if (all) WRONG.filter(i => stray(MADE_1000[i]).length).slice(0, 11).forEach((i, k) => pic(44 + k * 110, 612, 86, MADE_1000[i], { lit: stray(MADE_1000[i]) }));
   } },
   { title: 'New, or copied?', clicks: 4, draw(c) {
-    say([`Is every ${TOY.one} new? We look all 1,000 up among our ${PICS.length}.`, `${COPIES.length} of 1,000 are among ours.`, `Pure chance would give ${CHANCE}: our ${PICS.length} are 1 in ${Math.round(EVERY / PICS.length)} of all ${num(EVERY)} ${TOY.many}. So the UNet does not copy.`,
+    say([`Is every ${TOY.one} new? We look all 1,000 up among our ${PICS.length}.`, `${COPIES.length} of 1,000 are among ours.`, `${num(1000)} ${TOY.many} drawn by chance would give ${CHANCE}: our ${PICS.length} are 1 in ${Math.round(EVERY / PICS.length)} of all ${num(EVERY)}. So the UNet does not copy.`,
       `It has learned the rule, not our pictures. ${NEW_LIPS.length} of its ${TOY.many} even have a mouth that none of ours has.`][c - 1]);
     T(40, 146, 'made by the UNet: 1,000', { s: 22, b: true }); wall(40, 160, COLS, 12, MADE_1000, { gap: 3, pale: c > 1 ? i => !COPY(i) : null, mark: c > 1 ? i => COPY(i) ? HOT : null : null });
     T(840, 146, `ours: ${PICS.length}`, { s: 22, b: true }); wall(840, 160, 26, 12, PICS, { gap: 3, pale: c > 1 ? i => !TWINS.has(i) : null, mark: c > 1 ? i => TWINS.has(i) ? HOT : null : null });
