@@ -858,12 +858,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -893,6 +907,16 @@ function dots(x, y, w, dark) {
   return i => [x + (i % m + .5) * d, y + (Math.floor(i / m) + .5) * d];
 }
 
+let MINE = range(CELLS).map(() => -1), KEPT = [], PEN = null, DREW = false, AREA = null; const same = (p, q) => p.every((v, i) => v === q[i]);
+const SPOT = ev => { if (!AREA || SCREENS[NOW] !== AREA.s) return -1; const r = $('stage').getBoundingClientRect(), k = r.width / 1280, c = Math.floor(((ev.clientX - r.left) / k - AREA.x) / AREA.a), l = Math.floor(((ev.clientY - r.top) / k - AREA.y) / AREA.a); return c >= 0 && c < SIDE && l >= 0 && l < SIDE ? l * SIDE + c : -1; };
+const paint = ev => { const i = SPOT(ev); if (PEN != null && i >= 0 && MINE[i] !== PEN) { MINE = MINE.map((v, j) => j === i ? PEN : v); requestAnimationFrame(() => { if (SCREENS[NOW] === AREA.s) redraw(); }); } };
+addEventListener('pointermove', paint); ['pointerup', 'pointercancel', 'blur'].forEach(w => addEventListener(w, () => { PEN = null; setTimeout(() => { DREW = false; }); }));
+addEventListener('click', ev => { if (DREW || SPOT(ev) >= 0) ev.stopPropagation(); }, true);      // a click on the slide goes on to the next one, but not on the canvas, and not where a stroke ends beside it
+function canvasToDraw(q, s) {
+  AREA = { s, x: q.x, y: q.y, a: q.a }; const e = E('rect', { x: q.x, y: q.y, width: q.w, height: q.w, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer';
+  e.addEventListener('touchstart', ev => ev.preventDefault(), { passive: false }); e.addEventListener('pointerdown', ev => { const i = SPOT(ev); if (i < 0 || ev.button) return; ev.preventDefault(); $('stage').setPointerCapture(ev.pointerId); PEN = -MINE[i]; DREW = true; paint(ev); });
+}
+const key = (x, y, str, fn) => { const w = width(str, 24, { b: true }) + 44; box(x, y, w, 50, { r: 10, w: 3 }); T(x + w / 2, y + 33, str, { s: 24, b: true, a: 'middle' }); tap(x, y, w, 50, fn); return x + w; };
 
 part('task', [
   { title: 'A face for a poster', clicks: 3, play: { 2: [21, 110] }, draw(c, s, f) {
@@ -915,8 +939,18 @@ part('task', [
       pic(x, y, w, unfold(v), { lit: told && !yes ? [bad] : [] }); T(x + w / 2, y - 14, 'ABCDEF'[k], { s: 24, b: true, a: 'middle' }); if (told) T(x + w / 2, y + w + 32, yes ? `a ${TOY.one}` : why, { s: 20, w: 136, a: 'middle', b: yes, c: yes ? INK : NO });
     });
   } },
+  { title: `Draw a ${TOY.one} of your own`, clicks: 1, draw(c, s) {
+    say(`Now you: click on a pixel, and paper turns to ink. The checker says whether it is a valid ${TOY.one}, and why.`);
+    const list = examine(MINE), good = list.every(d => d.ok), R = 620, blank = MINE.every(v => v < 0), old = KEPT.some(q => same(q, MINE)), P = pic(60, 132, 490, MINE, { lit: list.flatMap(d => d.wrong) });
+    list.forEach(d => d.dashed.forEach(([col, row, w, h]) => box(P.x + col * P.a + 5, P.y + row * P.a + 5, w * P.a - 10, h * P.a - 10, { f: 'none', c: HOT, w: 3.5, r: 4, d: '10 8' }))); canvasToDraw(P, s);
+    const clear = () => { MINE = MINE.map(() => -1); redraw(); }, x = blank ? 60 : key(60, 646, 'Blank canvas', clear) + 20; if (good && !old) key(x, 646, `Keep this ${TOY.one}`, () => { KEPT.push(MINE); clear(); });
+    box(R, 130, 620, 84, { f: good ? LIT : WHITE, w: 4, r: 8 }); if (good) tick(R + 40, 173); else cross(R + 40, 172, 13); T(R + 76, 185, good ? `A valid ${TOY.one}` : `Not a valid ${TOY.one}`, { s: 36, b: true });
+    list.forEach((d, k) => at(R + 20, 270 + k * 82, 1.14, () => demand(0, 0, d.ok, d.word, d.why, 490)));
+    T(R + 20, 506, 'Pixels that touch, also at a corner, belong together.', { s: 18, c: GREY });
+    if (KEPT.length) { const a = 72; T(R, 566, `made so far: ${KEPT.length}`, { s: 22, b: true }); KEPT.slice(-7).forEach((q, k) => pic(R + 3 + k * 90, 584, a, q)); }
+  } },
   { title: `How many ${TOY.many} are there?`, clicks: 3, draw(c) {
-    say([`Our ${OURS} ${TOY.many} come out of a small kit: hair and a mouth. How many different ${TOY.many} can it make?`, `Every hairdo can have every mouth. Every dot is a ${TOY.one}.`, `The black dots are our ${OURS}. All the others are ${TOY.many}, too, and they belong to nobody.`][c - 1]);
+    say([`Ours come out of a small kit: straight hair, and one of five mouths. How many ${TOY.many} can it make?`, `Every hairdo can have every mouth. Every dot is a ${TOY.one}.`, `The black dots are our ${OURS}. All the others are ${TOY.many}, too, and they belong to nobody.`][c - 1]);
     const a = 44, X = 56, Y = 190, W = SIDE * a, M = Y + (SIDE - 2) * a, L = 592, R = 645, Z = L + 324;
     range(CELLS - 2 * SIDE).forEach(i => { const j = i % SIDE, r = Math.floor(i / SIDE), can = r < LENGTHS[j] - 1; box(X + j * a, Y + r * a, a, a, { f: EYES.includes(i) || can && HERO[i] > 0 ? INK : can ? '#cfd5db' : WHITE, c: PALE, w: 1, r: 0 }); });
     box(X, Y, W, W, { f: 'none', w: 6, r: 1 }); line(X + 3, M, X + W - 3, M, { d: '7 7', c: GREY }); T(X + W / 2, M + a + 8, 'the mouth', { s: 22, a: 'middle', c: GREY });
@@ -927,6 +961,7 @@ part('task', [
     if (c < 2) { T(Z, 400, '?', { s: 190, b: true, a: 'middle', c: HOT }); return; }
     const dot = dots(L, Y - 12, 648, c > 2), big = (x, str) => T(x, R, str, { s: 32, b: true, a: 'middle' });
     big(X + W / 2, `${num(HAIRDOS)} hairdos`); big(383, TIMES); big(496, `${MOUTHS.length} mouths`); big(602, '='); big(Z, `${num(FACES)} ${TOY.many}`);
+    if (c > 2) note(X - 2, 664, 1040, `Your own ${TOY.many} can have other mouths, and curls. With all of these there are ${String(TASK.follow).replace(/\B(?=(\d{3})+$)/g, ',')} valid ${TOY.many}.`, { s: 21 });
     TASK.others.slice(0, c > 2 ? 6 : 1).forEach(([i, v], k) => { const w = 70, x = L + (k + .5) * 648 / 6, [p, q] = dot(i); line(p, q + 6, x, 524, { c: HOT }); E('circle', { cx: p, cy: q, r: 6, fill: WHITE, stroke: HOT, 'stroke-width': 3 }); pic(x - w / 2, 528, w, unfold(v)); });
   } },
   { title: 'The machine that we want', clicks: 3, play: { 2: [18, 110] }, draw(c, s, f) {
@@ -1151,12 +1186,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -1592,12 +1641,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -1837,12 +1900,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -2263,12 +2340,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -2533,12 +2624,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -2953,12 +3058,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -3000,7 +3119,7 @@ part('create', [
     if (c < 2) { pic(X + k * 370, Y + k * 25, k * 170, null, { d: '6 6' }); return; }
     if (over) {
       const v = W.q[0], face = isFace(v), old = known(v); if (!TRAY.some(q => q.start === start)) { TRAY.push({ start, v, bad: face ? old ? 'ours' : '' : `no ${TOY.one}` }); }
-      demand(930, 250, face, face ? `It is a ${TOY.one}.` : `It is not a ${TOY.one}.`, '', 320); demand(930, 330, !old, old ? `It is one of our ${PICS.length}.` : `It is not one of our ${PICS.length}.`, '', 320);
+      demand(930, 240, face, face ? `It is a ${TOY.one}.` : `It is not a ${TOY.one}.`, examine(v).filter(d => !d.ok).map(d => d.why).slice(0, 1).join(''), 300); demand(930, 346, !old, old ? `It is one of our ${PICS.length}.` : `It is not one of our ${PICS.length}.`, '', 320);
     }
     tap(X + k * 185, Y + k * 50, k * 120, k * 80, over ? again : () => {});
     const list = TRAY.slice(-12), a = 84; if (TRAY.length) T(44, 540, `made so far: ${TRAY.length}`, { s: 22, b: true }); list.forEach((q, i) => { const x = 44 + i * 100; pic(x, 560, a, q.v); if (q.bad) { cross(x + a / 2, 560 + a / 2, 30); T(x + a / 2, 560 + a + 26, q.bad, { s: 20, a: 'middle', c: NO }); } });
@@ -3237,12 +3356,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -3521,12 +3654,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -3797,12 +3944,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
@@ -4054,12 +4215,26 @@ function walker(seed = 1, start, from = 1000) {
 }
 const create = (seed, start, from) => walker(seed, start, from).go().q;
 const COLD = globalThis.COLD = globalThis.COLD || [], warm = (...q) => { const go = () => { if (!COLD.length) return; if (!walker(...COLD[0]).go(25).t) COLD.shift(); setTimeout(go, 40); }; if (COLD.push(q) === 1) setTimeout(go, 1500); };
-function isFace(v) {
-  const n = SIDE, seen = new Set(), things = [];
-  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } things.push(own); });
-  const rest = things.filter(q => Math.min(...q) >= n), eyes = [3 * n + 2, 3 * n + 4];
-  return rest.length === 3 && rest.filter(q => Math.min(...q) >= (n - 2) * n).length === 1 && eyes.every(e => rest.some(q => q.length === 1 && q[0] === e));
+function things(v) {
+  const n = SIDE, seen = new Set(), out = [];
+  v.forEach((q, i) => { if (q <= 0 || seen.has(i)) return; const heap = [i], own = [i]; seen.add(i); while (heap.length) { const k = heap.pop(), r = Math.floor(k / n), c = k % n; for (let a = Math.max(0, r - 1); a <= Math.min(n - 1, r + 1); a++) for (let b = Math.max(0, c - 1); b <= Math.min(n - 1, c + 1); b++) { const j = a * n + b; if (v[j] > 0 && !seen.has(j)) { seen.add(j); heap.push(j); own.push(j); } } } out.push(own); });
+  return out;
 }
+function examine(v) {
+  const n = SIDE, low = (n - 2) * n, eyes = [3 * n + 2, 3 * n + 4], all = things(v), top = q => Math.min(...q) < n, hair = all.filter(top).flat(), rest = all.filter(q => !top(q)), eyed = q => eyes.some(e => q.includes(e));
+  const near = e => range(CELLS).filter(j => j !== e && v[j] > 0 && Math.abs(Math.floor(j / n) - Math.floor(e / n)) < 2 && Math.abs(j % n - e % n) < 2);
+  const eye = eyes.map(e => { const q = all.find(p => p.includes(e)); return !q ? 0 : q.length === 1 ? 3 : top(q) ? 1 : 2; }), says = [['is missing', 'are missing'], ['touches the hair', 'touch the hair'], ['touches another pixel', 'touch other pixels']];      // 0 missing, 1 on the hair, 2 on something else, 3 as it has to be
+  const mouths = rest.filter(q => Math.min(...q) >= low).map(q => q.map(i => i % n)).sort((a, b) => Math.min(...a) - Math.min(...b)), high = rest.filter(q => Math.min(...q) < low && Math.max(...q) >= low).flat().filter(i => i < low && !eyes.includes(i));
+  const gaps = mouths.slice(1).map((q, k) => { const from = Math.max(...mouths[k]) + 1; return [from, n - 2, Math.min(...q) - from, 2]; }), hangs = hair.filter(i => i >= low && i % n > 0 && i % n < n - 1), loose = rest.filter(q => Math.max(...q) < low && !eyed(q)).flat();
+  return [
+    { word: 'two eyes', ok: eye.every(k => k === 3), why: eye[0] === eye[1] ? `Both eyes ${eye[0] === 3 ? 'are there, and nothing touches them' : says[eye[0]][1]}.` : ['left', 'right'].filter((w, k) => eye[k] < 3).map(w => `The ${w} eye ${says[eye[w === 'left' ? 0 : 1]][0]}.`).join(' '),
+      wrong: eyes.filter((e, k) => eye[k] === 1 || eye[k] === 2).flatMap(near), dashed: eyes.filter((e, k) => !eye[k]).map(e => [e % n, 3, 1, 1]) },
+    { word: 'one mouth', ok: mouths.length === 1 && !high.length, why: high.length ? 'The mouth reaches too high. Its place: the two lowest rows.' : mouths.length > 1 ? `The mouth has ${gaps.length > 1 ? gaps.length + ' gaps' : 'a gap'}.` : mouths.length ? 'The mouth is one piece, in the two lowest rows.' : hangs.length ? 'The mouth touches the hair.' : 'The mouth is missing. Its place: the two lowest rows.',
+      wrong: high.length ? high : mouths.length ? [] : hangs, dashed: high.length ? [] : mouths.length ? gaps : hangs.length ? [] : [[0, n - 2, n, 2]] },
+    { word: 'hair from the top, and nothing floats', ok: !loose.length, why: loose.length ? loose.length > 1 ? `${loose.length} pixels float.` : 'One pixel floats.' : hair.length ? 'All the hair hangs from the top edge.' : 'There is no hair. That is allowed.', wrong: loose, dashed: [] },
+  ];
+}
+function isFace(v) { return examine(v).every(d => d.ok); }
 const known = v => PICS.some(p => p.every((q, i) => q * v[i] > 0));
 const tap = (x, y, w, h, fn) => { const e = E('rect', { x, y, width: w, height: h, fill: 'none', 'pointer-events': 'all' }); e.style.cursor = 'pointer'; e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
 
