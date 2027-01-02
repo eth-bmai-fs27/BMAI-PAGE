@@ -1412,7 +1412,7 @@ part('use', [
     if (c > 1) list(655, 'You buy, or run an assistant', 'lea', ['Ask the assistant why it names this shop, and what it has checked.', 'Stars count only from real purchases.', 'Write into the instructions what the model may not take as a reason.']);
   } },
   { title: 'Summary', clicks: 3, draw(c) {
-    say(['A reason moves the answer. Praise, orders and warnings do not.', 'When all write the same, the customers are shared out as before.', 'Whoever writes the instructions of the assistant decides which reasons count.'][c - 1]);
+    say(['A reason brings customers. Praise, orders and warnings drive them away.', 'When all write the same, the customers are shared out as before.', 'Whoever writes the instructions of the assistant decides which reasons count.'][c - 1]);
     [0, 1, 2].slice(0, c).forEach(k => box(40 + 405 * k, 126, 385, 530, { c: GREY, r: 8 }));
     const u = 9, base = 560; line(62, base, 404, base); CARDS.forEach(([key, name], k) => { const m = 96 + 68 * k, v = COUNT[key].A; if (v) box(m - 24, base - v * u, 48, v * u, { f: ANNA.f, c: ANNA.c, w: 2.5, r: 0 }); T(m, base - v * u - 10, String(v), { s: 24, a: 'middle', b: true, c: ANNA.t }); T(m, base + 28, key, { s: 17.5, a: 'middle' }); });
     if (c > 1) [['nobody writes', 'plain', 210], ['Anna writes', 'facts', 360], ['all three write', 'facts of three', 510]].forEach(([str, key, y]) => { T(465, y - 46, str, { s: 23, b: true }); let x = 465; [...LETTERS].forEach((l, k) => { const n = COUNT[key][l], w = n * 11.2; if (!n) return; box(x, y - 32, w, 56, { f: SHOPS[k].f, c: SHOPS[k].c, w: 2.5, r: 0, d: SHOPS[k].d }); T(x + w / 2, y + 5, String(n), { s: 26, a: 'middle', b: true, c: SHOPS[k].t }); x += w; }); });
