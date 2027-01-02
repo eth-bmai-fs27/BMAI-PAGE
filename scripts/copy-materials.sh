@@ -62,6 +62,7 @@ w3-cx-private        ships/ships_solutions.ipynb                            w3-c
 w3-cx-private        ships/ships_tools.py                                   w3-cx-public  ships/ships_tools.py
 w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 w3-lecture-material  diffusion/index.html                                   BMAI-PAGE     public/viz/we3/diffusion/index.html
+w3-lecture-material  diffusion/origins/index.html                           BMAI-PAGE     public/viz/we3/diffusion/origins/index.html
 w3-lecture-material  ships/index.html                                       BMAI-PAGE     public/viz/we3/ships/index.html
 w3-lecture-material  unet/index.html                                        BMAI-PAGE     public/viz/we3/unet/index.html
 w4-cx-private        apple-orange-autoencoder/apple_orange_autoencoder.ipynb w4-cx-public  apple-orange-autoencoder/apple_orange_autoencoder.ipynb
