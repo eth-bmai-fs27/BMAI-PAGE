@@ -2534,7 +2534,7 @@ part('use', [
     if (c === 5) return twoSlips(f);
     const bets = tried('model').map(v => Math.round(v)), X = 424, up = k => c > k ? M.days : c === k ? (f - 1) / 2 : 0;
     say(['A partner that never talks may be a program. Here a language model writes Anna\u2019s prices, from this instruction.', 'Twelve days against Echo.', 'Twelve days against Always 9.', 'Echo again, the same model, and one other sentence in the instruction.'][c - 1]);
-    robot(96, 250, 122); T(166, 190, 'a language model', { s: 24, b: true }); T(166, 222, 'at Anna\u2019s stand', { s: 22, c: ANNA.t }); paper(40, 268, 340, 300); T(60, 302, 'Its instruction (prompt), shortened', { s: 20, c: GREY }); T(60, 336, 'The four profits of the table.', { s: 21 }); T(60, 372, AGAIN, { s: 21, w: 300 });
+    robot(96, 250, 122); T(166, 190, 'a language model', { s: 24, b: true }); T(166, 222, 'at Anna\u2019s stand', { s: 22, c: ANNA.t }); paper(40, 268, 340, 300); T(60, 302, 'Instruction (prompt), shortened', { s: 20, c: GREY }); T(60, 336, 'The four profits of the table.', { s: 21 }); T(60, 372, AGAIN, { s: 21, w: 300 });
     T(60, 482, EARN, { s: 21, w: 300, b: c < 4, c: c > 3 ? PALE : INK }); if (c > 3) { box(40, 586, 340, 74, { f: LIT, r: 6 }); T(60, 618, BEAT, { s: 21, w: 300, b: true }); }
     if (c < 2) { NAMES.forEach((n, i) => { card(470, 136 + 76 * i, n, { w: 210 }); if (bets.includes(i + 1)) { dot(712, 165 + 76 * i, { r: 8, f: INK }); T(730, 173 + 76 * i, 'a bet', { s: 22 }); } }); field({ id: 'model', x: 470, y: 560, w: 84, value: '?', min: 1, max: 5, hint: 'Type the number of a card, 1 to 5.', now: true }); T(572, 596, 'Which card will it play like? Type its number.', { s: 23 }); return; }
     if (!M) return;
