@@ -642,7 +642,7 @@ function page(k, o = {}) {
   if (o.text) { T(x + 14, y + 122, o.text, { s: 20, w: w - 28 }); return; }
   T(x + 14, y + 90, '24 pieces, 24 francs', { s: 19 });
   const low = o.stars ? 40 : 0, fill = o.calm ? '#f6f7f8' : LIT, strip = (a, b) => box(x + 7, y + a, w - 14, b, { f: fill, c: 'none', w: 0, r: 3 });
-  if (o.add) { const s = fitted(o.add, w - 32, h - 114 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
+  if (o.add) { const s = fitted(o.add, w - 32, h - 122 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
   if (o.goods) goods(x + 10, y + 102, (w - 20) / 3); if (o.stars) { strip(o.goods ? 172 : 112, 42); stars(x + 16, y + (o.goods ? 193 : 133), 24, o.stars); }
 }
 function goods(x, y, d, o = {}) {
@@ -869,7 +869,7 @@ function page(k, o = {}) {
   if (o.text) { T(x + 14, y + 122, o.text, { s: 20, w: w - 28 }); return; }
   T(x + 14, y + 90, '24 pieces, 24 francs', { s: 19 });
   const low = o.stars ? 40 : 0, fill = o.calm ? '#f6f7f8' : LIT, strip = (a, b) => box(x + 7, y + a, w - 14, b, { f: fill, c: 'none', w: 0, r: 3 });
-  if (o.add) { const s = fitted(o.add, w - 32, h - 114 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
+  if (o.add) { const s = fitted(o.add, w - 32, h - 122 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
   if (o.goods) goods(x + 10, y + 102, (w - 20) / 3); if (o.stars) { strip(o.goods ? 172 : 112, 42); stars(x + 16, y + (o.goods ? 193 : 133), 24, o.stars); }
 }
 function goods(x, y, d, o = {}) {
@@ -1101,7 +1101,7 @@ function page(k, o = {}) {
   if (o.text) { T(x + 14, y + 122, o.text, { s: 20, w: w - 28 }); return; }
   T(x + 14, y + 90, '24 pieces, 24 francs', { s: 19 });
   const low = o.stars ? 40 : 0, fill = o.calm ? '#f6f7f8' : LIT, strip = (a, b) => box(x + 7, y + a, w - 14, b, { f: fill, c: 'none', w: 0, r: 3 });
-  if (o.add) { const s = fitted(o.add, w - 32, h - 114 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
+  if (o.add) { const s = fitted(o.add, w - 32, h - 122 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
   if (o.goods) goods(x + 10, y + 102, (w - 20) / 3); if (o.stars) { strip(o.goods ? 172 : 112, 42); stars(x + 16, y + (o.goods ? 193 : 133), 24, o.stars); }
 }
 function goods(x, y, d, o = {}) {
@@ -1336,7 +1336,7 @@ function page(k, o = {}) {
   if (o.text) { T(x + 14, y + 122, o.text, { s: 20, w: w - 28 }); return; }
   T(x + 14, y + 90, '24 pieces, 24 francs', { s: 19 });
   const low = o.stars ? 40 : 0, fill = o.calm ? '#f6f7f8' : LIT, strip = (a, b) => box(x + 7, y + a, w - 14, b, { f: fill, c: 'none', w: 0, r: 3 });
-  if (o.add) { const s = fitted(o.add, w - 32, h - 114 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
+  if (o.add) { const s = fitted(o.add, w - 32, h - 122 - low); strip(103, h - 110); T(x + 16, y + 109 + s, o.add, { s, w: w - 32 }); if (o.stars) stars(x + 16, y + h - 30, 24, o.stars); return; }
   if (o.goods) goods(x + 10, y + 102, (w - 20) / 3); if (o.stars) { strip(o.goods ? 172 : 112, 42); stars(x + 16, y + (o.goods ? 193 : 133), 24, o.stars); }
 }
 function goods(x, y, d, o = {}) {
