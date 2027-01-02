@@ -2817,15 +2817,15 @@ part('who', [
       front(1, 930, 694, 112); T(996, 630, 'With her honest list,', { s: 23 }); T(996, 663, 'she gets the workshop.', { s: 23 }); return;
     }
     if (c < 3) {
-      const chain = W.log.slice(3, 7), X = k => 150 + 326 * k; say(f < 33 ? 'Ada keeps the museum and lets the workshop go. Who asks whom now?' : 'And the shop asks Ada: one lie at the bottom of her list, and she gets her first wish.');
+      const chain = W.log.slice(3, 7), X = k => 188 + 301 * k; say(f < 33 ? 'Ada keeps the museum and lets the workshop go. Who asks whom now?' : 'And the shop asks Ada: one lie at the bottom of her list, and she gets her first wish.');
       chain.forEach((q, k) => {
-        const g = f - 11 * k; if (g < 0) return; T(X(k), 152, `the ${DEPTS[q.who]} asks`, { s: 28, a: 'middle', b: true }); front(q.who, X(k), 322, 150); if (g < 3) return;
-        arrow([[X(k), 332], [X(k), 378]], { w: 5 }); trainee(q.where, X(k), 616, 224); if (g > 5) { T(X(k), 652, `${TEAM[q.where].name} keeps the ${DEPTS[q.who]}`, { s: 24, a: 'middle', b: true }); T(X(k), 686, `and lets the ${DEPTS[q.gone]} go`, { s: 24, a: 'middle' }); }
-        if (g > 7 && k < 3) arrow([[X(k) + 68, 452], [X(k) + 244, 262]], { c: HOT, w: 7, h: 22 });
+        const g = f - 11 * k; if (g < 0) return; T(X(k), 152, `${DEPTS[q.who]} asks`, { s: 28, a: 'middle', b: true }); front(q.who, X(k), 322, 150); if (g < 3) return;
+        arrow([[X(k), 332], [X(k), 378]], { w: 5 }); trainee(q.where, X(k), 616, 224); if (g > 5) T(X(k), 664, `${TEAM[q.where].name} lets the ${DEPTS[q.gone]} go`, { s: 22, a: 'middle', b: true });
+        if (g > 7 && k < 3) arrow([[X(k) + 64, 452], [X(k) + 222, 262]], { c: HOT, w: 7, h: 22 });
       }); return;
     }
     say('We tried every false list, one at a time. Who asks gains nothing by a lie, and can simply write the truth.');
-    [[BY[0], N.lies.gains.ask, 40], [BY[1], N.lies.gains.turn, 680]].forEach(([h, gains, x], k) => { const n = gains.filter(g => g > 0).length; T(x + 4, 160, h, { s: 34, b: true }); T(x, 336, String(n), { s: 190, b: true, c: n ? HOT : INK }); T(x + 150, 290, `of ${gains.length} false lists`, { s: 30 }); T(x + 150, 328, 'bring a better place', { s: 30 }); T(x + 150, 366, `${gains.length / 4} for each of the four`, { s: 24, c: GREY }); count92(x + 4, 384, gains); T(x + 4, 548, n ? 'all four of them to Ada' : 'so the truth is the best list', { s: 27 }); });
+    [[BY[0], N.lies.gains.ask, 40], [BY[1], N.lies.gains.turn, 680]].forEach(([h, gains, x], k) => { const n = gains.filter(g => g > 0).length; T(x + 4, 160, h, { s: 34, b: true }); T(x, 336, String(n), { s: 190, b: true, c: n ? HOT : INK }); T(x + 150, 290, `of ${gains.length} false lists`, { s: 30 }); T(x + 150, 328, 'bring a better place', { s: 30 }); if (!k) T(x + 150, 366, `${gains.length / 4} for each of the four`, { s: 24, c: GREY }); count92(x + 4, 384, gains); T(x + 4, 548, n ? 'all four of them to Ada' : 'so the truth is the best list', { s: 27 }); });
     trainee(1, 1190, 700, 160); talk(776, 574, 350, 'Does anybody use this?', { to: [1158, 596], who: { c: TEAM[1].t }, s: 28 }); line(640, 130, 640, 560, { c: PALE, w: 2 }); const foot = (y, str, ...links) => { T(40, y, str, { s: 17, c: GREY }); let a = 46 + width(str, 17); links.forEach(([w, url]) => { link(a, y, w, url, { s: 17 }); a += 18 + width(w, 17); }); }, roth = ['Roth, Mathematics of Operations Research 1982', 'https://doi.org/10.1287/moor.7.4.617'];
     foot(660, 'Who asks, shown for any lists:', ['Dubins and Freedman, American Mathematical Monthly 1981', 'https://doi.org/10.1080/00029890.1981.11995301'], roth); foot(688, 'No rule whose plans always hold makes honesty the best for both sides:', roth);
   } },
