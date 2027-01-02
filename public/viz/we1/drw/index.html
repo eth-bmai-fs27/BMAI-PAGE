@@ -586,6 +586,15 @@ const drawn = (z, a = {}) => group(Object.assign({ class: 'icon' }, a), g => { g
 const gleam = (d, f, o = {}) => { path(d, { f, w: 0 }); return path(d, Object.assign({ join: 'round' }, o, { f: `url(#a${o.sh || 'Sh'})` })); };
 const person = (x, y, h, o = {}) => drawn(ART.figure(r2(x), r2(y), r2(h), o.who == null ? 'marco' : o.who, o), { class: 'person' });
 const portrait = (x, y, h, who, o = {}) => drawn(ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), who, Object.assign({ mood: 'happy' }, o)), { class: 'person', opacity: o.op });
+const sheen = (x, y, w, h, sh = 'Sh', op) => drawn(ART.P(`M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z`, `url(#a${sh})`, { s: 0, op }));
+const CODE_ = '#D2E3F9', BAR_ = 10.6, codeRow = (y, h, n, i, u = 1) => r2(y + (BAR_ + 2.5) * u + (i + .5) * (h - (BAR_ + 5) * u) / n);
+const codeLine = (x, y, words, u = 1) => words.map(([c, l]) => { const z = ART.L(`M${r2(x)},${r2(y)}h${r2(l * u)}`, c, 3.5 * u); x += (l + 7.4) * u; return z; }).join('');
+const codeWindow = (x, y, w, h, lines, o = {}) => {
+  const { P, E: O, B } = ART, u = o.u || 1, pen = u > 1 ? 2 : 1, bar = BAR_ * u, r = u > 1 ? 14 : 5, e = .64 * r, n = lines.length, step = (h - (BAR_ + 5) * u) / n, [X, Y] = [x + w, y + bar];
+  return P(B(x, y, w, h, r), '#14316F', { sh: 'Sh', w: 1.8 * pen }) + P(`M${x},${Y}V${y + r}C${x},${y + r - e} ${x + r - e},${y} ${x + r},${y}H${X - r}C${X - r + e},${y} ${X},${y + r - e} ${X},${y + r}V${Y}Z`, '#C3D3EE', { sh: 'Dn', w: 1.3 * pen }) +
+    [ROSE, '#F4BC3F', MINT].map((c, i) => O(x + (7.4 + 6.6 * i) * u, y + bar / 2, 2.1 * u, 2.1 * u, c, { sh: 'Ro', w: .6 * pen })).join('') + (o.on == null ? '' : P(`M${x + 1},${r2(codeRow(y, h, n, o.on, u) - step / 2)}h${w - 2}v${r2(step)}h${2 - w}Z`, '#4E7BD0', { s: 0, op: .75 })) +
+    lines.map(([tab, ...words], i) => codeLine(x + (9 + tab) * u, codeRow(y, h, n, i, u), words, u)).join('');
+};
 
 const VARIABLES = { theta: 'theta', y: 'data', y_hat: 'yhat', L: 'loss', here: 'loss', ahead: 'loss' };
 function painted(text, on) {
@@ -747,8 +756,8 @@ function beat(now) {
 const part = (id, slides) => { const p = PAGE.parts.find(q => q.id === id); if (!p) throw new Error('no part ' + id); p.slides = (p.slides || []).concat(slides); };
 const later = { later: true };                                                            // in the place of a slide that is not drawn yet: it keeps its number
 const SCREENS = [], COVERS = {}, BUILDINGS = {};
-const cover = (id, fn) => { COVERS[id] = fn; };                                          // the drawing on the title page of a part: fn(small): small, on its little sheet
-const penOf = mode => mode === 'on' ? WHITE : INK, both = (id, large, little) => cover(id, mode => mode ? little(penOf(mode), mode) : large());
+const cover = (id, fn) => { COVERS[id] = fn; };                                          // the drawing on the title page of a part: fn(true): its icon
+const both = (id, large, icon) => cover(id, small => small ? icon() : large());
 const building = (id, name, upto, steps) => { BUILDINGS[id] = { name, upto, steps }; };
 function collect() {
   let no = 0;
@@ -774,10 +783,10 @@ function separator(p, i) {
     const x = 48 + k * (W + gap), n = PAGE.parts.indexOf(q), on = n === i, later = n > i;
     if (q.group && opens(n)) T(x, y - 14, q.group, { s: 22, b: q.group === p.group });
     how('up', () => group({}, () => {
-      box(x, y, W, H, { f: on ? INK : later ? 'none' : WHITE, w: on ? 4 : 2.4, d: later ? '8 6' : null });
-      if (COVERS[q.id]) group({ class: 'mini', transform: `translate(${x + 8},${y + 6})`, opacity: later ? .45 : 1 }, () => COVERS[q.id](on ? 'on' : 'small'));
+      box(x, y, W, H, { w: on ? 4 : 2.4, d: later ? '8 6' : null }); if (on) area(x, y + H - 50, W, 50, INK);
+      if (COVERS[q.id]) group({ class: 'mini', transform: `translate(${x + 8},${y + 6})`, opacity: later ? .45 : 1 }, () => COVERS[q.id](true));
       const s = Math.min(19, 19 * (W - 20) / width(q.name, 19, { b: on, w: W - 20 }));
-      line(x, y + H - 50, x + W, y + H - 50, { w: 1.6, c: on ? WHITE : INK, d: later ? '8 6' : null });
+      line(x, y + H - 50, x + W, y + H - 50, { w: 1.6, d: later ? '8 6' : null });
       const lines = layout(q.name, s, { b: on, w: W - 20 }).length; T(x + 10, y + H - (lines > 1 ? 29 : 18), q.name, { s, w: W - 20, b: on, on, lh: 1.15 });
     }));
   });
@@ -1636,13 +1645,14 @@ part('problem', [
   both('problem', () => {
     const x0 = 700, y0 = 60, q = 10.6, p = 12.4, rows = 33, x = 726, foot = 498, top = foot - rows * p; area(x0, y0, 540, 460, NIGHT);
     const m = N.minute, cells_ = f => range(LIT_).flatMap(j => range(rows).filter(i => f(j, i)).map(i => `M${r2(x + j * q + 2)},${r2(foot - (i + 1) * p + 2.6)} h${q - 4} v${p - 5} h${-(q - 4)} Z`)).join(' ') || 'M0,0';
-    how('fade', () => group({}, () => { box(x - 8, top - 8, LIT_ * q + 16, foot - top + 8, { f: '#0E2F6E', c: WHITE, w: 3 }); path(cells_(() => true), { f: dim, w: 0 }); area(x0, foot, 540, 4, WHITE); }));
+    how('fade', () => group({}, () => { box(x - 8, top - 8, LIT_ * q + 16, foot - top + 8, { f: '#0E2F6E', c: WHITE, w: 3 }); path(cells_(() => true), { f: dim, w: 0 }); sheen(x - 8, top - 8, LIT_ * q + 16, foot - top + 8, 'Sh', .35); area(x0, foot, 540, 4, WHITE); }));
     const under = own('under', () => path('M0,0', { f: glow_, w: 0 })), curve = own('curve', () => path('M0,0', { f: bright, w: 0 })), put = u => { const n = Math.round(LIT_ * u); under.setAttribute('d', cells_((j, i) => j < n && i < heightOf(j))); curve.setAttribute('d', cells_((j, i) => { if (j >= n) return false; const a = heightOf(j), b = j ? heightOf(j - 1) : a; return i === a || i > Math.min(a, b) && i < Math.max(a, b); })); }; put(1);
     if (comes()) act({ at: .35, t: 1.8, e: 'lin' }, put);
-    const h = heightOf(40), two = own('next', () => group({}, () => [1, -1].map(d => arrow([[x + LIT_ * q + 42, foot - (h + .5) * p - d * 14], [x + LIT_ * q + 42, foot - (h + .5) * p - d * 92]], { c: d > 0 ? '#7FB4FF' : '#FF8A66', w: 12, h: 36 })))), arrows = [...two.children], blink = t => arrows.forEach((e, i) => e.setAttribute('opacity', (Math.floor(t / .7) + (i >> 1)) % 2 ? 1 : .18)); blink(0); idle(blink);
-  }, (c, mode) => {
-    const x = 34, q = 6.4, p = 4.4, foot = 70, w = 22, on = mode === 'on'; box(x - 4, 5, w * q + 8, foot - 5, { f: 'none', c, w: 2.2 }); line(16, 71, 192, 71, { c, w: 2.6 });
-    const H = j => Math.round((N.walk[Math.round(j * 40 / (w - 1))] - 99.3) / 2.1 * 10) + 1; path(range(w).map(j => `M${r2(x + j * q + 1)},${r2(foot - (H(j) + 1) * p + 1)} h${q - 2} v${p - 1.4} h${-(q - 2)} Z`).join(' '), { f: on ? bright : c, w: 0 }); path(range(w).flatMap(j => range(H(j)).map(i => `M${r2(x + j * q + 1)},${r2(foot - (i + 1) * p + 1)} h${q - 2} v${p - 1.4} h${-(q - 2)} Z`)).join(' '), { f: on ? '#3F74CC' : '#9DC2F2', w: 0 });
+    const h = heightOf(40), two = own('next', () => group({}, () => [1, -1].map(d => { const a = x + LIT_ * q + 42, y = v => r2(foot - (h + .5) * p - d * v); return drawn(ART.P(`M${a - 7},${y(14)}V${y(58)}H${a - 20}L${a},${y(92)}L${a + 20},${y(58)}H${a + 7}V${y(14)}Z`, d > 0 ? '#5B9AED' : '#F0744E', { sh: 'Sh', s: WHITE, w: 2.2 })); }))), arrows = [...two.children], blink = t => arrows.forEach((e, i) => e.setAttribute('opacity', (Math.floor(t / .7) + (i >> 1)) % 2 ? 1 : .18)); blink(0); idle(blink);
+  }, () => {
+    const { P } = ART, x = 27, q = 6.2, p = 4.3, foot = 71, w = 21, top = 5, rows = Math.floor((foot - top - 3) / p), H = j => Math.round((N.walk[Math.round(j * 40 / (w - 1))] - 99.3) / 2.1 * 10) + 1, panes_ = f => range(w).flatMap(j => range(rows).filter(i => f(i, H(j))).map(i => `M${r2(x + j * q + 1)},${r2(foot - (i + 1) * p)} h${q - 2} v${p - 1.5} h${2 - q} Z`)).join(' ');
+    drawn(ART.E(x + 66, foot, 88, 4.6, 'url(#aFloor)', { s: 0 }) + P(ART.B(x - 5, top, w * q + 10, foot - top, 2.4), '#12306E', { sh: 'Sh', w: 1.8 })); path(panes_((i, h) => i > h), { f: '#2C4E93', w: 0 }); path(panes_((i, h) => i < h), { f: '#6AA6F2', w: 0 }); path(panes_((i, h) => i === h), { f: bright, w: 0 });
+    drawn([[1, '#5B9AED'], [-1, '#F0744E']].map(([d, f]) => { const y = v => r2(37 - d * v); return P(`M172,${y(5)}V${y(17)}H166L177,${y(31)}L188,${y(17)}H182V${y(5)}Z`, f, { sh: 'Sh', w: 1.6 }); }).join('')); line(14, 71.5, 196, 71.5, { w: 2 });
   });
 }
 
@@ -1900,10 +1910,10 @@ part('method', [
       const run = t => { const u = t % 3.4 / 3.4 * 4.6; runs.forEach((e, n) => { const v = u - n * .72; e.setAttribute('visibility', v > 0 && v < 1.15 ? 'visible' : 'hidden'); e.setAttribute('stroke-dasharray', '26 600'); e.setAttribute('stroke-dashoffset', r2(-(v * 200 - 26))); }); }; run(3.35); idle(run);
     });
     const w = own('end', () => group({}, () => { [54, 40, 28].forEach((q, i) => E('circle', { cx: END[0], cy: END[1], r: q, fill: ['#123E78', '#17608A', '#1C8F9C'][i] })); box(END[0] - 17, END[1] - 17, 34, 34, { f: MINT, c: WHITE, w: 4 }); })); if (comes()) act({ at: 2.1, t: .5, e: 'drop' }, u => w.setAttribute('transform', `translate(${END[0]},${END[1]}) scale(${r2(Math.max(.3, u))}) translate(${-END[0]},${-END[1]})`));
-  }, (c, mode) => {
-    const p = (cx, w, h) => [[cx - w / 2, 38 + w * .27 - h / 2], [cx + w / 2, 38 - w * .27 - h / 2], [cx + w / 2, 38 - w * .27 + h / 2], [cx - w / 2, 38 + w * .27 + h / 2]], y = mode === 'on' ? BEAM : '#7C8FB5';
-    range(5).forEach(i => line(14, 20 + i * 10, 58, 18 + i * 10, { c: mode === 'on' ? '#7FB4FF' : SKY, w: 2 })); path(range(4).map(i => `M70,${20 + i * 11} L110,${23 + i * 9}`).join(' ') + range(3).map(i => `M120,${26 + i * 11} L148,${31 + i * 7}`).join(' ') + 'M152,38 H180', { c: y, w: 2 });
-    [[66, 34, 54], [116, 20, 36], [150, 7, 22]].forEach(([x, w, h]) => path(p(x, w, h), { z: true, f: AMBER, c, w: 2.2, join: 'round' })); box(176, 31, 14, 14, { f: MINT, c, w: 2.2 });
+  }, () => {
+    const { P, L, B, E: O } = ART, F_ = [[60, 34, 56, 5, 4], [115, 21, 38, 4, 3], [152, 8, 24, 3, 1]], at_ = ([cx, w, h], u, v) => [r2(cx + (u - .5) * w), r2(38 - (u - .5) * w * .54 + (v - .5) * h)], ray = (a, b) => `M${a}L${b}`;
+    const slab = (q, [, , , rows, cols] = q) => { const c = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => at_(q, u, v)), side = [c[1], c[2], [c[2][0] + 5, c[2][1] + 2.4], [c[1][0] + 5, c[1][1] + 2.4]]; return P(`M${side.join('L')}Z`, '#B77B14', { sh: 'Dn', w: 1.5 }) + P(`M${c.join('L')}Z`, AMBER, { sh: 'Sh', w: 1.7 }) + L(range(cols - 1).map(j => ray(at_(q, (j + 1) / cols, 0), at_(q, (j + 1) / cols, 1))).concat(range(rows - 1).map(i => ray(at_(q, 0, (i + 1) / rows), at_(q, 1, (i + 1) / rows)))).join(''), '#7A4E06', .9, .8); };
+    drawn(L(range(5).map(i => ray([12, 21 + i * 9.4], at_(F_[0], 0, (i + .5) / 5))).join(''), '#5B9AED', 2) + [0, 1].map(n => L(range(F_[n + 1][3]).map(i => ray(at_(F_[n], 1, (i + .5) / F_[n + 1][3]), at_(F_[n + 1], 0, (i + .5) / F_[n + 1][3]))).join(''), '#D99A22', 2)).join('') + L('M157,38H180', '#D99A22', 2.6) + O(187, 38, 18, 18, 'url(#aMint)', { s: 0 }) + F_.map(q => slab(q)).join('') + P(B(179.5, 30.5, 15, 15, 2), MINT, { sh: 'Sh', w: 1.7 }));
   });
 }
 
@@ -2318,7 +2328,7 @@ part('code', [
 ]);
 
 {
-  const BLUE = '#1F6BE0', X0 = 700, Y0 = 60, SH = { x: 728, y: 96, w: 190, h: 388 }, LH = 24.4, yOf = n => SH.y + 32 + n * LH, bar = { k: '#8FA7D6', d: ROLES.data.f, a: AMBER, m: '#17BDA8', r: ROLES.loss.f };
+  const BLUE = '#1F6BE0', X0 = 700, Y0 = 60, SH = { x: 728, y: 96, w: 190, h: 388 }, LH = 24.4, yOf = n => SH.y + 32 + n * LH, bar = { k: CODE_, d: '#7FB1F5', a: AMBER, m: MINT, r: ROLES.loss.f };
   const CODE = [[0, 'k30', 'k54'], [0, 'k22', 'k40', 'k20'], [1, 'd34', 'k14', 'k48'], [1, 'k22', 'k44', 'k16'], [2, 'd34', 'k40', 'k12'], [2, 'd34', 'k40'], [2, 'm34', 'a30', 'd20'], [2, 'm30', 'k46'], [2, 'r24', 'k50', 'm16'], [2, 'k70'], [2, 'r24', 'k46'], [2, 'k58', 'a20']];
   const F_ = { X: [966, 452, 74, 96, 8, 6], W1: [1052, 330, 58, 128, 12, 6], W2: [1124, 330, 36, 74, 7, 4], W3: [1174, 330, 14, 44, 4, 1], H1: [1052, 452, 58, 96, 8, 6], H2: [1124, 452, 36, 96, 8, 4], yhat: [1174, 452, 14, 96, 8, 1], L: [1200, 452, 26, 26] };
   const ON = [[4, 'X', 940], [6, 'W1', 940], [8, 'L', 952], [11, 'W1', 940]];
@@ -2327,17 +2337,17 @@ part('code', [
     area(X0, Y0, 540, 460, BLUE); line(950, 454.5, 1240, 454.5, { w: 5, c: INK });
     const ends = { X: [966, 404], W1: [1052, 266], L: [1213, 426] }, wire = ([n, k, x]) => k === 'L' ? [[SH.x + SH.w, yOf(n)], [x, yOf(n)], [x, 344], [1213, 344], [1213, 424]] : [[SH.x + SH.w, yOf(n)], [x, yOf(n)], [x, ends[k][1]], ends[k]];
     const wires = [[4, 'X', 936], [6, 'W1', 948], [8, 'L', 960]].map(wire); how('fade', () => path(wires.map(points).join(' '), { c: '#9CC4FF', w: 3, join: 'round' }));
-    ['X', 'W1', 'W2', 'W3', 'H1', 'H2', 'yhat', 'L'].forEach((k, i) => { const [x, foot, w, h] = F_[k]; unveil('cover ' + k, [x - 3, foot - h - 3, w + 6, h + 6], { at: .3 + .09 * i, t: .5, from: 'bottom' }, () => front(k)); });
-    how('set', () => group({}, () => { box(SH.x, SH.y, SH.w, SH.h, { w: 5 }); }));
-    const on = own('on', () => area(SH.x, -LH / 2, SH.w, LH, INK)), rows = CODE.map(([tab, ...words], n) => { let x = SH.x + 18 + tab * 16; return words.map(q => { const w = +q.slice(1) * .98, e = E('rect', { x: r2(x), y: r2(yOf(n) - 4.5), width: r2(w), height: 9, rx: 2, fill: bar[q[0]] }); x += w + 8; return e; }); }), glow_ = own('glow', () => path('M0,0', { f: '#FFFDF2', w: 0 })), dot_ = own('dot', () => group({}, () => { E('circle', { r: 10, fill: '#FFFDF2', stroke: INK, 'stroke-width': 3 }); }));
+    ['X', 'W1', 'W2', 'W3', 'H1', 'H2', 'yhat', 'L'].forEach((k, i) => { const [x, foot, w, h] = F_[k]; unveil('cover ' + k, [x - 3, foot - h - 3, w + 6, h + 6], { at: .3 + .09 * i, t: .5, from: 'bottom' }, () => { front(k); sheen(x, foot - h, w, h); }); });
+    how('set', () => drawn(codeWindow(SH.x, SH.y, SH.w, SH.h, [], { u: 2 })));
+    const on = own('on', () => area(SH.x + 2, -LH / 2, SH.w - 4, LH, '#3F68B8')), rows = CODE.map(([tab, ...words], n) => { let x = SH.x + 18 + tab * 16; return words.map(q => { const w = +q.slice(1) * .98, e = E('rect', { x: r2(x), y: r2(yOf(n) - 4.5), width: r2(w), height: 9, rx: 2, fill: bar[q[0]] }); x += w + 8; return e; }); }), glow_ = own('glow', () => path('M0,0', { f: '#FFFDF2', w: 0 })), dot_ = own('dot', () => group({}, () => { E('circle', { r: 10, fill: '#FFFDF2', stroke: INK, 'stroke-width': 3 }); }));
     const turn = [4, 6, 8, 11], one = 1.7, put = t => {
       const q = t % (one * turn.length) / one, i = Math.floor(q), v = q - i, n = turn[i]; on.setAttribute('transform', `translate(0,${r2(yOf(n))})`); rows.forEach((r, k) => r.forEach(e => e.setAttribute('opacity', 1)));
       const w = n === 11 ? [[SH.x + SH.w, yOf(11)], [948, yOf(11)], [948, 266], [1052, 266]] : wires[i], u = part01(v, .12, .55); const [x, y] = alongLine(w, EASE.io(u)); dot_.setAttribute('visibility', v > .1 && v < .58 ? 'visible' : 'hidden'); dot_.setAttribute('transform', seat(x, y));
       const what = { 4: ['X'], 6: ['W1', 'W2', 'W3'], 8: ['L'], 11: ['W1', 'W2', 'W3'] }[n], b = v < .56 ? 0 : .85 * (1 - part01(v, .56, .95)); glow_.setAttribute('d', what.map(k => { const [x, foot, w, h] = F_[k]; return `M${x},${foot - h} h${w} v${h} h${-w} Z`; }).join(' ')); glow_.setAttribute('opacity', r2(b));
     }; put(1.7 * 1.99); idle(put);
-  }, (c, mode) => {
-    const on = mode === 'on'; box(16, 6, 66, 64, { f: on ? 'none' : WHITE, c, w: 2.2 }); [[0, 34], [0, 46], [6, 30], [6, 40], [12, 32], [12, 24]].forEach(([d, w], i) => line(24 + d, 16 + i * 9, 24 + d + w, 16 + i * 9, { c: i === 3 ? (on ? '#FFE27A' : INK) : on ? '#7FB4FF' : SKY, w: i === 3 ? 4.6 : 3 })); path('M82,43 H96 V26 H110', { c: on ? '#FFE27A' : c, w: 2.2 });
-    line(100, 70, 200, 70, { c, w: 2.6 }); [[112, 24, 54, AMBER], [146, 16, 36, AMBER], [172, 8, 24, AMBER]].forEach(([x, w, h, f]) => box(x, 70 - h, w, h, { f, c, w: 2.2 })); path('M112,34 h24 M112,52 h24 M120,16 v54 M128,16 v54 M146,52 h16 M154,34 v36', { c, w: 1 });
+  }, () => {
+    const { P, L } = ART, F_ = [[131, 24, 56, 7, 3], [162, 16, 38, 5, 2], [184, 9, 25, 3, 1]], wall = ([x, w, h, rows, cols]) => P(`M${x},${71 - h}h${w}v${h}h${-w}Z`, AMBER, { sh: 'Sh', w: 1.6 }) + L(range(rows - 1).map(i => `M${x},${r2(71 - (i + 1) * h / rows)}h${w}`).concat(range(cols - 1).map(j => `M${r2(x + (j + 1) * w / cols)},${71 - h}v${h}`)).join(''), '#7A4E06', .9, .8);
+    drawn(codeWindow(12, 5, 98, 66, [[0, [CODE_, 14], [CODE_, 18]], [0, ['#7FB1F5', 18], [CODE_, 14]], [8, [MINT, 14], [AMBER, 14], ['#7FB1F5', 10]], [8, [ROSE, 14], [CODE_, 20]], [8, [AMBER, 14], [CODE_, 12]]], { on: 2 }) + L('M110,43.5H121V31H131', INK, 1.7) + ART.E(131, 31, 2.7, 2.7, WHITE, { w: 1.4 }) + F_.map(wall).join('')); line(120, 71.5, 200, 71.5, { w: 2 });
   });
 }
 
@@ -2620,9 +2630,9 @@ part('kaggle', [
     });
     const w = 336, ex = 970, ey = 356, h = envelopeHigh(w), frame = group({}, () => {}), G1 = G; G = frame; const e = own('envelope', () => group({}, () => { box(ex - w / 2 - 7, ey - h - 7, w + 14, h + 14, { f: WHITE, w: 0 }); envelope(ex, ey, w, { seal: false }); })); G = G1; if (comes()) act({ at: .25, t: .7, e: 'out' }, u => { e.setAttribute('transform', `translate(0,${r2(-330 * (1 - u))})`); if (u < 1) frame.setAttribute('clip-path', `url(#${id})`); else frame.removeAttribute('clip-path'); });
     const s = own('stamp', () => group({}, () => seal(0, 0, w * .13))), at_ = k => s.setAttribute('transform', seat(ex, ey - h * .44, k)); at_(1); if (comes()) act({ at: 1.05, t: .45, e: 'drop' }, u => { s.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); at_(mix(2.4, 1, u)); });
-  }, (c, mode) => {
-    const on = mode === 'on', f = on ? '#FFF1B8' : '#9DC2F2'; box(40, 46, 128, 26, { f: on ? '#0E2F6E' : WHITE, c, w: 2.2 }); path(range(2).flatMap(i => range(12).map(j => `M${46 + j * 10},${51 + i * 10} h6 v5 h-6 Z`)).join(' '), { f, w: 0 }); area(96, 60, 8, 7, AMBER);
-    box(74, 4, 60, 38, { f: on ? '#C9B5F3' : '#DDD1F8', c, w: 2.2 }); path('M74,4 L104,26 L134,4 Z', { f: VIOLET, c, w: 2.2, join: 'round' }); E('circle', { cx: 104, cy: 25, r: 6.5, fill: INK, stroke: WHITE, 'stroke-width': 1.6 });
+  }, () => {
+    const { P } = ART, x = 33, y = 48, pane = (i, j) => `M${r2(x + 7 + j * 9.9)},${y + 5 + i * 9} h6.4 v5 h-6.4 Z`; drawn(ART.E(104, 72, 86, 4.4, 'url(#aFloor)', { s: 0 }) + P(ART.B(x, y, 142, 23.4, 1.6), '#12306E', { sh: 'Sh', w: 1.8 }) + P(ART.B(x - 5, y - 3.6, 152, 4.6, 1.4), '#2F5AAE', { sh: 'Dn', w: 1.3 }));
+    path(range(2).flatMap(i => range(13).filter(j => (i * 5 + j * 3) % 4 < 1).map(j => pane(i, j))).join(' '), { f: '#35569C', w: 0 }); path(range(2).flatMap(i => range(13).filter(j => (i * 5 + j * 3) % 4 >= 1 && !(i === 1 && j === 6)).map(j => pane(i, j))).join(' '), { f: '#FFF1B8', w: 0 }); path(pane(1, 6), { f: AMBER, c: WHITE, w: 1 }); envelope(104, 43, 61); line(16, 71.8, 192, 71.8, { w: 2 });
   });
 }
 

@@ -586,6 +586,15 @@ const drawn = (z, a = {}) => group(Object.assign({ class: 'icon' }, a), g => { g
 const gleam = (d, f, o = {}) => { path(d, { f, w: 0 }); return path(d, Object.assign({ join: 'round' }, o, { f: `url(#a${o.sh || 'Sh'})` })); };
 const person = (x, y, h, o = {}) => drawn(ART.figure(r2(x), r2(y), r2(h), o.who == null ? 'marco' : o.who, o), { class: 'person' });
 const portrait = (x, y, h, who, o = {}) => drawn(ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), who, Object.assign({ mood: 'happy' }, o)), { class: 'person', opacity: o.op });
+const sheen = (x, y, w, h, sh = 'Sh', op) => drawn(ART.P(`M${r2(x)},${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z`, `url(#a${sh})`, { s: 0, op }));
+const CODE_ = '#D2E3F9', BAR_ = 10.6, codeRow = (y, h, n, i, u = 1) => r2(y + (BAR_ + 2.5) * u + (i + .5) * (h - (BAR_ + 5) * u) / n);
+const codeLine = (x, y, words, u = 1) => words.map(([c, l]) => { const z = ART.L(`M${r2(x)},${r2(y)}h${r2(l * u)}`, c, 3.5 * u); x += (l + 7.4) * u; return z; }).join('');
+const codeWindow = (x, y, w, h, lines, o = {}) => {
+  const { P, E: O, B } = ART, u = o.u || 1, pen = u > 1 ? 2 : 1, bar = BAR_ * u, r = u > 1 ? 14 : 5, e = .64 * r, n = lines.length, step = (h - (BAR_ + 5) * u) / n, [X, Y] = [x + w, y + bar];
+  return P(B(x, y, w, h, r), '#14316F', { sh: 'Sh', w: 1.8 * pen }) + P(`M${x},${Y}V${y + r}C${x},${y + r - e} ${x + r - e},${y} ${x + r},${y}H${X - r}C${X - r + e},${y} ${X},${y + r - e} ${X},${y + r}V${Y}Z`, '#C3D3EE', { sh: 'Dn', w: 1.3 * pen }) +
+    [ROSE, '#F4BC3F', MINT].map((c, i) => O(x + (7.4 + 6.6 * i) * u, y + bar / 2, 2.1 * u, 2.1 * u, c, { sh: 'Ro', w: .6 * pen })).join('') + (o.on == null ? '' : P(`M${x + 1},${r2(codeRow(y, h, n, o.on, u) - step / 2)}h${w - 2}v${r2(step)}h${2 - w}Z`, '#4E7BD0', { s: 0, op: .75 })) +
+    lines.map(([tab, ...words], i) => codeLine(x + (9 + tab) * u, codeRow(y, h, n, i, u), words, u)).join('');
+};
 
 const VARIABLES = { theta: 'theta', y: 'data', y_hat: 'yhat', L: 'loss', here: 'loss', ahead: 'loss' };
 function painted(text, on) {
@@ -747,8 +756,8 @@ function beat(now) {
 const part = (id, slides) => { const p = PAGE.parts.find(q => q.id === id); if (!p) throw new Error('no part ' + id); p.slides = (p.slides || []).concat(slides); };
 const later = { later: true };                                                            // in the place of a slide that is not drawn yet: it keeps its number
 const SCREENS = [], COVERS = {}, BUILDINGS = {};
-const cover = (id, fn) => { COVERS[id] = fn; };                                          // the drawing on the title page of a part: fn(small): small, on its little sheet
-const penOf = mode => mode === 'on' ? WHITE : INK, both = (id, large, little) => cover(id, mode => mode ? little(penOf(mode), mode) : large());
+const cover = (id, fn) => { COVERS[id] = fn; };                                          // the drawing on the title page of a part: fn(true): its icon
+const both = (id, large, icon) => cover(id, small => small ? icon() : large());
 const building = (id, name, upto, steps) => { BUILDINGS[id] = { name, upto, steps }; };
 function collect() {
   let no = 0;
@@ -774,10 +783,10 @@ function separator(p, i) {
     const x = 48 + k * (W + gap), n = PAGE.parts.indexOf(q), on = n === i, later = n > i;
     if (q.group && opens(n)) T(x, y - 14, q.group, { s: 22, b: q.group === p.group });
     how('up', () => group({}, () => {
-      box(x, y, W, H, { f: on ? INK : later ? 'none' : WHITE, w: on ? 4 : 2.4, d: later ? '8 6' : null });
-      if (COVERS[q.id]) group({ class: 'mini', transform: `translate(${x + 8},${y + 6})`, opacity: later ? .45 : 1 }, () => COVERS[q.id](on ? 'on' : 'small'));
+      box(x, y, W, H, { w: on ? 4 : 2.4, d: later ? '8 6' : null }); if (on) area(x, y + H - 50, W, 50, INK);
+      if (COVERS[q.id]) group({ class: 'mini', transform: `translate(${x + 8},${y + 6})`, opacity: later ? .45 : 1 }, () => COVERS[q.id](true));
       const s = Math.min(19, 19 * (W - 20) / width(q.name, 19, { b: on, w: W - 20 }));
-      line(x, y + H - 50, x + W, y + H - 50, { w: 1.6, c: on ? WHITE : INK, d: later ? '8 6' : null });
+      line(x, y + H - 50, x + W, y + H - 50, { w: 1.6, d: later ? '8 6' : null });
       const lines = layout(q.name, s, { b: on, w: W - 20 }).length; T(x + 10, y + H - (lines > 1 ? 29 : 18), q.name, { s, w: W - 20, b: on, on, lh: 1.15 });
     }));
   });
@@ -1433,21 +1442,29 @@ const lines = (all, pen, o) => { if (all.length) soft(all.map(p => points(p)).jo
   building('grasshopper', 'lighthouse', s => s.no - 16, steps); building('session-2', 'lighthouse', () => steps.length, steps);
 }
 
+const FUR = '#F0A03C', DARK = '#B5611A', EDGE = '#5A2C0C';
+function catFace(w) {
+  const { P, E: O, L } = ART;
+  return P('M-15,2C-16.4,-7 -15.6,-14 -14.6,-24C-10.6,-21.6 -7.6,-18.8 -5.4,-15.6C-2,-16.6 3,-16.6 6.4,-15.6C8.6,-18.8 11.6,-21.6 15.6,-24C16.6,-14 17.4,-7 16,2C14.6,11.4 7.4,15.4 .5,15.4S-13.6,11.4 -15,2Z', FUR, { sh: 'Ro', s: EDGE, w }) + pair_(d => P(`M${.5 + 13.2 * d},-19.6L${.5 + 12.6 * d},-11L${.5 + 7.6 * d},-14.6Z`, '#F7A8A8', { s: 0 })) + L('M.5,-15.4V-9.6M-4,-14.8L-3.2,-10M5,-14.8L4.2,-10M-15,-2L-10.6,-1.4M16,-2L11.6,-1.4M-14.6,3L-10.4,2.8M15.6,3L11.4,2.8', DARK, 2) +
+    P('M-6.6,8.4C-7,4.6 -3,3 .5,4.6C4,3 8,4.6 7.6,8.4C6.6,13.4 -5.6,13.4 -6.6,8.4Z', '#FFF3DC', { s: 0 }) + pair_(d => O(.5 + 6.7 * d, -2.2, 3.6, 3.9, '#9ED66B', { s: EDGE, w: .9 }) + O(.5 + 6.7 * d, -2, 1.3, 3.2, '#14213D', { s: 0 }) + O(-.3 + 6.7 * d, -3.6, .9, .9, '#FFFFFF', { s: 0 })) + P('M-1.7,3.6H2.7L.5,6Z', '#E8707E', { s: EDGE, w: .5 }) + L('M.5,6V8M.5,8C-.6,10 -3,10 -4,8.6M.5,8C1.6,10 4,10 5,8.6', EDGE, 1) + L('M-8,7L-20,5M-8,9L-19,10.6M9,7L21,5M9,9L20,10.6', '#FFFFFF', .9, .95);
+}
+function catSits(x, y, h) {
+  const q = h / 87, { P, L } = ART, w = Math.max(1, h * .012) / q, tail = 'M17,-7C32,-3 39,-17 31,-30';
+  return ART.put(x, y, q, L(tail, EDGE, 10.4) + L(tail, FUR, 7.2) + L('M33.4,-22C33.6,-25 32.6,-28 31,-30', '#FFF3DC', 6.6) + P('M-11,-54C-21,-42 -25,-24 -22.6,-8C-21.6,.6 21.6,.6 22.6,-8C25,-24 21,-42 11,-54Z', FUR, { sh: 'Sh', s: EDGE, w }) + L('M-20.6,-30L-13.6,-28M-21.8,-21.6L-15,-20.4M20.6,-30L13.6,-28M21.8,-21.6L15,-20.4', DARK, 2.8) +
+    P('M-9,-52C-13,-38 -9,-26 0,-21C9,-26 13,-38 9,-52Z', '#FFF3DC', { s: 0 }) + pair_(d => P(`M${9.6 * d},-25C${10.6 * d},-15 ${10 * d},-9 ${9.8 * d},-5.4C${12 * d},-2 ${11 * d},0 ${8 * d},0H${2.6 * d}C${.4 * d},0 ${.2 * d},-3 ${.8 * d},-6V-22Z`, FUR, { sh: 'Sh', s: EDGE, w: .8 * w }) + P(`M${10.4 * d},-3.6C${10.4 * d},-.6 ${9.6 * d},0 ${8 * d},0H${2.6 * d}C${1 * d},0 ${.6 * d},-1.4 ${.7 * d},-3.6Z`, '#FFF3DC', { s: 0 })) + ART.put(-.5, -62, 1, catFace(w)));
+}
 function holder(x, y, k) {
-  const q = k * 100 / 240, { P, E: O, L } = ART, w = Math.max(1, k * .55) / q, FUR = '#F0A03C', DARK = '#B5611A', EDGE = '#5A2C0C', COAT = '#3F7FDC';
+  const q = k * 100 / 240, { P, E: O, L } = ART, w = Math.max(1, k * .55) / q, COAT = '#3F7FDC';
   const tail = 'M-27,-140C-45,-133 -49,-113 -41,-98C-37,-89 -28,-90 -27,-98';
   const cat = L(tail, EDGE, 13.4) + L(tail, FUR, 10) + L('M-45.6,-121L-36,-119M-46,-109L-36.6,-109M-41,-131L-33,-125', DARK, 3.6) + L('M-35,-92C-31,-91 -28,-93 -27.4,-97', '#FFF3DC', 9.4) +
     P('M-35,-149C-37,-166 -20,-173 -4,-170.6C10,-169 20,-173 30,-169C42,-161 39,-137 24,-131C8,-126 -16,-126 -27,-131C-33,-135 -35,-143 -35,-149Z', FUR, { sh: 'Sh', s: EDGE, w }) + L('M-24,-168C-20,-161 -20,-156 -23,-150M-12,-171C-8,-163 -8,-157 -11,-150M1,-170.6C5,-163 5,-157 2,-150', DARK, 3.6) + P('M19,-166C13,-156 14,-143 23,-138C32,-140 36,-150 34,-160Z', '#FFF3DC', { s: 0, op: .95 });
-  const face = P('M-15,2C-16.4,-7 -15.6,-14 -14.6,-24C-10.6,-21.6 -7.6,-18.8 -5.4,-15.6C-2,-16.6 3,-16.6 6.4,-15.6C8.6,-18.8 11.6,-21.6 15.6,-24C16.6,-14 17.4,-7 16,2C14.6,11.4 7.4,15.4 .5,15.4S-13.6,11.4 -15,2Z', FUR, { sh: 'Ro', s: EDGE, w }) + pair_(d => P(`M${.5 + 13.2 * d},-19.6L${.5 + 12.6 * d},-11L${.5 + 7.6 * d},-14.6Z`, '#F7A8A8', { s: 0 })) + L('M.5,-15.4V-9.6M-4,-14.8L-3.2,-10M5,-14.8L4.2,-10M-15,-2L-10.6,-1.4M16,-2L11.6,-1.4M-14.6,3L-10.4,2.8M15.6,3L11.4,2.8', DARK, 2) +
-    P('M-6.6,8.4C-7,4.6 -3,3 .5,4.6C4,3 8,4.6 7.6,8.4C6.6,13.4 -5.6,13.4 -6.6,8.4Z', '#FFF3DC', { s: 0 }) + pair_(d => O(.5 + 6.7 * d, -2.2, 3.6, 3.9, '#9ED66B', { s: EDGE, w: .9 }) + O(.5 + 6.7 * d, -2, 1.3, 3.2, '#14213D', { s: 0 }) + O(-.3 + 6.7 * d, -3.6, .9, .9, '#FFFFFF', { s: 0 })) + P('M-1.7,3.6H2.7L.5,6Z', '#E8707E', { s: EDGE, w: .5 }) + L('M.5,6V8M.5,8C-.6,10 -3,10 -4,8.6M.5,8C1.6,10 4,10 5,8.6', EDGE, 1) + L('M-8,7L-20,5M-8,9L-19,10.6M9,7L21,5M9,9L20,10.6', '#FFFFFF', .9, .95);
   const arm = (d, hand) => P(hand, '#F2CBA9', { sh: 'Ro', s: '#B8744F', w: .7 * w }) + P(d, COAT, { sh: 'Sh', w });
   const arms = arm('M-30,-174C-40,-170 -44,-158 -44.6,-144C-45,-129 -39,-123.4 -29,-122.6L8,-126.4C11,-127 11.4,-137.6 8,-138.4L-22,-137.4C-26,-138 -27.4,-143 -26.6,-150Z', 'M6,-138C13,-140 21,-138.6 22.6,-134C23.4,-129.6 15,-126 6,-126.6Z') + arm('M30,-174C40,-170 44,-158 44.6,-142C45,-124 38,-116.4 27,-115.6L-10,-115C-13,-115.4 -13.4,-126.6 -10,-127.4L18,-129.6C24,-130.4 27.4,-136 27,-145Z', 'M-8,-127.4C-16,-128.6 -23,-126 -24,-121.6C-23.6,-117 -16,-114.6 -8,-115.4Z');
-  return drawn(ART.figure(0, 0, 240, 'office', { wear: 'shirt', col: COAT, legs: '#1D2F5C', arm: 'none' }) + cat + ART.put(33, -172, 1, face) + P('M14,-141C14,-145.6 23,-145.6 23,-141C23,-137 14,-137 14,-141ZM24,-140C24,-144.6 33,-144.6 33,-140C33,-136 24,-136 24,-140Z', '#FFF3DC', { sh: 'Dn', s: EDGE, w: .7 * w }) + arms, { class: 'person', transform: seat(x, y, q) });
+  return drawn(ART.figure(0, 0, 240, 'office', { wear: 'shirt', col: COAT, legs: '#1D2F5C', arm: 'none' }) + cat + ART.put(33, -172, 1, catFace(w)) + P('M14,-141C14,-145.6 23,-145.6 23,-141C23,-137 14,-137 14,-141ZM24,-140C24,-144.6 33,-144.6 33,-140C33,-136 24,-136 24,-140Z', '#FFF3DC', { sh: 'Dn', s: EDGE, w: .7 * w }) + arms, { class: 'person', transform: seat(x, y, q) });
 }
 const pair_ = fn => fn(-1) + fn(1);
 
-const penOf = mode => mode === 'on' ? WHITE : INK, small_ = fn => mode => mode ? group({}, () => fn(mode)) : null;
-const both = (id, large, little) => cover(id, mode => mode ? little(penOf(mode), mode) : large());
+const FLOOR_ = (x, y, a, b) => ART.E(x, y, a, b, 'url(#aFloor)', { s: 0 });
 
 {
   const C = [978, 266], HALF = [190, 147, 107, 71, 37], FILL = [TONE, SKY, PLUS, INK, AMBER], tread = 9;
@@ -1457,23 +1474,34 @@ const both = (id, large, little) => cover(id, mode => mode ? little(penOf(mode),
     HALF.forEach((a, i) => {
       after(.12 * i, () => {
         if (i) { const s = 24 - 3 * i, d = u => `M${C[0] + a},${C[1] - a} l${r2(s * u)},${r2(s * u)} V${r2(C[1] + a + s * u)} H${r2(C[0] - a + s * u)} L${C[0] - a},${C[1] + a} Z`, e = own('shadow ' + i, () => path(d(1), { f: INK, w: 0 })); e.setAttribute('opacity', .3); act({ at: .75, t: 1.5, e: 'io' }, u => { e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); e.setAttribute('d', d(u)); }); }
-        how('swell', () => square(a, FILL[i]));
+        how('swell', () => square(a, FILL[i])); how('fade', () => sheen(C[0] - a, C[1] - a, 2 * a, 2 * a));
       });
     });
     [[31, 0], [25, 1], [18, 2], [12, 3]].forEach(([w, i]) => after(.75 + .1 * i, () => { const from = C[1] + HALF[i + 1], to = C[1] + HALF[i], n = Math.floor((to - from) / tread); how('fade', () => box(C[0] - w, from, 2 * w, to - from, { w: 3 })); path(range(n - 1).map(j => `M${C[0] - w},${r2(from + (j + 1) * (to - from) / n)} h${2 * w}`).join(' '), { w: 1.6 }); }));
     after(.9, () => { const from = C[1] + HALF[0], n = 5; how('fade', () => box(C[0] - 39, from, 78, n * tread, { w: 3 })); path(range(n - 1).map(j => `M${C[0] - 39},${from + (j + 1) * tread} h78`).join(' '), { w: 1.6 }); });
     after(1.1, () => { const y = C[1] - 212; line(C[0] - 202, y, C[0] + 202, y, { w: 2 }); [-190, 190].forEach(d => { line(C[0] + d, y - 8, C[0] + d, C[1] - 196, { w: 1.6 }); tick(C[0] + d, y); }); });
-  }, (c, mode) => [36, 27.5, 19.5, 12.5, 6].forEach((a, i) => box(104 - a, 38 - a, 2 * a, 2 * a, { f: [TONE, SKY, PLUS, INK, AMBER][i], c, w: 1.8 })));
+  }, () => {
+    const { P, L } = ART, A_ = [29, 22.6, 16.6, 11, 5.8], F_ = [TONE, SKY, PLUS, '#1B3F8C', AMBER], H_ = 7.4, at_ = (u, v, z) => `${r2(104 + u - v)},${r2(44 + (u + v) / 2 - z)}`, face = (...q) => `M${q.join('L')}Z`, s = 3.5, w = 1.25;
+    drawn(FLOOR_(106, 62, 66, 13) + A_.map((a, i) => {
+      const z = i * H_, t = z + H_, b = A_[i + 1], right = face(at_(a, a, z), at_(a, -a, z), at_(a, -a, t), at_(a, a, t));
+      return P(face(at_(-a, a, z), at_(a, a, z), at_(a, a, t), at_(-a, a, t)), F_[i], { sh: 'Dn', w }) + P(right, F_[i], { s: 0 }) + P(right, INK, { w, op: null }).replace('fill:' + INK, `fill:${INK};fill-opacity:.38`) + P(face(at_(-a, -a, t), at_(a, -a, t), at_(a, a, t), at_(-a, a, t)), F_[i], { sh: 'Sh', w }) +
+        (b ? P(face(at_(-s, a, z), at_(s, a, z), at_(s, a, t), at_(-s, a, t)), '#F4F8FF', { w: .8 }) + L([1, 2].map(j => `M${at_(-s, a, z + j * H_ / 3)}L${at_(s, a, z + j * H_ / 3)}`).join(''), INK, .7) + P(face(at_(-s, b, t), at_(s, b, t), at_(s, a, t), at_(-s, a, t)), '#DCE8FB', { w: .8 }) : P(face(at_(-1.8, a, z), at_(1.8, a, z), at_(1.8, a, z + 5), at_(-1.8, a, z + 5)), INK, { s: 0 }));
+    }).join(''));
+  });
 }
 
 {
-  const CODE = [[[AMBER, 74], [0, 26], [AMBER, 40]], [[MINT, 96], [0, 26], [AMBER, 64], [0, 20], [AMBER, 64]], [[0, 70], [0, 26], [PLUS, 34], [0, 20], [MINT, 96]], [[AMBER, 74], [0, 26], [AMBER, 64], [0, 20], [0, 56]]];
+  const U = 3.2, [x, y, w, h] = [738, 80, 318, 352], LINES = [[0, [AMBER, 16], [CODE_, 8], [AMBER, 12]], [0, [CODE_, 20], [AMBER, 16]], [9, [MINT, 20], [CODE_, 6], [AMBER, 14]], [9, ['#7FB1F5', 12], [CODE_, 22]], [9, [AMBER, 16], [CODE_, 14]]], Y = i => codeRow(y, h, 5, i, U);
   both('session-1', () => {
-    let M; const all = group({}, () => { M = plan({ x: 742, y: 74, w: 412, h: 102, t: 9, hall: 64, bx: 38, steps: [' ', ' ', ' ', ' '], loop: true }); }); all.querySelectorAll('text').forEach(e => e.remove());
-    CODE.forEach((row_, i) => { let x = 814; row_.forEach(([f, w], j) => { const a = x; after(.5 + .22 * i + .06 * j, () => area(a, M.cy(i + 1) - 9, w * .82, 18, f || INK)); x += w * .82 + 9; }); });
-  }, c => {
-    const x = 48, w = 84, h = 17.5; box(x, 3, w, 4 * h, { f: 'none', c, w: 2.6 }); [1, 2, 3].forEach(i => { line(x, 3 + i * h, x + w - 22, 3 + i * h, { c, w: 1.8 }); line(x + w - 8, 3 + i * h, x + w, 3 + i * h, { c, w: 1.8 }); });
-    path(`M${x + w},${3 + h} h17 v${3 * h} h-17`, { c, w: 2.6 }); [[AMBER, 26], [MINT, 40], [PLUS, 32], [AMBER, 44]].forEach(([f, l], i) => area(x + 9, 3 + (i + .5) * h - 3, l, 6, f));
+    const { P, L } = ART, cx = 1180, cy = 262, loop = `M${x + w + 2},${Y(4)}H${x + w + 30}Q${x + w + 42},${Y(4)} ${x + w + 42},${Y(4) - 12}V${Y(2) + 12}Q${x + w + 42},${Y(2)} ${x + w + 30},${Y(2)}H${x + w + 24}`;
+    how('fade', () => drawn(ART.E(x + w / 2, y + h + 4, w * .52, 13, 'url(#aFloor)', { s: 0 }))); how('set', () => drawn(codeWindow(x, y, w, h, [], { u: U })));
+    LINES.forEach(([tab, ...words], i) => { let a = x + (9 + tab) * U; words.forEach((q, j) => { const from = a; after(.4 + .2 * i + .06 * j, () => how('fade', () => drawn(codeLine(from, Y(i), [q], U)))); a += (q[1] + 7.4) * U; }); });
+    after(1.5, () => how('fade', () => drawn(L(loop, INK, 13) + L(loop, SKY, 8) + P(`M${x + w + 4},${Y(2)}L${x + w + 28},${Y(2) - 15}V${Y(2) + 15}Z`, SKY, { sh: 'Sh', w: 2.6 }))));
+    after(.3, () => { [[60, TONE], [45, SKY], [30.5, PLUS], [15, AMBER]].forEach(([a, f], i) => after(.1 * i, () => how('fade', () => drawn(P(ART.B(cx - a, cy - a, 2 * a, 2 * a, 2), f, { sh: 'Sh', w: 3 }))))); const top = cy - 80; line(cx - 60, top, cx + 60, top, { w: 2 }); [-60, 60].forEach(d => { line(cx + d, top - 8, cx + d, top + 14, { w: 1.6 }); tick(cx + d, top); }); });
+  }, () => {
+    const { P, L, B } = ART;
+    drawn(codeWindow(18, 5, 98, 66, [[0, [AMBER, 16], [CODE_, 8], [AMBER, 12]], [0, [CODE_, 20], [AMBER, 16]], [9, [MINT, 20], [CODE_, 6], [AMBER, 16]], [9, ['#7FB1F5', 12], [CODE_, 24]], [9, [AMBER, 16], [CODE_, 14]]]) +
+      L('M134,7.5H188M134,3.5V11.5M188,3.5V11.5', INK, 1.5) + [[27, TONE], [20.4, SKY], [13.8, PLUS], [7, AMBER]].map(([a, f]) => P(B(161 - a, 43 - a, 2 * a, 2 * a, 1.4), f, { sh: 'Sh', w: 1.5 })).join(''));
   });
 }
 
@@ -1486,14 +1514,19 @@ const both = (id, large, little) => cover(id, mode => mode ? little(penOf(mode),
     drawn(ART.P(ART.B(738, g - 28, 236, 22, 6), '#2F5AAE', { sh: 'Dn', w: 2.2 }) + [764, 948].map(q => ART.E(q, g - 5, 7.4, 6.6, '#1B2C55', { sh: 'Ro', w: 1.8 })).join('') + ART.P(ART.B(744, g - 35, 184, 9, 3.4), '#DCE8FA', { sh: 'Dn', w: 1.8 }) + ART.P(`M937,228H957V${g - 28}H937Z`, '#C6D6F2', { sh: 'Cy', w: 2.2 }) + ART.E(947, 152, 92, 92, '#B9CCEE', { sh: 'Sh', w: 2.4 })); dial(947, 152, 83, INK, 2.4);
     const hand = own('hand', () => path([[-17, -4], [60, 0], [-17, 4]], { f: PLUS, w: 1.6, z: true, join: 'round' })), put = u => hand.setAttribute('transform', `translate(947,152) rotate(${r2(-225 + 270 * N.cat.y / 150 * u)})`); put(1); act({ at: .5, t: 2, e: 'swing' }, put); drawn(ART.E(947, 152, 9.4, 9.4, '#2F5AAE', { sh: 'Ro', w: 1.8 }));
     how('fade', () => holder(814, g - 34, 3));
-    const k = 4.3, x = 1074, w = 104, top = g - all * k; how('raise', () => box(x + w + 10, top, 26, all * k, { f: AMBER, w: 3 }));
+    const k = 4.3, x = 1074, w = 104, top = g - all * k; how('raise', () => box(x + w + 10, top, 26, all * k, { f: AMBER, w: 3 })); after(.5, () => how('fade', () => sheen(x + w + 10, top, 26, all * k, 'Cy')));
     tower(x, g, w, k, { each: (i, a, b, c, h, last) => {
-      if (!last) return after(.3 + .16 * i, () => how('set', () => group({}, () => box(a, b, c, h, { f: MINT, w: 3 }))));
-      const e = own('last stage', () => group({}, () => { box(a, b, c, h, { f: MINT, w: 3 }); path([[a + 22, b], [a + c / 2, b - 24], [a + c - 22, b]], { w: 2.4 }); line(a + c / 2, b - 24, a + c / 2, 50, { w: 2.4 }); area(a + c / 2 - 6, b - 32, 12, 12, INK); })), rope = e.querySelector('line');
+      if (!last) return after(.3 + .16 * i, () => how('set', () => group({}, () => { box(a, b, c, h, { f: MINT, w: 3 }); sheen(a, b, c, h, 'Cy'); })));
+      const e = own('last stage', () => group({}, () => { box(a, b, c, h, { f: MINT, w: 3 }); sheen(a, b, c, h, 'Cy'); path([[a + 22, b], [a + c / 2, b - 24], [a + c - 22, b]], { w: 2.4 }); line(a + c / 2, b - 24, a + c / 2, 50, { w: 2.4 }); area(a + c / 2 - 6, b - 32, 12, 12, INK); })), rope = e.querySelector('line');
       act({ at: 1.2, t: 1.1, e: 'io' }, u => { e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); e.setAttribute('transform', `translate(0,${r2(-44 * (1 - u))})`); rope.setAttribute('y2', r2(50 + 44 * (1 - u))); });
     } });
     line(1010, 46, 1240, 46, { w: 6 }); path('M1010,34 ' + range(11).map(() => 'l10.45,12 l10.45,-12').join(' '), { w: 1.6 }); line(1010, 34, 1240, 34, { w: 3 }); area(x + w / 2 - 20, 42, 40, 11, INK);
-  }, c => { dial(66, 38, 31, c, 3); path([[60, 41], [77, 19], [66, 43]], { f: PLUS, w: 1, z: true }); line(112, 72, 172, 72, { c, w: 2.4 }); tower(122, 72, 26, .78, { c, w: 1.5 }); box(152, 72 - all * .78, 8, all * .78, { f: AMBER, c, w: 1.5 }); });
+  }, () => {
+    const { P, E: O, L, B } = ART, x = 84, y = 25, ray = (i, q) => { const a = (-225 + 27 * i) * Math.PI / 180; return `${r2(x + q * Math.cos(a))},${r2(y + q * Math.sin(a))}`; }, k = .76; let top = 71;
+    drawn(FLOOR_(64, 71.5, 60, 4) + P(`M${x - 3.4},40H${x + 3.4}V65H${x - 3.4}Z`, '#C6D6F2', { sh: 'Cy', w: 1.4 }) + P(B(16, 64, 84, 6.4, 2), '#2F5AAE', { sh: 'Dn', w: 1.5 }) + O(x, y, 23, 23, '#B9CCEE', { sh: 'Sh', w: 1.7 }) + O(x, y, 19, 19, WHITE, { w: 1.1 }) + L(range(11).map(i => `M${ray(i, 16.8)}L${ray(i, 13.6)}`).join(''), INK, 1.1) +
+      P(`M${x - 4},${y + 5}L${x + 10.4},${y - 12}L${x + 2.4},${y + 1.6}Z`, PLUS, { sh: 'Sh', w: 1 }) + O(x, y, 3, 3, '#2F5AAE', { sh: 'Ro', w: 1 }) + catSits(42, 64, 52) + L('M122,71.5H194', INK, 2) +
+      YEARS.map(q => { const h = q * k; top -= h; return P(`M136,${r2(top)}h30v${r2(h)}h-30Z`, MINT, { sh: 'Cy', w: 1.3 }); }).join('') + P(`M171,${r2(71 - all * k)}h9v${r2(all * k)}h-9Z`, AMBER, { sh: 'Cy', w: 1.3 }));
+  });
 }
 
 both('grasshopper', () => {
@@ -1505,7 +1538,9 @@ both('grasshopper', () => {
   const g = own('instrument', () => hopper(x, y, h, { fine: .5 })), P = POSES, high = { up: 22, on: 12, tilt: -17, hind: [-50, 0], mid: [9, -6], fore: [50, -8], tuck: 0 };
   act({ at: .1, t: .5 }, u => { if (u >= 1) g.removeAttribute('opacity'); else g.setAttribute('opacity', r2(u)); });
   act({ at: .6, t: 1.7, e: 'lin' }, u => { g.busy = u > 0 && u < 1; g.bend(u < .3 ? blend(P.rest, P.crouch, smooth(u / .3)) : u < .62 ? blend(P.crouch, high, smooth((u - .3) / .32)) : blend(high, P.rest, smooth((u - .62) / .38))); });
-}, c => { line(28, 72, 180, 72, { c, w: 2.4 }); hopper(104, 71, 62, { ink: c, pose: 'rest', fine: 1.2 }); });
+}, () => {
+  const { L } = ART; drawn(FLOOR_(104, 71, 66, 4.6) + L('M36,71C36,63 33,58 29,54M41,71C42,60 46,55 51,52M168,71C168,62 172,57 176,54M173,71C174,65 178,62 183,60', '#17A08E', 2.4)); line(24, 71.5, 184, 71.5, { w: 2 }); hopper(104, 70.5, 65, { pose: 'rest', fine: 1.2 });
+});
 
 both('session-2', () => {
   const y = 470, a = [772, y], b = [1170, y], up = 262, size = 84, phases = [.32, .48, .65, .8];
@@ -1514,14 +1549,16 @@ both('session-2', () => {
   own('start', () => hopper(...a, size, { pose: 'rest', op: .34, fine: .8 }));
   const g = own('jumper', () => hopper(...b, size, { fine: .8 })), fly = flying(g, a, b, { up }), L = trail.children[0].getTotalLength();
   act({ at: .3, t: 1.9, e: 'lin' }, u => { fly(u); const f = fly.at(u); [...trail.children].forEach(q => { if (f >= 1) { q.removeAttribute('stroke-dasharray'); q.removeAttribute('visibility'); } else { q.setAttribute('visibility', f > 0 ? 'visible' : 'hidden'); q.setAttribute('stroke-dasharray', `${r2(L * trackOf(fly.arc, f))} ${r2(L + 9)}`); } }); phases.forEach((v, i) => ghosts[i].setAttribute('visibility', u > v + .04 ? 'visible' : 'hidden')); if (u >= 1) ghosts.forEach(e => e.removeAttribute('visibility')); });
-}, c => { line(18, 72, 190, 72, { c, w: 2.4 }); const a = [44, 71], b = [160, 71]; path(range(25).map(i => arcOf(a, b, 44)(i / 24)), { c: AMBER, w: 3 }); hopper(...a, 26, { ink: c, pose: 'rest' }); const e = hopper(0, 0, 26, { ink: c, pose: 'fly' }); flying(e, a, b, { up: 44 })(.55); hopper(...b, 26, { ink: c, pose: 'rest' }); });
+}, () => {
+  drawn(codeWindow(18, 5, 98, 66, [[0, [CODE_, 14], [AMBER, 18]], [0, [AMBER, 16], [CODE_, 22]], [0, [CODE_, 20], [AMBER, 14]], [9, ['#7FB1F5', 14], [CODE_, 20]], [9, [AMBER, 18], [CODE_, 12]]]) + FLOOR_(160, 71, 38, 4)); line(124, 71.5, 196, 71.5, { w: 2 }); hopper(158, 70.5, 48, { pose: 'rest', fine: 1.1 });
+});
 
 cover('session-puzzles', () => {
-  const x = 730, y = 150, w = 480, h = 344, H = 38, Y = i => y + 26 + i * H, row_ = (i, parts) => { let a = x + 28; parts.forEach(([f, l]) => { area(a, Y(i), l, 18, f || INK); a += l + 10; }); }, gap = (i, a, l) => box(a, Y(i) - 5, l, 28, { f: 'none', w: 2.4, d: '8 6' });
-  box(x, y, w, h, { w: 6 }); how('fade', () => { row_(0, [[PLUS, 34], [0, 16], [0, 40]]); row_(1, [[AMBER, 80], [0, 16], [0, 40]]); row_(2, [[MINT, 96], [0, 16]]); row_(3, [[0, 64], [0, 16]]); row_(4, [[AMBER, 80], [0, 16]]); row_(5, [[0, 210]]); });
-  gap(3, x + 146, 232); gap(4, x + 146, 232); [[6, MINT, 96], [7, 0, 64]].forEach(([i, f, l]) => { area(x + 70, Y(i), l, 18, f || INK); area(x + 80 + l, Y(i), 16, 18, INK); gap(i, x + 118 + l, 200); });
+  const x = 730, y = 150, w = 480, h = 344, U = 3, H = 37, Y = i => y + 42 + i * H, BLUE_ = '#7FB1F5', ROPE = '#5B9AED', bar = (a, i, l, f) => drawn(ART.L(`M${r2(a + 6)},${Y(i) + 9}h${r2(l - 12)}`, f || CODE_, 12)), row_ = (i, parts) => { let a = x + 28; parts.forEach(([f, l]) => { bar(a, i, l, f); a += l + 10; }); }, gap = (i, a, l) => box(a, Y(i) - 5, l, 28, { f: 'none', c: '#9DBDE9', w: 2.4, d: '8 6' });
+  how('set', () => drawn(codeWindow(x, y, w, h, [], { u: U }))); how('fade', () => { row_(0, [[BLUE_, 34], [0, 16], [0, 40]]); row_(1, [[AMBER, 80], [0, 16], [0, 40]]); row_(2, [[MINT, 96], [0, 16]]); row_(3, [[0, 64], [0, 16]]); row_(4, [[AMBER, 80], [0, 16]]); row_(5, [[0, 210]]); });
+  gap(3, x + 146, 232); gap(4, x + 146, 232); [[6, MINT, 96], [7, 0, 64]].forEach(([i, f, l]) => { bar(x + 70, i, l, f); bar(x + 80 + l, i, 16); gap(i, x + 118 + l, 200); });
   line(716, 96, 1240, 96, { w: 6 }); line(716, 82, 1240, 82, { w: 3 }); path('M716,82 ' + range(25).map(() => 'l10.48,14 l10.48,-14').join(' '), { w: 1.6 });
-  const e = own('load', () => group({}, () => { const a = x + 160, b = Y(2) - 5; [[AMBER, 80], [INK, 14], [AMBER, 80]].forEach(([f, l], i) => box(a + [0, 90, 114][i], b + 1, l, 26, { f, w: 2.6 })); path([[a + 34, b], [a + 97, b - 34], [a + 160, b]], { w: 2.4 }); line(a + 97, b - 34, a + 97, 96, { w: 2.6 }); area(a + 91, b - 42, 12, 12, INK); })), rope = e.querySelector('line'); area(x + 237, 91, 40, 12, INK);
+  const e = own('load', () => group({}, () => { const a = x + 160, b = Y(2) - 5; drawn([[AMBER, 80], [CODE_, 14], [AMBER, 80]].map(([f, l], i) => ART.P(ART.B(a + [0, 90, 114][i], b + 1, l, 26, 4), f, { sh: 'Sh', w: 2.2 })).join('')); path([[a + 34, b], [a + 97, b - 34], [a + 160, b]], { c: ROPE, w: 2.6 }); line(a + 97, b - 34, a + 97, 96, { c: ROPE, w: 3 }); drawn(ART.P(ART.B(a + 90, b - 43, 14, 14, 3), '#C3D3EE', { sh: 'Sh', w: 1.8 })); })), rope = e.querySelector('line'); area(x + 237, 91, 40, 12, INK);
   act({ at: .35, t: .3 }, u => { if (u >= 1) e.removeAttribute('opacity'); else e.setAttribute('opacity', r2(u)); });
   act({ at: .6, t: 1.6, e: 'io' }, u => { const d = -48 * (1 - u); e.setAttribute('transform', `translate(0,${r2(d)})`); rope.setAttribute('y2', r2(96 - d)); });
 });
@@ -2130,16 +2167,25 @@ function twins(c, o) {
   if (now) passing({ at: .12, t: .7, e: 'io' }, () => { const y = TWIN.y + (upto - 1) * TWIN.h; group({ opacity: .8 }, () => { area(50, y, TWIN.w, TWIN.h, SKY); box(50, y, TWIN.w, TWIN.h, { f: 'none', w: 6 }); bubble(84, y + TWIN.h / 2, upto); }); }, (u, e) => { e.setAttribute('transform', `translate(${r2(614 * u)},${r2(-16 * Math.sin(Math.PI * u))})`); e.setAttribute('visibility', u > 0 ? 'visible' : 'hidden'); });
 }
 
+const FUR = '#F0A03C', DARK = '#B5611A', EDGE = '#5A2C0C';
+function catFace(w) {
+  const { P, E: O, L } = ART;
+  return P('M-15,2C-16.4,-7 -15.6,-14 -14.6,-24C-10.6,-21.6 -7.6,-18.8 -5.4,-15.6C-2,-16.6 3,-16.6 6.4,-15.6C8.6,-18.8 11.6,-21.6 15.6,-24C16.6,-14 17.4,-7 16,2C14.6,11.4 7.4,15.4 .5,15.4S-13.6,11.4 -15,2Z', FUR, { sh: 'Ro', s: EDGE, w }) + pair_(d => P(`M${.5 + 13.2 * d},-19.6L${.5 + 12.6 * d},-11L${.5 + 7.6 * d},-14.6Z`, '#F7A8A8', { s: 0 })) + L('M.5,-15.4V-9.6M-4,-14.8L-3.2,-10M5,-14.8L4.2,-10M-15,-2L-10.6,-1.4M16,-2L11.6,-1.4M-14.6,3L-10.4,2.8M15.6,3L11.4,2.8', DARK, 2) +
+    P('M-6.6,8.4C-7,4.6 -3,3 .5,4.6C4,3 8,4.6 7.6,8.4C6.6,13.4 -5.6,13.4 -6.6,8.4Z', '#FFF3DC', { s: 0 }) + pair_(d => O(.5 + 6.7 * d, -2.2, 3.6, 3.9, '#9ED66B', { s: EDGE, w: .9 }) + O(.5 + 6.7 * d, -2, 1.3, 3.2, '#14213D', { s: 0 }) + O(-.3 + 6.7 * d, -3.6, .9, .9, '#FFFFFF', { s: 0 })) + P('M-1.7,3.6H2.7L.5,6Z', '#E8707E', { s: EDGE, w: .5 }) + L('M.5,6V8M.5,8C-.6,10 -3,10 -4,8.6M.5,8C1.6,10 4,10 5,8.6', EDGE, 1) + L('M-8,7L-20,5M-8,9L-19,10.6M9,7L21,5M9,9L20,10.6', '#FFFFFF', .9, .95);
+}
+function catSits(x, y, h) {
+  const q = h / 87, { P, L } = ART, w = Math.max(1, h * .012) / q, tail = 'M17,-7C32,-3 39,-17 31,-30';
+  return ART.put(x, y, q, L(tail, EDGE, 10.4) + L(tail, FUR, 7.2) + L('M33.4,-22C33.6,-25 32.6,-28 31,-30', '#FFF3DC', 6.6) + P('M-11,-54C-21,-42 -25,-24 -22.6,-8C-21.6,.6 21.6,.6 22.6,-8C25,-24 21,-42 11,-54Z', FUR, { sh: 'Sh', s: EDGE, w }) + L('M-20.6,-30L-13.6,-28M-21.8,-21.6L-15,-20.4M20.6,-30L13.6,-28M21.8,-21.6L15,-20.4', DARK, 2.8) +
+    P('M-9,-52C-13,-38 -9,-26 0,-21C9,-26 13,-38 9,-52Z', '#FFF3DC', { s: 0 }) + pair_(d => P(`M${9.6 * d},-25C${10.6 * d},-15 ${10 * d},-9 ${9.8 * d},-5.4C${12 * d},-2 ${11 * d},0 ${8 * d},0H${2.6 * d}C${.4 * d},0 ${.2 * d},-3 ${.8 * d},-6V-22Z`, FUR, { sh: 'Sh', s: EDGE, w: .8 * w }) + P(`M${10.4 * d},-3.6C${10.4 * d},-.6 ${9.6 * d},0 ${8 * d},0H${2.6 * d}C${1 * d},0 ${.6 * d},-1.4 ${.7 * d},-3.6Z`, '#FFF3DC', { s: 0 })) + ART.put(-.5, -62, 1, catFace(w)));
+}
 function holder(x, y, k) {
-  const q = k * 100 / 240, { P, E: O, L } = ART, w = Math.max(1, k * .55) / q, FUR = '#F0A03C', DARK = '#B5611A', EDGE = '#5A2C0C', COAT = '#3F7FDC';
+  const q = k * 100 / 240, { P, E: O, L } = ART, w = Math.max(1, k * .55) / q, COAT = '#3F7FDC';
   const tail = 'M-27,-140C-45,-133 -49,-113 -41,-98C-37,-89 -28,-90 -27,-98';
   const cat = L(tail, EDGE, 13.4) + L(tail, FUR, 10) + L('M-45.6,-121L-36,-119M-46,-109L-36.6,-109M-41,-131L-33,-125', DARK, 3.6) + L('M-35,-92C-31,-91 -28,-93 -27.4,-97', '#FFF3DC', 9.4) +
     P('M-35,-149C-37,-166 -20,-173 -4,-170.6C10,-169 20,-173 30,-169C42,-161 39,-137 24,-131C8,-126 -16,-126 -27,-131C-33,-135 -35,-143 -35,-149Z', FUR, { sh: 'Sh', s: EDGE, w }) + L('M-24,-168C-20,-161 -20,-156 -23,-150M-12,-171C-8,-163 -8,-157 -11,-150M1,-170.6C5,-163 5,-157 2,-150', DARK, 3.6) + P('M19,-166C13,-156 14,-143 23,-138C32,-140 36,-150 34,-160Z', '#FFF3DC', { s: 0, op: .95 });
-  const face = P('M-15,2C-16.4,-7 -15.6,-14 -14.6,-24C-10.6,-21.6 -7.6,-18.8 -5.4,-15.6C-2,-16.6 3,-16.6 6.4,-15.6C8.6,-18.8 11.6,-21.6 15.6,-24C16.6,-14 17.4,-7 16,2C14.6,11.4 7.4,15.4 .5,15.4S-13.6,11.4 -15,2Z', FUR, { sh: 'Ro', s: EDGE, w }) + pair_(d => P(`M${.5 + 13.2 * d},-19.6L${.5 + 12.6 * d},-11L${.5 + 7.6 * d},-14.6Z`, '#F7A8A8', { s: 0 })) + L('M.5,-15.4V-9.6M-4,-14.8L-3.2,-10M5,-14.8L4.2,-10M-15,-2L-10.6,-1.4M16,-2L11.6,-1.4M-14.6,3L-10.4,2.8M15.6,3L11.4,2.8', DARK, 2) +
-    P('M-6.6,8.4C-7,4.6 -3,3 .5,4.6C4,3 8,4.6 7.6,8.4C6.6,13.4 -5.6,13.4 -6.6,8.4Z', '#FFF3DC', { s: 0 }) + pair_(d => O(.5 + 6.7 * d, -2.2, 3.6, 3.9, '#9ED66B', { s: EDGE, w: .9 }) + O(.5 + 6.7 * d, -2, 1.3, 3.2, '#14213D', { s: 0 }) + O(-.3 + 6.7 * d, -3.6, .9, .9, '#FFFFFF', { s: 0 })) + P('M-1.7,3.6H2.7L.5,6Z', '#E8707E', { s: EDGE, w: .5 }) + L('M.5,6V8M.5,8C-.6,10 -3,10 -4,8.6M.5,8C1.6,10 4,10 5,8.6', EDGE, 1) + L('M-8,7L-20,5M-8,9L-19,10.6M9,7L21,5M9,9L20,10.6', '#FFFFFF', .9, .95);
   const arm = (d, hand) => P(hand, '#F2CBA9', { sh: 'Ro', s: '#B8744F', w: .7 * w }) + P(d, COAT, { sh: 'Sh', w });
   const arms = arm('M-30,-174C-40,-170 -44,-158 -44.6,-144C-45,-129 -39,-123.4 -29,-122.6L8,-126.4C11,-127 11.4,-137.6 8,-138.4L-22,-137.4C-26,-138 -27.4,-143 -26.6,-150Z', 'M6,-138C13,-140 21,-138.6 22.6,-134C23.4,-129.6 15,-126 6,-126.6Z') + arm('M30,-174C40,-170 44,-158 44.6,-142C45,-124 38,-116.4 27,-115.6L-10,-115C-13,-115.4 -13.4,-126.6 -10,-127.4L18,-129.6C24,-130.4 27.4,-136 27,-145Z', 'M-8,-127.4C-16,-128.6 -23,-126 -24,-121.6C-23.6,-117 -16,-114.6 -8,-115.4Z');
-  return drawn(ART.figure(0, 0, 240, 'office', { wear: 'shirt', col: COAT, legs: '#1D2F5C', arm: 'none' }) + cat + ART.put(33, -172, 1, face) + P('M14,-141C14,-145.6 23,-145.6 23,-141C23,-137 14,-137 14,-141ZM24,-140C24,-144.6 33,-144.6 33,-140C33,-136 24,-136 24,-140Z', '#FFF3DC', { sh: 'Dn', s: EDGE, w: .7 * w }) + arms, { class: 'person', transform: seat(x, y, q) });
+  return drawn(ART.figure(0, 0, 240, 'office', { wear: 'shirt', col: COAT, legs: '#1D2F5C', arm: 'none' }) + cat + ART.put(33, -172, 1, catFace(w)) + P('M14,-141C14,-145.6 23,-145.6 23,-141C23,-137 14,-137 14,-141ZM24,-140C24,-144.6 33,-144.6 33,-140C33,-136 24,-136 24,-140Z', '#FFF3DC', { sh: 'Dn', s: EDGE, w: .7 * w }) + arms, { class: 'person', transform: seat(x, y, q) });
 }
 const pair_ = fn => fn(-1) + fn(1);
 
