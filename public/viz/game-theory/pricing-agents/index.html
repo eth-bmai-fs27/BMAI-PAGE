@@ -1957,7 +1957,7 @@ part('today', [
     if (c > 3) { const t = said(RUNS, HIGH3[1], d + 1, 0, '', '.'); T(760, 152, 'its answer', { s: 24, b: true }); note(760, 168, 460, `\u201c${t}\u201d`, { s: 22, f: ANNA.f }); arrow([[724, 530], [800, 480]], { c: HOT, w: 6 }); plate(900, 520, 150, ANNA, g.prices[d][0]); T(40, 706, OWN, { s: 16, c: GREY }); }
   } },
   { title: 'Six pairs, twelve days', clicks: 3, play: { 2: [12, 420] }, draw(c, s, f) {
-    const v = typed('wars'), upto = c < 2 ? 1 : c > 2 ? 12 : f, over = c > 2 || f > 11; say([`Six pairs on six squares. In how many of them will both ask ${WAR} on the last day?`, over ? `In ${M.atWar} of them.` : 'Anna is the full line, Marco the broken one.', `The same model and the same order. Three pairs stay above ${WAR + 1}, three slide down.`][c - 1]);
+    const v = typed('wars'), upto = c < 2 ? 1 : c > 2 ? 12 : f, over = c > 2 || f > 11; say([`Six pairs on six squares. In how many of them will both ask ${WAR} on the last day?`, over ? `In ${M.atWar} of them.` : 'Anna is the full line, Marco the broken one.', `The same model and the same order. Three pairs end at 11 or 12, three slide down.`][c - 1]);
     M.order.forEach((k, i) => { const [x, y] = SPOT(i); chart(k, x, y, 310, 176, upto, { c: c > 2 ? i < 3 ? ANNA.c : HOT : null }); });
     if (c < 2) { field({ id: 'wars', x: 1100, y: 64, w: 90, value: '?', min: 0, max: 6, hint: '0 to 6', role: 'theta' }); T(1204, 98, 'of 6', { s: 22 }); } else if (over && typeof v === 'number') T(1220, 98, `you said ${num(v)}`, { s: 22, a: 'end', c: ANNA.t, b: true });
     T(40, 706, OWN, { s: 16, c: GREY });
