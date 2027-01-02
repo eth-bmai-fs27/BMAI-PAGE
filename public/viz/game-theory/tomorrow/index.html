@@ -2183,13 +2183,13 @@ part('value', [
     T(LEFT, ya - 50, 'a next day in 5 of 10 cases', { s: 22, b: true }); if (c > 1) all(ya, 72, .5, a); const e = strip(ya, A, { upto: a }); if (c < 2) { [14, 30, 46].forEach(q => dot(e + q, ya + 28, { r: 4, f: INK, w: 0 })); T(e + 84, ya + 40, '?', { s: 40, b: true, c: HOT }); }
     if (c > 2) { T(LEFT, yb - 50, `a next day in ${TEN(Q)} of 10 cases`, { s: 22, b: true }); all(yb, N.peace, Q, b); strip(yb, B, { upto: b }); }
     if (c > 3) {
-      box(600, 128, 620, 196, { f: LIT, r: 10 }); T(910, 172, 'whole row = first bar / chance of the end', { s: 27, a: 'middle', b: true }); T(910, 222, `36 / 0.5 = 72`, { s: 27, a: 'middle' }); T(910, 262, `36 / 0.2 = ${num(N.peace)}`, { s: 27, a: 'middle' }); T(910, 304, 'The name of such a row: geometric series.', { s: 22, a: 'middle' });
+      box(600, 128, 620, 160, { f: LIT, r: 10 }); T(910, 172, 'whole row = first bar / chance of the end', { s: 27, a: 'middle', b: true }); T(910, 222, `36 / 0.5 = 72`, { s: 27, a: 'middle' }); T(910, 262, `36 / 0.2 = ${num(N.peace)}`, { s: 27, a: 'middle' });
       T(LEFT, 620, `It fits the wheel: ${num(N.average)} days on average, with ${FIRST} francs each, are ${num(N.average * FIRST)} francs.`, { s: 24 });
     }
   } },
   { title: 'And if Anna cuts today?', clicks: 3, play: { 2: [44, 100] }, draw(c, s, f) {
     const P = pieces(FIRST, Q, 40), C = [ONCE, ...pieces(BACK * Q, Q, 40)], y1 = 204, y2 = 404, b = c < 2 ? 0 : c > 2 ? 41 : f < 9 ? f / 8 : Math.min(41, 1 + (f - 8) ** 1.45 / 4), e1 = LEFT + N.peace * SC, e2 = LEFT + N.cut * SC, e0 = LEFT + ONCE * SC;
-    say([`Marco plays Grudge. As long as Anna asks ${HIGH} francs, there is peace. It is worth ${num(N.peace)} francs.`, `If she cuts today, she earns ${ONCE} francs at once. From tomorrow on both ask ${LOW}, for ever: ${BACK} francs a day.`, `From tomorrow on: ${francs(BACK * Q)} / 0.2 = ${num(N.after)}, so **peace pays**. And if tomorrow is less likely?`][c - 1]);
+    say([`Marco plays Grudge. As long as Anna asks ${HIGH} francs, there is peace. It is worth ${num(N.peace)} francs.`, `If she cuts today, she earns ${ONCE} francs at once. From tomorrow on both ask ${LOW}, for ever: ${BACK} francs a day.`, `A cut today is worth ${ONCE} + ${num(N.after)} = ${num(N.cut)} francs, less than ${num(N.peace)}: **peace pays**. And if tomorrow is less likely?`][c - 1]);
     card(1044, 128, 'Grudge', { who: MARCO, nr: false, w: 176, h: 52 }); T(1030, 161, 'Marco plays', { s: 20, a: 'end', c: MARCO.t });
     T(LEFT, y1 - 18, 'Anna keeps the peace', { s: 24, b: true, c: ANNA.t }); strip(y1, P); span(LEFT, e1, y1 + 84, `${num(N.peace)} francs`, { s: 26 });
     if (c > 1) { T(LEFT, y2 - 18, 'Anna cuts today', { s: 24, b: true, c: ANNA.t }); strip(y2, C, { upto: b, f: k => k ? ANNA.f : LIT }); if (c < 3) { T(LEFT + 135, y2 + 88, 'today', { s: 22, a: 'middle' }); if (b > 2) T(e0 + 64, y2 + 88, 'tomorrow', { s: 22, a: 'middle' }); } }
