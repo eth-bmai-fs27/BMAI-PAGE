@@ -71,7 +71,7 @@ body.sheet { height: auto; overflow: visible; background: #fff; }
 <div id="bar"><div id="mark">BMAI</div><div id="parts"></div><select id="jump" aria-label="Slide"></select><div id="where"><span id="pos"></span><span id="clicks"></span></div><button id="full">Full screen</button><button id="back">Back</button><button id="next">Next</button></div></div>
 <script>
 'use strict';
-const PAGE = {"title": "The ad auction", "parts": [{"id": "bid", "name": "What do you bid?", "short": "1 Your bid", "what": "One place for an ad below the answer of an assistant, and three shops that want it.", "first": 1}, {"id": "second", "name": "One change of the rule", "short": "2 One change", "what": "The highest bid still wins. Only the price changes.", "first": 6}, {"id": "clicks", "name": "Who gets clicked?", "short": "3 Clicks", "what": "A bid is for a click. And if nobody clicks?", "first": 12}, {"id": "places", "name": "Several places", "short": "4 Places", "what": "Two places below the answer. Does the rule still do its work?", "first": 15}, {"id": "use", "name": "In use", "short": "5 In use", "what": "Who bids today, by which rule, and what to ask before money goes in.", "first": 18}], "only": false, "apart": true, "story": [1]};
+const PAGE = {"title": "The ad auction", "parts": [{"id": "bid", "name": "What do you bid?", "short": "1 Your bid", "what": "One place for an ad below the answer of an assistant, and three shops that want it.", "first": 1}, {"id": "second", "name": "One change of the rule", "short": "2 One change", "what": "The highest bid still wins. Only the price changes.", "first": 6}, {"id": "clicks", "name": "Who gets clicked?", "short": "3 Clicks", "what": "A bid is for a click. And if nobody clicks?", "first": 11}, {"id": "places", "name": "Several places", "short": "4 Places", "what": "Two places below the answer. Does the rule still do its work?", "first": 14}, {"id": "use", "name": "In use", "short": "5 In use", "what": "Who bids today, by which rule, and what to ask before money goes in.", "first": 17}], "only": false, "apart": true, "story": [1]};
 const N = {"seed": 7, "auctions": 1000, "top": 10, "people": 100, "buyers": 10, "purchase": 60, "value": 6, "bids": [1, 2, 3, 4, 5, 6, 7, 8, 9], "rounds": [[3.24, 1.51], [6.51, 0.72], [5.36, 3.66], [0.58, 5.07], [0.37, 4.34], [0.7, 0.91], [4.25, 8.27], [1.24, 2.23], [6.27, 9.48], [5.77, 3.97], [9.76, 0.47], [8.58, 2.9], [1.44, 1.18], [3.08, 8.16], [1.81, 5.82], [6.39, 3.72], [5.48, 0.63], [0.6, 2.06], [6.8, 4.28], [3.14, 5.86], [4.53, 3.0], [7.94, 6.99], [2.44, 5.74], [5.25, 8.75], [7.29, 2.88], [9.8, 1.18], [4.18, 7.57], [1.52, 4.89], [0.39, 6.68], [7.65, 5.73]], "first": {"rule": 1, "others": 2, "profit": [50, 180, 336, 356, 275, 0, -493, -1264, -2424], "wins": [10, 45, 112, 178, 275, 380, 493, 632, 808], "best": 4}, "second": {"rule": 2, "others": 2, "profit": [52, 209, 444, 606, 748, 801, 741, 528, 82], "wins": [10, 45, 112, 178, 275, 380, 493, 632, 808], "best": 6}, "crowd": {"first": [{"rule": 1, "others": 1, "profit": [585, 920, 984, 856, 520, 0, -715, -1610, -2733], "wins": [117, 230, 328, 428, 520, 612, 715, 805, 911], "best": 3}, {"rule": 1, "others": 2, "profit": [50, 180, 336, 356, 275, 0, -493, -1264, -2424], "wins": [10, 45, 112, 178, 275, 380, 493, 632, 808], "best": 4}, {"rule": 1, "others": 5, "profit": [0, 0, 21, 28, 40, 0, -169, -660, -1752], "wins": [0, 0, 7, 14, 40, 92, 169, 330, 584], "best": 5}], "second": [{"rule": 2, "others": 1, "profit": [649, 1162, 1510, 1758, 1896, 1946, 1894, 1760, 1500], "wins": [117, 230, 328, 428, 520, 612, 715, 805, 911], "best": 6}, {"rule": 2, "others": 2, "profit": [52, 209, 444, 606, 748, 801, 741, 528, 82], "wins": [10, 45, 112, 178, 275, 380, 493, 632, 808], "best": 6}, {"rule": 2, "others": 5, "profit": [0, 0, 24, 41, 77, 101, 55, -190, -842], "wins": [0, 0, 7, 14, 40, 92, 169, 330, 584], "best": 6}]}, "hold": [{"other": 3, "bid": [true, 3, 3.0], "truth": [true, 3, 3.0]}, {"other": 5, "bid": [false, 0, 0], "truth": [true, 5, 1.0]}, {"other": 8, "bid": [false, 0, 0], "truth": [false, 0, 0]}], "loud": [{"other": 3, "bid": [true, 3, 3.0], "truth": [true, 3, 3.0]}, {"other": 7, "bid": [true, 7, -1.0], "truth": [false, 0, 0]}, {"other": 9, "bid": [false, 0, 0], "truth": [false, 0, 0]}], "clicks": {"anna": {"bid": 6, "clicks": 2}, "marco": {"bid": 4, "clicks": 5}, "score": {"anna": 12, "marco": 20}, "price": 2.4, "wrong": 2, "wrongScore": 8, "annaPrice": 4.0, "money": {"right": 12.0, "wrong": 8.0}}, "places": {"clicks": [100, 80], "values": {"anna": 10, "marco": 8, "nora": 2}, "lie": 7, "honest": {"anna": {"place": 0, "clicks": 100, "pays": 800, "profit": 200}, "marco": {"place": 1, "clicks": 80, "pays": 160, "profit": 480}, "nora": {"place": 2, "clicks": 0, "pays": 0, "profit": 0}}, "lieResult": {"anna": {"place": 1, "clicks": 80, "pays": 160, "profit": 640}, "marco": {"place": 0, "clicks": 100, "pays": 700, "profit": 100}, "nora": {"place": 2, "clicks": 0, "pays": 0, "profit": 0}}, "damage": {"anna": {"place": 0, "clicks": 100, "pays": 320, "profit": 680}, "marco": {"place": 1, "clicks": 80, "pays": 160, "profit": 480}, "nora": {"place": 2, "clicks": 0, "pays": 0, "profit": 0}}, "damageLie": {"anna": {"place": 1, "clicks": 80, "pays": 160, "profit": 640}, "marco": {"place": 0, "clicks": 100, "pays": 300, "profit": 500}, "nora": {"place": 2, "clicks": 0, "pays": 0, "profit": 0}}, "loss": [160, 160], "one": 8}, "program": {"sale": 20, "budget": 200, "chances": [20, 2], "bids": [4.0, 0.4]}, "papers": {"shading": [2.4, 2.4, 8.6], "gmv": 2.81, "roi": 3.36, "programs": 48, "chances": "10 million"}};
 /* art.js: the drawings of the Blueprint pages that are more than lines: the robot, the spy, the robot opened, the brain, people. window.ART. ASCII only.
    Light comes from the upper left. A form is a flat colour, over it one of a few shared gradients (white light, navy shadow), then a thin outline; so every colour gets the same light. ART.DEFS holds the gradients; in a
@@ -1214,6 +1214,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1229,19 +1237,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1474,7 +1482,7 @@ const ASKS = 'I am looking for a chocolate present.', ANSWER = 'A box of filled 
 function profits(o) {
   const [lo, hi] = [o.lo, o.hi], Y = v => o.y + (hi - v) / (hi - lo) * o.h, step = o.w / 9, bw = step * .72, X = k => o.x + (k + .5) * step, s = o.s || 21, upto = o.upto == null ? 9 : o.upto, zero = Y(0);
   o.p.slice(0, upto).forEach((v, k) => {
-    const g = o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
+    const g = o.gs ? o.gs[k] : o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
     if (cut && g >= 1) { const y = Y(lo) - 16; path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: WHITE, w: 7 }); path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: q.c, w: 2 }); }
     const ss = v < 0 && o.ls ? o.ls : s; if (g >= 1 && !(o.few && v < 0) && !(o.few === 'best' && k !== (o.best || 0) - 1)) T(X(k), v > 0 ? Y(v) - (o.few === 'best' ? 21 : 8) : v === 0 ? zero - 8 : Y(Math.max(v, lo)) + ss + 4, num(v, 0), { s: ss, a: 'middle', b: true, c: v > 0 ? GAIN.t : v < 0 ? LOSS.t : INK });
   });
@@ -1499,6 +1507,17 @@ const robot = (x, y, h, o) => bigBot(x, y, h, null, o);
 const source = (x, y, str, url, o = {}) => link(x, y, str, url, Object.assign({ s: 18 }, o));
 
 function stack(x, y, h, n, each, who, u, o = {}) { range(n).forEach(i => box(x + i * each * u, y, each * u, h, { f: who.f, c: who.c, w: 2, r: 0, d: who.d })); if (o.str) T(x + n * each * u + 14, y + h / 2 + 9, o.str, { s: o.s || 26, b: true, c: who.t }); }
+
+function lines3(data, o = {}) {
+  const X = v => 330 + (v - 1) * 85, names = ['one other shop', 'two other shops', 'five other shops'];
+  data.forEach((d, k) => {
+    const y = 190 + 112 * k, from = k ? data[k - 1].best : d.best, t = o.t ? o.t(k) : 1; if (t <= 0) return;
+    if (o.join && k) line(X(d.best), y - 66, X(d.best), y - 22, { c: GAIN.c, w: 6 });
+    T(40, y + 9, names[k], { s: 26, b: true }); line(X(1), y, X(9), y, { w: 3 }); range(9).forEach(i => { line(X(i + 1), y - 7, X(i + 1), y + 7, { w: 2 }); T(X(i + 1), y + 42, String(i + 1), { s: 23, a: 'middle', b: t >= 1 && i + 1 === d.best }); });
+    dot(X(from + (d.best - from) * ease(t)), y, { r: 19, f: GAIN.f, c: GAIN.c, w: 5 }); if (t >= 1) T(X(9) + 44, y + 10, `${num(d.profit[d.best - 1])} francs`, { s: 30, b: true, c: GAIN.t });
+  });
+  T(X(9) + 44, 148, 'profit at the best bid', { s: 20, c: GREY });
+}
 
 const STALLS = [[560, ANNA], [800, MARCO], [1040, NORA]], OPENAI = 'https://help.openai.com/en/articles/20001634-bidding-strategies-and-pricing-for-chatgpt-ads';
 const BUYS = [3, 14, 22, 37, 41, 56, 63, 78, 85, 97];                                        // which ten of the hundred buy: spread over the crowd
@@ -1556,9 +1575,9 @@ part('bid', [
   { title: '1,000 auctions', clicks: 3, play: { 2: [72, 60] }, draw(c, s, f) {
     const q = { x: 130, y: 168, w: 1090, h: 440, p: N.first.profit, lo: -2480, hi: 420, s: 23, xl: 'the bid, always the same, in francs', dots: said('bid') };
     say(['A program plays 1,000 auctions, always with one bid. Hands up, which earns most: 4, 5 or 6?', 'Marco and Nora bid between 0 and 10 francs. The profit of 1,000 auctions, bid by bid.', `Best: ${N.first.best}. Who bids ${money(VAL)}, the whole value, always earns exactly nothing.`][c - 1]);
-    const k = c < 2 ? 0 : c < 3 ? Math.min(9, Math.ceil(f / 8)) : 9, B = profits(Object.assign(q, { upto: k, t: c === 2 ? ease((f - 8 * (k - 1)) / 8) : 1, best: c > 2 ? N.first.best : null }));
-    T(130, 150, 'profit of 1,000 auctions, in francs', { s: 21 }); if (c < 2) { range(9).forEach(i => pop('ask' + i, B.x(i + 1), 390, () => T(0, 0, '?', { s: 64, a: 'middle', b: true, c: i === 3 || i === 4 || i === 5 ? HOT : PALE }), { at: .07 * i })); if (said('bid').length) T(130, 660, 'black points: the bids of this room', { s: 20, c: GREY }); T(40, 704, 'The bids of Marco and Nora are drawn at random, once, and stay the same on all slides.', { s: 18, c: GREY }); return; }
-    if (c > 2) { face('anna', 260, 600, 190, 'bored'); talk(360, 320, 420, `I bid ${money(VAL)}. I won ${num(N.first.wins[5])} times and paid ${money(VAL)} each time, for a click worth ${money(VAL)}. Wonderful.`, { to: [300, 470], who: ANNA, s: 23, at: .3 }); arrow([[B.x(5), 318], [B.x(5), B.zero + 12]], { c: HOT, w: 3 }); }
+    const START = [50, 38, 26, 0, 8, 16, 32, 44, 58], B = profits(Object.assign(q, { gs: START.map(a => c < 2 ? 0 : c > 2 ? 1 : ease(clamp((f - a) / 12, 0, 1))), upto: c < 2 ? 0 : 9, best: c > 2 ? N.first.best : null }));   // 4, 5 and 6 fill first
+    T(130, 150, 'profit of 1,000 auctions, in francs', { s: 21 }); if (c < 2) { [3, 4, 5].forEach((i, j) => pop('ask' + i, B.x(i), 390, () => { box(-B.bw / 2, -80, B.bw, 250, { f: LIT, c: HOT, w: 3, d: '10 8', r: 4 }); T(0, 72, '?', { s: 96, a: 'middle', b: true, c: HOT }); }, { at: .15 * j })); if (said('bid').length) T(130, 660, 'black points: the bids of this room', { s: 20, c: GREY }); T(40, 704, 'The bids of Marco and Nora are drawn at random, once, and stay the same on all slides.', { s: 18, c: GREY }); return; }
+    if (c > 2) { face('anna', 260, 600, 190, 'bored'); talk(360, 320, 420, `I bid ${money(VAL)}. I won ${num(N.first.wins[5])} times and paid ${money(VAL)} each time, for a click worth ${money(VAL)}. Wonderful.`, { to: [300, 470], who: ANNA, s: 23, at: .3 }); arrow([[B.x(5), 318], [B.x(5), B.zero + 36]], { c: HOT, w: 3 }); }
   } },
   { title: 'A bid below the value', clicks: 3, play: { 2: [26, 70] }, draw(c, s, f) {
     const g = { x: 150, u: 54, y: 176 }, X = v => g.x + v * g.u;
@@ -1574,8 +1593,7 @@ part('bid', [
       flag(X(VAL), g.y, Y(2) + 100); T(40, 590, 'The lower her bid, the more she keeps when she wins, and the less often she wins.', { s: 24 }); T(40, 704, 'Two other shops, the same 1,000 auctions.', { s: 18, c: GREY });
       return;
     }
-    N.crowd.first.forEach((d, k) => { const x = 40 + 410 * k, ends = c > 2 ? 1 : ease(f / 26), hi = [1120, 410, 46][k], lo = -hi * .35; T(x + 190, 152, ['one other shop', 'two other shops', 'five other shops'][k], { s: 24, a: 'middle', b: true }); profits({ x, y: 186, w: 380, h: 250, p: d.profit, lo, hi, s: 18, grow: ends, few: 'best', best: ends >= 1 ? d.best : null }); if (ends >= 1) T(x + 190, 486, `best bid: ${d.best}`, { s: 28, a: 'middle', b: true }); });
-    T(40, 709, 'profit of 1,000 auctions for the bids 1 to 9, in francs', { s: 18, c: GREY });
+    lines3(N.crowd.first, { t: k => c > 2 ? 1 : clamp((f - 8 * k) / 8, 0, 1) });
     if (c > 2) { [[ANNA, 320], [MARCO, 640], [NORA, 960]].forEach(([who, x]) => { icon(who.icon, x, 684, 152); });
     [['Marco thinks I bid 4\u2026', 352, [338, 580], ANNA], ['She thinks that I think\u2026', 672, [658, 580], MARCO], ['I just pick a number.', 992, [978, 580], NORA]].forEach(([str, x, to, who], k) => talk(x, 512, 268, str, { to, who, s: 21, at: .3 + .6 * k })); [[390, 560], [710, 880]].forEach(([a, b]) => { arrow([[a, 630], [b, 630]], { c: GREY, w: 3, d: '8 6' }); arrow([[b, 656], [a, 656]], { c: GREY, w: 3, d: '8 6' }); }); }
   } },
@@ -1615,6 +1633,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -1630,19 +1656,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -1875,7 +1901,7 @@ const ASKS = 'I am looking for a chocolate present.', ANSWER = 'A box of filled 
 function profits(o) {
   const [lo, hi] = [o.lo, o.hi], Y = v => o.y + (hi - v) / (hi - lo) * o.h, step = o.w / 9, bw = step * .72, X = k => o.x + (k + .5) * step, s = o.s || 21, upto = o.upto == null ? 9 : o.upto, zero = Y(0);
   o.p.slice(0, upto).forEach((v, k) => {
-    const g = o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
+    const g = o.gs ? o.gs[k] : o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
     if (cut && g >= 1) { const y = Y(lo) - 16; path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: WHITE, w: 7 }); path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: q.c, w: 2 }); }
     const ss = v < 0 && o.ls ? o.ls : s; if (g >= 1 && !(o.few && v < 0) && !(o.few === 'best' && k !== (o.best || 0) - 1)) T(X(k), v > 0 ? Y(v) - (o.few === 'best' ? 21 : 8) : v === 0 ? zero - 8 : Y(Math.max(v, lo)) + ss + 4, num(v, 0), { s: ss, a: 'middle', b: true, c: v > 0 ? GAIN.t : v < 0 ? LOSS.t : INK });
   });
@@ -1900,6 +1926,17 @@ const robot = (x, y, h, o) => bigBot(x, y, h, null, o);
 const source = (x, y, str, url, o = {}) => link(x, y, str, url, Object.assign({ s: 18 }, o));
 
 function stack(x, y, h, n, each, who, u, o = {}) { range(n).forEach(i => box(x + i * each * u, y, each * u, h, { f: who.f, c: who.c, w: 2, r: 0, d: who.d })); if (o.str) T(x + n * each * u + 14, y + h / 2 + 9, o.str, { s: o.s || 26, b: true, c: who.t }); }
+
+function lines3(data, o = {}) {
+  const X = v => 330 + (v - 1) * 85, names = ['one other shop', 'two other shops', 'five other shops'];
+  data.forEach((d, k) => {
+    const y = 190 + 112 * k, from = k ? data[k - 1].best : d.best, t = o.t ? o.t(k) : 1; if (t <= 0) return;
+    if (o.join && k) line(X(d.best), y - 66, X(d.best), y - 22, { c: GAIN.c, w: 6 });
+    T(40, y + 9, names[k], { s: 26, b: true }); line(X(1), y, X(9), y, { w: 3 }); range(9).forEach(i => { line(X(i + 1), y - 7, X(i + 1), y + 7, { w: 2 }); T(X(i + 1), y + 42, String(i + 1), { s: 23, a: 'middle', b: t >= 1 && i + 1 === d.best }); });
+    dot(X(from + (d.best - from) * ease(t)), y, { r: 19, f: GAIN.f, c: GAIN.c, w: 5 }); if (t >= 1) T(X(9) + 44, y + 10, `${num(d.profit[d.best - 1])} francs`, { s: 30, b: true, c: GAIN.t });
+  });
+  T(X(9) + 44, 148, 'profit at the best bid', { s: 20, c: GREY });
+}
 
 const DEMO = [4, 6, 8, 5.5], ROWS2 = 11;
 const played = () => { const b = said('bid'); return b.length ? { list: roundsof(b), own: true } : { list: roundsof(DEMO), own: false }; };
@@ -1951,20 +1988,16 @@ part('second', [
   } },
   { title: 'Hold back: bid 4', clicks: 3, play: { 2: [24, 50], 3: [24, 50] }, draw(c, s, f) { say(c < 3 ? `Anna writes 4. The truth would be ${VAL}. Is it better, worse, or the same?` : 'Holding back never helps, and sometimes it costs a franc. And writing more?'); duel(4, N.hold, c, ['With 6 she would win too and pay the same.', 'With 6 she would win and keep 1 franc.', 'With 6 she would not win either.'][c - 1], c > 1 ? f / 24 : 1); } },
   { title: 'Exaggerate: bid 8', clicks: 3, play: { 2: [24, 50], 3: [24, 50] }, draw(c, s, f) { say(c < 3 ? `And if Anna writes more than the click is worth?` : `Writing more never helps, and sometimes it costs a franc. So: write ${VAL}?`); duel(8, N.loud, c, ['With 6 she would win too and pay the same.', 'With 6 she would not win, and lose nothing.', 'With 6 she would not win either.'][c - 1], c > 1 ? f / 24 : 1); } },
-  { title: 'The truth: bid 6', clicks: 4, play: { 2: [72, 50], 4: [26, 70] }, draw(c, s, f) {
-    say(['With a bid of 6, Anna wins exactly where she wants to win.', 'The same 1,000 auctions under the new rule. Watch the old hill: where is the peak now?', 'If the winner pays its own bid, 4 is best. If it pays the second bid, the truth is best: 6.', 'With 1, 2 or 5 other shops, 6 stays best: nobody has to guess any more. Who thought of this?'][c - 1]);
+  { title: 'The truth: bid 6', clicks: 5, play: { 3: [62, 50], 5: [26, 60] }, draw(c, s, f) {
+    say(['With a bid of 6, Anna wins exactly where she wants to win.', 'New rule, the same 1,000 auctions. Where is the peak now: 4, 6 or 8?', 'The peak has moved to the truth.', 'If the winner pays its own bid, 4 is best. If it pays the second bid, the truth is best: 6.', 'With 1, 2 or 5 other shops, 6 stays best: nobody has to guess. But not every ad is clicked.'][c - 1]);
     if (c < 2) { const { y } = LINE; band(0, VAL, y - 46, 40, 'Anna wants to win', { good: true }); band(VAL, 10, y - 46, 40, 'she does not'); band(0, VAL, y + 50, 40, 'with a bid of 6, she wins', { plain: true }); line(LX(VAL), y + 50, LX(10), y + 50, { c: PALE, w: 2, d: '6 5' }); line(LX(VAL), y + 90, LX(10), y + 90, { c: PALE, w: 2, d: '6 5' }); T((LX(VAL) + LX(10)) / 2, y + 77, 'she does not win', { s: 20, a: 'middle', c: GREY }); scale({ x0: LINE.x0, u: LINE.u, y, label: 'francs', s: 22 }); flag(LX(VAL), y - 210, y + 130, { s: 24 }); pin(LX(VAL), y - 50, `Anna writes ${VAL}`, { up: true, c: ANNA.c, f: ANNA.f, t: ANNA.t, far: 50, s: 24 }); T(LINE.x0, 560, 'A lower bid misses some of the good wins. A higher bid adds some of the bad ones.', { s: 25, w: 1100 }); return; }
-    if (c === 2) { const t = ease(clamp((f - 20) / 48, 0, 1)), p = N.second.profit.map((v, k) => N.first.profit[k] + (v - N.first.profit[k]) * t); profits({ x: 130, y: 176, w: 1090, h: 430, p, lo: -120, hi: 880, s: 23, grow: t > 0 && t < 1 ? .999 : 1, xl: 'the bid, always the same, in francs', best: t >= 1 ? N.second.best : t <= 0 ? N.first.best : null }); T(130, 158, `profit of 1,000 auctions, in francs: ${t > 0 ? 'the winner pays the second bid' : 'the winner pays its own bid'}`, { s: 21 }); return; }
-    if (c === 3) { [[N.first, 'The winner pays its own bid'], [N.second, 'The winner pays the second bid']].forEach(([d, str], k) => { const x = 40 + 620 * k; T(x + 280, 150, str, { s: 25, a: 'middle', b: true }); profits({ x, y: 184, w: 560, h: 420, p: d.profit, lo: -560, hi: 880, s: 20, ls: 17, best: d.best }); }); T(40, 660, 'the same 1,000 auctions, profit in francs', { s: 20, c: GREY }); return; }
-    N.crowd.second.forEach((d, k) => { const x = 40 + 410 * k, t = ease(f / 26), hi = [2200, 880, 118][k]; T(x + 190, 152, ['one other shop', 'two other shops', 'five other shops'][k], { s: 24, a: 'middle', b: true }); profits({ x, y: 186, w: 380, h: 270, p: d.profit, lo: -hi * .35, hi, s: 18, grow: t, few: 'best', best: t >= 1 ? d.best : null }); if (t >= 1) T(x + 190, 500, `best bid: ${d.best}`, { s: 28, a: 'middle', b: true }); });
-    if (c === 4 && f >= 26) T(40, 580, 'Game theory has a name for a bid that is best whatever the others do: a **dominant strategy**.', { s: 25, w: 1160 }); T(40, 704, 'profit of 1,000 auctions for the bids 1 to 9, in francs', { s: 18, c: GREY });
-  } },
-  { title: 'Who found it?', clicks: 2, draw(c) {
-    say(['William Vickrey, an economist in New York, wrote it down in 1961.', 'In 1996, a Nobel Prize. But one thing is still missing: not every ad gets clicked.'][c - 1]);
-    box(60, 132, 330, 420, { f: '#fdfdfb', w: 2.5, r: 4 }); T(225, 176, 'The Journal of Finance', { s: 20, a: 'middle', c: GREY }); T(225, 200, 'March 1961', { s: 18, a: 'middle', c: GREY }); line(90, 214, 360, 214, { c: PALE }); T(225, 262, 'Counterspeculation,\nAuctions, and\nCompetitive Sealed\nTenders', { s: 25, a: 'middle', b: true }); T(225, 406, 'William Vickrey', { s: 21, a: 'middle' }); range(4).forEach(k => line(90, 440 + 22 * k, 360 - (k === 3 ? 120 : 0), 440 + 22 * k, { c: HAIR, w: 3 }));
-    source(60, 582, 'Vickrey, Journal of Finance, 1961', 'https://doi.org/10.1111/j.1540-6261.1961.tb02789.x');
-    T(440, 160, 'His result, said simply:', { s: 22, c: GREY }); T(440, 200, 'If the winner pays the second bid, nobody gains by hiding what the thing is worth to them.', { s: 27, w: 760, b: true });
-    if (c > 1) { dot(478, 330, { r: 34, f: LIT, c: INK, w: 3 }); T(478, 338, '1996', { s: 20, a: 'middle', b: true }); path([[458, 360], [450, 400], [470, 388], [478, 402], [486, 388], [506, 400], [498, 360]], { f: '#dbe6f4', c: INK, w: 2.5, z: true }); T(540, 320, 'Nobel Prize in Economics, 1996', { s: 24, b: true }); T(540, 354, 'for the study of incentives when one side knows more than the other. Here: Anna knows what a click is worth, the auction does not.', { s: 21, w: 690 }); source(540, 430, 'The Nobel Prize, motivation of 1996', 'https://www.nobelprize.org/prizes/economic-sciences/1996/summary/'); }
+    if (c < 4) { const t = c < 3 ? 0 : ease(clamp((f - 10) / 48, 0, 1)), p = N.second.profit.map((v, k) => N.first.profit[k] + (v - N.first.profit[k]) * t), B = profits({ x: 130, y: 176, w: 1090, h: 430, p, lo: -120, hi: 880, s: 23, grow: t > 0 && t < 1 ? .999 : 1, xl: 'the bid, always the same, in francs', best: t >= 1 ? N.second.best : t <= 0 ? N.first.best : null });
+      if (c > 2) path(N.first.profit.map((v, k) => [B.x(k), B.y(Math.max(v, -120))]), { c: INK, w: 3, d: '3 8' });
+      T(130, 158, `profit of 1,000 auctions, in francs: ${c > 2 ? 'the winner pays the second bid (dotted: its own bid)' : 'the winner pays its own bid'}`, { s: 21 }); return; }
+    if (c === 4) { [[N.first, 'The winner pays its own bid'], [N.second, 'The winner pays the second bid']].forEach(([d, str], k) => { const x = 40 + 620 * k; T(x + 280, 150, str, { s: 25, a: 'middle', b: true }); profits({ x, y: 184, w: 560, h: 420, p: d.profit, lo: -560, hi: 880, s: 20, ls: 17, best: d.best }); }); T(40, 660, 'the same 1,000 auctions, profit in francs', { s: 20, c: GREY }); return; }
+    lines3(N.crowd.second, { t: k => clamp((f - 8 * k) / 8, 0, 1), join: f >= 26 });
+    if (f >= 26) { T(40, 540, 'A bid that is best whatever the others do has a name: a **dominant strategy**.', { s: 28, w: 1200 }); dot(60, 606, { r: 18, f: LIT, c: INK, w: 3 }); path([[50, 622], [46, 648], [60, 638], [74, 648], [70, 622]], { f: '#dbe6f4', c: INK, w: 2, z: true }); T(96, 614, 'William Vickrey, 1961. Nobel Prize in Economics, 1996.', { s: 25, b: true }); source(96, 662, 'Vickrey, Journal of Finance, 1961', 'https://doi.org/10.1111/j.1540-6261.1961.tb02789.x'); source(520, 662, 'The Nobel Prize, motivation of 1996', 'https://www.nobelprize.org/prizes/economic-sciences/1996/summary/'); }
+    T(40, 704, 'profit of 1,000 auctions, in francs; the same bids of the other shops as before', { s: 18, c: GREY });
   } },
 ]);
 
@@ -2002,6 +2035,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2017,19 +2058,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2262,7 +2303,7 @@ const ASKS = 'I am looking for a chocolate present.', ANSWER = 'A box of filled 
 function profits(o) {
   const [lo, hi] = [o.lo, o.hi], Y = v => o.y + (hi - v) / (hi - lo) * o.h, step = o.w / 9, bw = step * .72, X = k => o.x + (k + .5) * step, s = o.s || 21, upto = o.upto == null ? 9 : o.upto, zero = Y(0);
   o.p.slice(0, upto).forEach((v, k) => {
-    const g = o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
+    const g = o.gs ? o.gs[k] : o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
     if (cut && g >= 1) { const y = Y(lo) - 16; path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: WHITE, w: 7 }); path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: q.c, w: 2 }); }
     const ss = v < 0 && o.ls ? o.ls : s; if (g >= 1 && !(o.few && v < 0) && !(o.few === 'best' && k !== (o.best || 0) - 1)) T(X(k), v > 0 ? Y(v) - (o.few === 'best' ? 21 : 8) : v === 0 ? zero - 8 : Y(Math.max(v, lo)) + ss + 4, num(v, 0), { s: ss, a: 'middle', b: true, c: v > 0 ? GAIN.t : v < 0 ? LOSS.t : INK });
   });
@@ -2288,13 +2329,24 @@ const source = (x, y, str, url, o = {}) => link(x, y, str, url, Object.assign({ 
 
 function stack(x, y, h, n, each, who, u, o = {}) { range(n).forEach(i => box(x + i * each * u, y, each * u, h, { f: who.f, c: who.c, w: 2, r: 0, d: who.d })); if (o.str) T(x + n * each * u + 14, y + h / 2 + 9, o.str, { s: o.s || 26, b: true, c: who.t }); }
 
-const TWO = [{ who: ANNA, ...N.clicks.anna, loud: 'THE BEST OF THE WORLD!' }, { who: MARCO, ...N.clicks.marco, loud: '24 pieces, made today' }], SC = N.clicks.score, CLICKERS = [[7, 63], [4, 28, 45, 71, 90]];
+function lines3(data, o = {}) {
+  const X = v => 330 + (v - 1) * 85, names = ['one other shop', 'two other shops', 'five other shops'];
+  data.forEach((d, k) => {
+    const y = 190 + 112 * k, from = k ? data[k - 1].best : d.best, t = o.t ? o.t(k) : 1; if (t <= 0) return;
+    if (o.join && k) line(X(d.best), y - 66, X(d.best), y - 22, { c: GAIN.c, w: 6 });
+    T(40, y + 9, names[k], { s: 26, b: true }); line(X(1), y, X(9), y, { w: 3 }); range(9).forEach(i => { line(X(i + 1), y - 7, X(i + 1), y + 7, { w: 2 }); T(X(i + 1), y + 42, String(i + 1), { s: 23, a: 'middle', b: t >= 1 && i + 1 === d.best }); });
+    dot(X(from + (d.best - from) * ease(t)), y, { r: 19, f: GAIN.f, c: GAIN.c, w: 5 }); if (t >= 1) T(X(9) + 44, y + 10, `${num(d.profit[d.best - 1])} francs`, { s: 30, b: true, c: GAIN.t });
+  });
+  T(X(9) + 44, 148, 'profit at the best bid', { s: 20, c: GREY });
+}
+
+const TWO = [{ who: ANNA, ...N.clicks.anna, loud: 'THE BEST IN THE WORLD!' }, { who: MARCO, ...N.clicks.marco, loud: '24 pieces, made today' }], SC = N.clicks.score, CLICKERS = [[7, 63], [4, 28, 45, 71, 90]];
 const KDD13 = 'https://doi.org/10.1145/2487575.2488200';
 const seen = (x, k, n) => range(100).forEach(i => { const at_ = CLICKERS[k].indexOf(i), on = at_ >= 0 && at_ < n; customer(x + 16 + (i % 20) * 28.5, 318 + Math.floor(i / 20) * 46, 44, on ? { c: TWO[k].who.c, box: TWO[k].who } : { c: '#b9c1c8' }); });
 
 both('clicks', () => {
   town(500, { x: 700, w: 540, first: 4 });
-  box(712, 132, 270, 108, { f: ANNA.f, c: ANNA.c, w: 4, r: 8 }); T(847, 178, 'THE BEST OF', { s: 28, a: 'middle', b: true, c: ANNA.t }); T(847, 216, 'THE WORLD!!!', { s: 28, a: 'middle', b: true, c: ANNA.t });
+  box(712, 132, 270, 108, { f: ANNA.f, c: ANNA.c, w: 4, r: 8 }); T(847, 178, 'THE BEST IN', { s: 28, a: 'middle', b: true, c: ANNA.t }); T(847, 216, 'THE WORLD!!!', { s: 28, a: 'middle', b: true, c: ANNA.t });
   after(.3, () => how('set', () => group({}, () => [[712, 132, -1, -1], [847, 132, 0, -1], [982, 132, 1, -1], [712, 240, -1, 1]].forEach(([x, y, dx, dy]) => line(x + 10 * dx, y + 10 * dy, x + 36 * dx, y + 36 * dy, { c: HOT, w: 5 })))));
   box(1012, 190, 224, 70, { f: MARCO.f, c: MARCO.c, w: 2.5, r: 6, d: MARCO.d }); T(1124, 233, '24 pieces, made today', { s: 19, a: 'middle', b: true, c: MARCO.t });
   customer(776, 500, 150, { c: GREY }); talk(728, 276, 170, 'Says who?', { to: [776, 372], s: 26, at: .9 });
@@ -2324,7 +2376,7 @@ part('clicks', [
     if (done) { T(40, 470, `${SC.anna} francs for 5 clicks: ${SC.anna} / 5 = **${money(N.clicks.price)} francs a click**`, { s: 28 }); T(40, 510, 'One centime less, and Anna would be in front.', { s: 23, c: GREY }); if (guess != null) T(40, 590, Math.abs(guess - N.clicks.price) < .005 ? `Your guess: ${money(guess)} francs. Exactly.` : `Your guess: ${money(guess)} francs.`, { s: 24, c: MARCO.t }); }
   } },
   { title: 'Where the 5 of 100 come from', clicks: 3, draw(c) {
-    say(['Before the auction, nobody knows who will click. A trained model predicts it.', 'Google described its model in 2013: it made \u201cpredictions many billions of times per day\u201d.', 'Say the model says 2 instead of 5 for Marco: the wrong shop wins. And if there are two places?'][c - 1]);
+    say(['Before the auction, nobody knows who will click. A trained model predicts it.', 'Google described its model in 2013: it made \u201cpredictions many billions of times per day\u201d.', 'Say the model says 2 instead of 5 for Marco: the wrong shop wins.'][c - 1]);
     const B = [470, 150, 300, 200];
     box(40, 150, 330, 82, { r: 8, w: 2.5 }); T(56, 182, 'the words of the search', { s: 20, c: GREY }); T(56, 214, '\u201cchocolate present\u201d', { s: 24, b: true }); ad(40, 262, 330, 92, MARCO, { words: 'the text of the ad' });
     box(...B, { f: '#e9edf0', w: 3, r: 12 }); T(B[0] + B[2] / 2, 236, 'a trained model', { s: 27, a: 'middle', b: true }); T(B[0] + B[2] / 2, 272, 'from clicks of the past', { s: 21, a: 'middle', c: GREY }); arrow([[374, 192], [466, 220]], { w: 4 }); arrow([[374, 308], [466, 282]], { w: 4 }); arrow([[774, 250], [862, 250]], { w: 4 });
@@ -2371,6 +2423,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2386,19 +2446,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -2631,7 +2691,7 @@ const ASKS = 'I am looking for a chocolate present.', ANSWER = 'A box of filled 
 function profits(o) {
   const [lo, hi] = [o.lo, o.hi], Y = v => o.y + (hi - v) / (hi - lo) * o.h, step = o.w / 9, bw = step * .72, X = k => o.x + (k + .5) * step, s = o.s || 21, upto = o.upto == null ? 9 : o.upto, zero = Y(0);
   o.p.slice(0, upto).forEach((v, k) => {
-    const g = o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
+    const g = o.gs ? o.gs[k] : o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
     if (cut && g >= 1) { const y = Y(lo) - 16; path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: WHITE, w: 7 }); path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: q.c, w: 2 }); }
     const ss = v < 0 && o.ls ? o.ls : s; if (g >= 1 && !(o.few && v < 0) && !(o.few === 'best' && k !== (o.best || 0) - 1)) T(X(k), v > 0 ? Y(v) - (o.few === 'best' ? 21 : 8) : v === 0 ? zero - 8 : Y(Math.max(v, lo)) + ss + 4, num(v, 0), { s: ss, a: 'middle', b: true, c: v > 0 ? GAIN.t : v < 0 ? LOSS.t : INK });
   });
@@ -2657,6 +2717,17 @@ const source = (x, y, str, url, o = {}) => link(x, y, str, url, Object.assign({ 
 
 function stack(x, y, h, n, each, who, u, o = {}) { range(n).forEach(i => box(x + i * each * u, y, each * u, h, { f: who.f, c: who.c, w: 2, r: 0, d: who.d })); if (o.str) T(x + n * each * u + 14, y + h / 2 + 9, o.str, { s: o.s || 26, b: true, c: who.t }); }
 
+function lines3(data, o = {}) {
+  const X = v => 330 + (v - 1) * 85, names = ['one other shop', 'two other shops', 'five other shops'];
+  data.forEach((d, k) => {
+    const y = 190 + 112 * k, from = k ? data[k - 1].best : d.best, t = o.t ? o.t(k) : 1; if (t <= 0) return;
+    if (o.join && k) line(X(d.best), y - 66, X(d.best), y - 22, { c: GAIN.c, w: 6 });
+    T(40, y + 9, names[k], { s: 26, b: true }); line(X(1), y, X(9), y, { w: 3 }); range(9).forEach(i => { line(X(i + 1), y - 7, X(i + 1), y + 7, { w: 2 }); T(X(i + 1), y + 42, String(i + 1), { s: 23, a: 'middle', b: t >= 1 && i + 1 === d.best }); });
+    dot(X(from + (d.best - from) * ease(t)), y, { r: 19, f: GAIN.f, c: GAIN.c, w: 5 }); if (t >= 1) T(X(9) + 44, y + 10, `${num(d.profit[d.best - 1])} francs`, { s: 30, b: true, c: GAIN.t });
+  });
+  T(X(9) + 44, 148, 'profit at the best bid', { s: 20, c: GREY });
+}
+
 const PL = N.places, EOS = 'https://doi.org/10.1257/aer.97.1.242', WORTHS = [PL.values.anna, PL.values.marco, PL.values.nora], CL = PL.clicks;
 const ROWS3 = { y: [396, 498, 604], x: 372, card: 506, pays: 752, keeps: 904 };
 function shop(x, y, k, bid, o = {}) {
@@ -2679,9 +2750,10 @@ both('places', () => {
 }, () => { box(86, 34, 36, 40, { f: ANNA.f, c: ANNA.c, w: 2, r: 2 }); box(124, 48, 36, 26, { f: MARCO.f, c: MARCO.c, w: 2, r: 2 }); line(30, 74, 178, 74, { c: PALE, w: 2 }); customer(104, 34, 32, { c: ANNA.c }); customer(142, 48, 32, { c: MARCO.c }); customer(56, 74, 44, { c: NORA.c }); });
 part('places', [
   { title: 'Two places', clicks: 3, draw(c) {
-    say(['A new week, and now there are two places. The upper one gets 100 clicks a day, the lower one 80.', 'All three write the truth. Anna gets the upper place, Marco the lower one, Nora none.', 'Each pays the bid below, the rule with which search engines sold ads. Is the truth still best?'][c - 1]);
-    two(c > 1 ? [ANNA, MARCO] : []);
+    say(['And a second place opens. A new week: the upper one gets 100 clicks a day, the lower one 80.', 'All three write the truth. Anna gets the upper place, Marco the lower one, Nora none.', 'Each pays the bid below, the rule with which search engines sold ads. Is the truth still best?'][c - 1]);
+    const ph_ = two(c > 1 ? [ANNA, MARCO] : []);
     if (c < 2) {
+      pop('second', ph_.x + ph_.w / 2, ph_.y[1] + 46, () => box(-ph_.w / 2 - 4, -50, ph_.w + 8, 100, { f: 'none', c: HOT, w: 5, r: 8 }), { at: .6 }); pop('q2', ph_.x + ph_.w / 2, ph_.y[1] + 66, () => T(0, 0, '?', { s: 56, a: 'middle', b: true, c: HOT }), { at: .9 });
       rows({ at: [], bids: [] }); T(ROWS3.card, 158, 'What is a click worth to each of them?', { s: 24, b: true }); SHOPS.forEach((who, k) => { icon(who.icon, ROWS3.card + 40 + 250 * k, 318, 120); flag(ROWS3.card + 90 + 250 * k, 220, 318, { str: money(WORTHS[k]), s: 26, up: true }); T(ROWS3.card + 40 + 250 * k, 344, who.name, { s: 22, b: true, c: who.t, a: 'middle' }); });
       pop('week', 1000, 456, () => { box(-100, -72, 200, 156, { f: WHITE, w: 2.5, r: 8 }); box(-100, -72, 200, 44, { f: HOT, w: 2.5, r: 8 }); T(0, -42, 'December', { s: 24, b: true, a: 'middle', c: WHITE }); T(0, 16, 'Christmas', { s: 32, b: true, a: 'middle' }); T(0, 58, 'week', { s: 32, b: true, a: 'middle' }); }, { at: .3 });
       T(830, 580, 'New week, new numbers: a click is worth more now.', { s: 23, b: true, w: 400 }); T(830, 652, 'Here every ad is clicked equally often: only the place counts.', { s: 21, w: 400 });
@@ -2699,7 +2771,7 @@ part('places', [
   } },
   { title: 'What would the others have without Anna?', clicks: 5, play: { 4: [26, 60] }, draw(c, s, f) {
     const D = PL.loss, G = [40, 640], U = (x, r) => [x, 240 + 104 * r];
-    say(['Can a price make the truth best again? Imagine that Anna does not come.', `With Anna, Marco gets 20 clicks fewer, each worth 8 to him: a damage of ${D[0]} francs a day.`, `And Nora gets no clicks: 80 fewer, each worth 2 to her: ${D[1]} francs a day.`, `The new rule: Anna pays this damage, ${num(D[0] + D[1])} francs. She keeps ${num(CL[0] * WORTHS[0])} - ${num(D[0] + D[1])} = ${num(PL.damage.anna.profit)} francs.`, `With a 7 she would keep only ${num(PL.damageLie.anna.profit)}: the truth is best again. Who uses such rules today?`][c - 1]);
+    say(['Can a price make the truth best again? Imagine that Anna does not come.', `With Anna, Marco gets 20 clicks fewer, each worth 8 to him: a damage of ${D[0]} francs a day.`, `And Nora gets no clicks: 80 fewer, each worth 2 to her: ${D[1]} francs a day.`, `The new rule: Anna pays this damage, ${num(D[0] + D[1])} francs. She keeps ${num(CL[0] * WORTHS[0])} - ${num(D[0] + D[1])} = ${num(PL.damage.anna.profit)} francs.`, `With a 7 she would keep only ${num(PL.damageLie.anna.profit)}: the truth is best again. And who types all these numbers today?`][c - 1]);
     if (c > 4) {
       account(40, 130, 470, [['each pays the bid below, Anna writes 10', PL.honest.anna.profit], ['each pays the bid below, Anna writes 7', PL.lieResult.anna.profit], ['each pays the damage, Anna writes 10', PL.damage.anna.profit, true], ['each pays the damage, Anna writes 7', PL.damageLie.anna.profit]], { u: .9 });
       T(40, 430, 'With a single place, the damage is the second bid: one rule, for one place and for many.', { s: 24 }); T(40, 474, 'Its name: the VCG auction, after Vickrey, Clarke and Groves.', { s: 24 }); return;
@@ -2748,6 +2820,14 @@ const cross = (x, y, r = 11, o = {}) => { line(x - r, y - r, x + r, y + r, { w: 
 
 const method = o => { const n = o.steps.length, h = (o.h || 62) + (o.gap == null ? 26 : o.gap) * (n - 1) / n; return plan({ x: o.x, y: o.y, w: o.w, h, steps: o.steps, s: o.s || 22, m: o.m, lit: o.lit == null ? [] : [].concat(o.lit), upto: o.upto, loop: !!o.loop, back: o.back, wide: true, hall: 0 }); };
 
+if (!document.getElementById('lids')) {
+  const e = document.createElement('style'); e.id = 'lids'; document.head.append(e);
+  e.textContent = '.lids{opacity:0;animation:lids 5.6s linear infinite}@keyframes lids{0%,96.9%{opacity:0}97%,99.3%{opacity:1}99.4%,100%{opacity:0}}body.sheet .lids{animation:none}@media (prefers-reduced-motion:reduce){.lids{animation:none}}';
+}
+const lids = (skin, line, x, y, rx, ry, w, n) => `<g class="lids" style="animation-delay:-${r2(Math.abs(n * 1.37) % 5.6)}s">` + [-1, 1].map(k => ART.E(k * x, y, rx, ry, skin, { s: 0 }) + ART.L(`M${r2(k * x - rx * .86)},${r2(y + ry * .3)}Q${r2(k * x)},${r2(y + ry * .95)} ${r2(k * x + rx * .86)},${r2(y + ry * .3)}`, line, w)).join('') + '</g>';
+const skinOf = z => (/<path d="M0,-23C[^"]*" style="fill:(#[0-9A-Fa-f]{6})/.exec(z) || [])[1];
+const blinks = (z, n, y = -209) => { const skin = skinOf(z), i = z.lastIndexOf('</g>'); return skin && i > 0 ? z.slice(0, i) + `<g transform="translate(0,${y})">${lids(skin, '#4B3027', 7.6, .2, 5.2, 4.4, 1.3, n)}</g>` + z.slice(i) : z; };
+
 const PEOPLE = { anna: { who: 'anna', wear: 'apron', col: '#2E6FD8' }, marco: { who: 'marco', wear: 'shirt', col: '#E0992A' }, nora: { who: 3, wear: 'dress', col: '#7C8DB0' }, lea: { who: 'lea' }, noah: { who: 'noah' }, mia: { who: 'mia' } };
 const THINGS = {
   chocolates: { tall: 84, svg: () => {
@@ -2763,19 +2843,19 @@ const THINGS = {
   cart: { tall: 78, svg: () => { const { P, L, E: O } = ART; return L('M-50,-74H-37L-24,-24H36', INK, 4.4) + P('M-35,-64H48L37,-30H-26Z', '#C9E0FD', { sh: 'Sh', w: 2 }) + L('M-31,-53H44.6M-28.6,-42H41M-14,-64L-9,-30M8,-64L8,-30M29,-64L24,-30', '#5B86CC', 1.4) + O(-17, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }) + O(28, -8, 8, 8, '#24499B', { sh: 'Ro', w: 2 }); } },
 };
 function icon(name, x, y, h, o = {}) {
-  if (PEOPLE[name]) return drawn(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
+  if (PEOPLE[name]) return drawn(blinks(ART.figure(0, 0, r2(h), PEOPLE[name].who, Object.assign({}, PEOPLE[name], o.look)), x + name.length), { class: 'person', transform: seat(r2(x), r2(y)) + (o.face === -1 ? ' scale(-1,1)' : ''), opacity: o.op });
   const q = THINGS[name]; if (!q) throw new Error('no icon ' + name);
   return drawn(q.svg(), { transform: `translate(${r2(x)},${r2(y)}) rotate(${o.turn || 0}) scale(${r2(h / q.tall * 1000) / 1000 * (o.face === -1 ? -1 : 1)},${r2(h / q.tall * 1000) / 1000})`, opacity: o.op });
 }
 
-const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }; return portrait(x, y, h, p.who, Object.assign({ mood, col: p.col }, o)); };
-const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o), { transform: seat(r2(x), r2(y)), opacity: o.op });
+const face = (name, x, y, h, mood = 'happy', o = {}) => { const p = PEOPLE[name] || { who: name }, z = ART.colleague(r2(x), r2(y - h * .64), r2(h * .29), p.who, Object.assign({ mood, col: p.col }, o)); return drawn(mood === 'happy' || mood === 'awake' ? blinks(z, x + 2, 0) : z, { class: 'person', opacity: o.op }); };
+const bot = (x, y, s, o = {}) => drawn(ART.robot(0, 0, r2(s), o) + (o.sleep ? '' : `<g transform="scale(${r2(s * 10) / 1000})">${lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x)}</g>`), { transform: seat(r2(x), r2(y)), opacity: o.op });
 function bigBot(x, y, h, who, o = {}) {
   const { P, L, E: O, B, put } = ART, w = clamp(190 / h, .9, 2.4), body = !who ? '#C3D3EF' : who.side < 0 ? '#5E9CF2' : who.side > 0 ? '#F2B544' : '#A9B6D0', dark = !who ? '#7E97C6' : who.side < 0 ? '#2F6FD6' : who.side > 0 ? '#C98500' : '#6F7FA3', z = [];
   [-1, 1].forEach(q => z.push(P(B(q * 9.5 - 4, -15, 8, 11, 2), '#8EABDD', { sh: 'Cy', w }), P(`M${q * 9.5 - 7},0V-3.4Q${q * 9.5 - 7},-6.6 ${q * 9.5 - 3.6},-6.6H${q * 9.5 + 3.6}Q${q * 9.5 + 7},-6.6 ${q * 9.5 + 7},-3.4V0Z`, dark, { sh: 'Dn', w })));
   z.push(P(B(-29, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), o.arm ? `<g transform="rotate(-150 24 -35)">` + P(B(20.5, -38, 8, 22, 4), '#AFC6EE', { sh: 'Cy', w }) + '</g>' : P(B(21, -38, 8, 20, 4), '#AFC6EE', { sh: 'Cy', w }), P(B(-7, -46, 14, 7, 2), '#8EABDD', { sh: 'Cy', w }), P(B(-21, -42, 42, 29, 8), body, { sh: 'Sh', w: 1.15 * w }));
   if (!o.str) z.push(P(B(-10, -35, 20, 13, 3), '#EAF2FE', { sh: 'Up', w: .7 * w }), L('M-6,-31H6M-6,-26.5H2', dark, 1.5));
-  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o)));
+  z.push(L('M0,-85V-92', '#AFC6EE', 2.6), o.lamp ? O(0, -94, 11, 11, 'url(#aMint)', { s: 0, op: o.lamp }) : '', O(0, -94, 3.6, 3.6, o.lamp ? '#4FE3C4' : HOT, { sh: 'Ro', w: .9 * w }), put(0, -64, .54, ART.robotHead(w / .54, o) + (o.sleep ? '' : lids('#11306F', '#BFE1FF', 19, -11.5, 10.4, 10.4, 2.6, x))));
   drawn(z.join(''), { class: 'person', transform: `translate(${r2(x)},${r2(y)}) scale(${r2(h * 10) / 1000})`, opacity: o.op });
   if (o.str) T(x, y - .215 * h, o.str, { s: .2 * h, a: 'middle', b: true, c: who && who.side < 0 ? '#0A2862' : INK });
 }
@@ -3008,7 +3088,7 @@ const ASKS = 'I am looking for a chocolate present.', ANSWER = 'A box of filled 
 function profits(o) {
   const [lo, hi] = [o.lo, o.hi], Y = v => o.y + (hi - v) / (hi - lo) * o.h, step = o.w / 9, bw = step * .72, X = k => o.x + (k + .5) * step, s = o.s || 21, upto = o.upto == null ? 9 : o.upto, zero = Y(0);
   o.p.slice(0, upto).forEach((v, k) => {
-    const g = o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
+    const g = o.gs ? o.gs[k] : o.grow != null ? o.grow : k === upto - 1 && o.t != null ? o.t : 1, cut = v < lo, end = Math.max(v, lo) * g, q = v > 0 ? GAIN : LOSS; if (v !== 0) box(X(k) - bw / 2, v > 0 ? Y(end) : zero, bw, Math.abs(Y(end) - zero), { f: v > 0 ? q.f : hatch(LOSS.c), c: q.c, w: 2, r: 0 });
     if (cut && g >= 1) { const y = Y(lo) - 16; path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: WHITE, w: 7 }); path([[X(k) - bw / 2 - 5, y + 5], [X(k) - bw / 4, y - 5], [X(k), y + 5], [X(k) + bw / 4, y - 5], [X(k) + bw / 2 + 5, y + 5]], { c: q.c, w: 2 }); }
     const ss = v < 0 && o.ls ? o.ls : s; if (g >= 1 && !(o.few && v < 0) && !(o.few === 'best' && k !== (o.best || 0) - 1)) T(X(k), v > 0 ? Y(v) - (o.few === 'best' ? 21 : 8) : v === 0 ? zero - 8 : Y(Math.max(v, lo)) + ss + 4, num(v, 0), { s: ss, a: 'middle', b: true, c: v > 0 ? GAIN.t : v < 0 ? LOSS.t : INK });
   });
@@ -3033,6 +3113,17 @@ const robot = (x, y, h, o) => bigBot(x, y, h, null, o);
 const source = (x, y, str, url, o = {}) => link(x, y, str, url, Object.assign({ s: 18 }, o));
 
 function stack(x, y, h, n, each, who, u, o = {}) { range(n).forEach(i => box(x + i * each * u, y, each * u, h, { f: who.f, c: who.c, w: 2, r: 0, d: who.d })); if (o.str) T(x + n * each * u + 14, y + h / 2 + 9, o.str, { s: o.s || 26, b: true, c: who.t }); }
+
+function lines3(data, o = {}) {
+  const X = v => 330 + (v - 1) * 85, names = ['one other shop', 'two other shops', 'five other shops'];
+  data.forEach((d, k) => {
+    const y = 190 + 112 * k, from = k ? data[k - 1].best : d.best, t = o.t ? o.t(k) : 1; if (t <= 0) return;
+    if (o.join && k) line(X(d.best), y - 66, X(d.best), y - 22, { c: GAIN.c, w: 6 });
+    T(40, y + 9, names[k], { s: 26, b: true }); line(X(1), y, X(9), y, { w: 3 }); range(9).forEach(i => { line(X(i + 1), y - 7, X(i + 1), y + 7, { w: 2 }); T(X(i + 1), y + 42, String(i + 1), { s: 23, a: 'middle', b: t >= 1 && i + 1 === d.best }); });
+    dot(X(from + (d.best - from) * ease(t)), y, { r: 19, f: GAIN.f, c: GAIN.c, w: 5 }); if (t >= 1) T(X(9) + 44, y + 10, `${num(d.profit[d.best - 1])} francs`, { s: 30, b: true, c: GAIN.t });
+  });
+  T(X(9) + 44, 148, 'profit at the best bid', { s: 20, c: GREY });
+}
 
 const PG = N.program, PAP = N.papers, SALE = PG.sale;
 const OPENAI_BIDS = 'https://help.openai.com/en/articles/20001634-bidding-strategies-and-pricing-for-chatgpt-ads', GUO = 'https://doi.org/10.1145/3637528.3671526', SU = 'https://arxiv.org/abs/2412.10798', ZHOU = 'https://doi.org/10.1145/3447548.3467167', VARIAN = 'https://doi.org/10.1257/aer.104.5.442', MCM = 'https://doi.org/10.1145/2487575.2488200', LIU = 'https://doi.org/10.1145/3447548.3467103', ADSENSE = 'https://blog.google/products/adsense/our-move-to-a-first-price-auction/';
@@ -3085,17 +3176,18 @@ part('use', [
     });
     icon('anna', 590, 700, 150, { face: 1 }); talk(478, 476, 172, 'Which door is mine?', { to: [588, 558], who: ANNA, s: 20, at: .5 });
   } },
-  { title: 'Summary', clicks: 6, play: { 6: [30, 50] }, draw(c, s, f) {
-    say(['The winner pays its own bid: everybody holds back, and has to guess the others.', 'The winner pays the second bid: the truth is the best bid, whatever the others do.', 'Clicks count: bid \u00d7 clicks. With several places, each pays for the damage.', 'For everybody who writes rules, in a market or in a company:', 'Friday, one meeting room, three teams. If the loudest wins, every wish grows like a balloon.', 'Highest wins and pays the second bid in budget points: the balloons shrink. The points must hurt.'][c - 1]);
-    if (c > 4) {
-      const t = c > 5 ? ease(clamp((f - 4) / 24, 0, 1)) : 0, TEAMS = [[250, ANNA, 'anna', 108, 66, 270], [600, MARCO, 'marco', 124, 48, 262], [950, NORA, 'nora', 96, 56, 282]];
+  { title: 'Friday, Room 1', clicks: 2, play: { 2: [30, 50] }, draw(c, s, f) {
+    say(['Beyond ads: one meeting room, three teams. If the loudest wins, every wish grows like a balloon.', 'Highest wins and pays the second bid in budget points: the balloons shrink. The points must hurt.'][c - 1]);
+      const t = c > 1 ? ease(clamp((f - 4) / 24, 0, 1)) : 0, TEAMS = [[250, ANNA, 'anna', 108, 66, 270], [600, MARCO, 'marco', 124, 48, 262], [950, NORA, 'nora', 96, 56, 282]];
       box(1096, 128, 144, 250, { f: '#d9c3a0', w: 2.5, r: 4 }); dot(1116, 262, { r: 7, f: '#F0BE4A', w: 1.5 }); box(1112, 150, 112, 34, { f: WHITE, w: 1.5, r: 3 }); T(1168, 173, 'Room 1', { s: 18, a: 'middle', b: true });
       TEAMS.forEach(([x, who, name, big, small, y]) => { icon(who.icon, x + 58, 652, 190); balloon(x, y + 30 * t, big + (small - big) * t, who, t < .5 ? 'URGENT!!!' : 'true size'); });
       box(130, 600, 1020, 26, { f: '#c9a77c', w: 2.5, r: 5 }); [160, 1106].forEach(x => box(x, 626, 14, 44, { f: '#c9a77c', w: 1.5, r: 0 }));
-      if (c > 5 && t >= 1) { talk(322, 372, 262, 'I bid what it is worth to me. As for my click.', { to: [330, 458], who: ANNA, s: 22, at: .2 }); T(640, 708, 'Let nobody gain by hiding what they know.', { s: 34, a: 'middle', b: true }); }
-      else if (c === 5) talk(690, 372, 230, 'Mine is VERY urgent.', { to: [668, 462], who: MARCO, s: 22, at: .6 });
-      T(40, 708, 'Made up.', { s: 18, c: GREY }); return;
-    }
+      if (c > 1 && t >= 1) { talk(322, 372, 262, 'I bid what it is worth to me. As for my click.', { to: [330, 458], who: ANNA, s: 22, at: .2 }); }
+      else if (c === 1) talk(690, 372, 230, 'Mine is VERY urgent.', { to: [668, 462], who: MARCO, s: 22, at: .6 });
+      T(40, 708, 'Made up.', { s: 18, c: GREY });
+  } },
+  { title: 'Summary', clicks: 4, draw(c) {
+    say(['The winner pays its own bid: everybody holds back, and has to guess the others.', 'The winner pays the second bid: the truth is the best bid, whatever the others do.', 'Clicks count: bid \u00d7 clicks. With several places, each pays for the damage.', 'For everybody who writes rules, in a market or in a company:'][c - 1]);
     const cols = [[40, 'its own bid', N.first], [450, 'the second bid', N.second]]; cols.slice(0, c).forEach(([x, str, d], k) => { T(x + 185, 150, str, { s: 24, a: 'middle', b: true }); profits({ x, y: 176, w: 370, h: 290, p: d.profit, lo: -300, hi: 880, s: 18, few: 'best', best: d.best }); T(x + 185, 500, k ? `best: ${d.best}, the truth` : `best: ${d.best}, held back`, { s: 24, b: true, a: 'middle' }); });
     if (c > 2) { const x = 870; T(x + 185, 150, 'clicks and places', { s: 24, a: 'middle', b: true }); stack(x, 180, 40, N.clicks.anna.clicks, N.clicks.anna.bid, ANNA, 14); T(x + N.clicks.score.anna * 14 + 12, 208, `${N.clicks.score.anna}`, { s: 22, b: true, c: ANNA.t }); stack(x, 236, 40, N.clicks.marco.clicks, N.clicks.marco.bid, MARCO, 14); T(x + N.clicks.score.marco * 14 + 12, 264, `${N.clicks.score.marco}: wins`, { s: 22, b: true, c: MARCO.t });
       const u = .37, y = 340, full = 1000, dmg = N.places.loss[0] + N.places.loss[1]; T(x, 326, 'two places, Anna\u2019s day', { s: 19, c: GREY }); box(x, y, full * u, 46, { f: GAIN.f, c: GAIN.c, w: 2.5, r: 0 }); box(x + (full - dmg) * u, y, dmg * u, 46, { f: hatch(LOSS.c), c: LOSS.c, w: 2.5, r: 0 }); T(x + (full - dmg) * u / 2, y + 31, `keeps ${num(full - dmg)}`, { s: 20, b: true, a: 'middle', c: GAIN.t }); box(x + (full - dmg / 2) * u - 24, y + 11, 48, 26, { f: WHITE, c: 'none', w: 0, r: 3 }); T(x + (full - dmg / 2) * u, y + 31, `${dmg}`, { s: 20, b: true, a: 'middle', c: LOSS.t }); T(x + 185, 430, 'pays for the damage', { s: 22, a: 'middle', b: true }); T(x + 185, 500, 'the truth is best again', { s: 24, b: true, a: 'middle' }); }
