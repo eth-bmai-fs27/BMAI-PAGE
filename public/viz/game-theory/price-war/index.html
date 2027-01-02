@@ -2045,7 +2045,7 @@ part('trap', [
     const was = N.earned[0][0], now = profitAt(REST, REST), u = 8, base = 580, group_ = (x, p, name) => {
       [ANNA, MARCO].forEach((who, q) => profit(x - 84 + 88 * q, base, 80, u, boxesAt(p, p), p - COST, who, { s: 32 })); line(x - 98, base, x + 98, base); T(x, base + 34, name, { s: 24, a: 'middle', b: true }); T(x, base + 64, `${p} and ${p} francs`, { s: 22, a: 'middle' });
     };
-    say([`On the first day, each of them earned ${was} francs. Now it is ${now}.`, `If both went back to ${START} francs, both would earn more. Why does nobody do it?`][c - 1]);
+    say([`On the first day, each of them earned ${was} francs. Now it is ${now}.`, `If both went back to ${START} francs, both would earn more. They may not agree on prices, so who goes first?`][c - 1]);
     day(REST, REST); group_(510, START, 'the first day'); group_(770, REST, 'now');
     if (c > 1) { talk(70, 556, 270, 'You go back up first.', { to: [200, 506], who: ANNA, at: .5 }); talk(950, 556, 240, 'No, after you.', { to: [1080, 506], who: MARCO, at: 1.4 }); }
     if (c > 1) { path(`M770,300 C770,190 510,160 510,232`, { c: HOT, w: 5, d: '13 9' }); arrow([[510, 222], [510, 246]], { c: HOT, w: 5 }); T(640, 172, '?', { s: 64, a: 'middle', b: true, c: HOT }); }
@@ -2383,7 +2383,7 @@ part('use', [
     }
   } },
   { title: 'Summary', clicks: 5, draw(c) {
-    say(['A **best reply** is the top of the hill. Where the top is depends on what the other one does.', 'In an **equilibrium**, each choice is the best reply to the other one. Alone, nobody can improve.', 'An equilibrium need not be good for anybody: in the trap, both would like to be somewhere else.', 'So which price is best? It depends on what the other one will do.', 'Tomorrow they meet again. What changes when the same rival is there every day?'][c - 1]);
+    say(['A **best reply** is the top of the hill. Where the top is depends on what the other one does.', 'In an **equilibrium**, each choice is the best reply to the other one. Alone, nobody can improve.', 'An equilibrium need not be good for anybody: in the trap, both would like to be somewhere else.', 'So which price is best? It depends on what the other one will do.', 'So far each of them counted only one day. What changes when both think of all the days to come?'][c - 1]);
     if (c > 3) {   // back on the square, at night: where the block began
       day(REST, REST, { anna: { moon: true }, marco: { moon: true } });
       ['Before you change a price:', 'what will the others reply,', 'and where does it end?'].forEach((str, q) => T(640, 196 + 58 * q, str, { s: 38, a: 'middle', b: true }));
