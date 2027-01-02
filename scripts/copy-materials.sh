@@ -53,8 +53,16 @@ w2-lecture-material  titanic-embeddings/notebook/titanic_solutions.ipynb    w2-c
 w2-lecture-material  training-llms/page/index.html                          BMAI-PAGE     public/viz/we2/weather-robot/index.html
 w2-lecture-material  training-llms/notebook/weather_robot.ipynb             w2-cx-public  weather-robot/weather_robot.ipynb
 w2-lecture-material  training-llms/notebook/weather_robot_solutions.ipynb   w2-cx-public  weather-robot/weather_robot_solutions.ipynb
+w3-cx-private        ships/DATA.md                                          w3-cx-public  ships/DATA.md
+w3-cx-private        ships/bay_2017-06-19.jpg                               w3-cx-public  ships/bay_2017-06-19.jpg
+w3-cx-private        ships/bay_2017-07-19.jpg                               w3-cx-public  ships/bay_2017-07-19.jpg
+w3-cx-private        ships/photos.npz                                       w3-cx-public  ships/photos.npz
+w3-cx-private        ships/ships.ipynb                                      w3-cx-public  ships/ships.ipynb
+w3-cx-private        ships/ships_solutions.ipynb                            w3-cx-public  ships/ships_solutions.ipynb
+w3-cx-private        ships/ships_tools.py                                   w3-cx-public  ships/ships_tools.py
 w3-lecture-material  cnn/index.html                                         BMAI-PAGE     public/viz/we3/cnn/index.html
 w3-lecture-material  diffusion/index.html                                   BMAI-PAGE     public/viz/we3/diffusion/index.html
+w3-lecture-material  ships/index.html                                       BMAI-PAGE     public/viz/we3/ships/index.html
 w3-lecture-material  unet/index.html                                        BMAI-PAGE     public/viz/we3/unet/index.html
 w4-cx-private        apple-orange-autoencoder/apple_orange_autoencoder.ipynb w4-cx-public  apple-orange-autoencoder/apple_orange_autoencoder.ipynb
 w4-cx-private        manifold-games/manifold-explorer                       BMAI-PAGE     public/exercises/we4/manifold-games/manifold-explorer
