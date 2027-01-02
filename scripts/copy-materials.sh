@@ -19,6 +19,7 @@ w1-lecture-material  matrices-and-networks/page/matrix-calculations         BMAI
 w1-lecture-material  matrices-and-networks/page/neural-networks             BMAI-PAGE     public/viz/we1/neural-networks
 w1-lecture-material  basic-optimization/index.html                          BMAI-PAGE     public/viz/we1/basic-optimization/index.html
 w1-lecture-material  drw/index.html                                         BMAI-PAGE     public/viz/we1/drw/index.html
+w1-lecture-material  game-theory/pricing-agents/index.html                  BMAI-PAGE     public/viz/game-theory/pricing-agents/index.html
 w1-lecture-material  game-theory/recommended/index.html                     BMAI-PAGE     public/viz/game-theory/recommended/index.html
 w1-lecture-material  game-theory/tomorrow/index.html                        BMAI-PAGE     public/viz/game-theory/tomorrow/index.html
 w1-lecture-material  game-theory/price-war/index.html                       BMAI-PAGE     public/viz/game-theory/price-war/index.html
